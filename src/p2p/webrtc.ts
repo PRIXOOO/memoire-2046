@@ -1,4 +1,5 @@
 import type { P2PMessage } from '../shared/types';
+import { acceptManualOffer, applyManualAnswer, createManualOffer } from './manual-sdp';
 
 export type State = 'idle' | 'signaling' | 'connecting' | 'connected-p2p' | 'disconnected' | 'error';
 export type PeerMessage =
@@ -12,33 +13,6 @@ type Signal =
   | { type: 'ice'; candidate: RTCIceCandidateInit };
 
 const iceServers = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }];
-
-function decodeSdp(encoded: string, type: 'offer' | 'answer'): RTCSessionDescriptionInit {
-  try {
-    const bytes = Uint8Array.from(atob(encoded.trim()), char => char.charCodeAt(0));
-    const description = JSON.parse(new TextDecoder().decode(bytes));
-    if (description.type === type && typeof description.sdp === 'string') return description;
-  } catch {
-    // Une saisie incorrecte peut être corrigée sans fermer la session.
-  }
-  throw new Error(type === 'offer' ? 'Offre SDP invalide.' : 'Réponse SDP invalide.');
-}
-
-function waitForIce(pc: RTCPeerConnection): Promise<void> {
-  if (pc.iceGatheringState === 'complete') return Promise.resolve();
-  return new Promise(resolve => {
-    const finish = () => {
-      clearTimeout(timer);
-      pc.removeEventListener('icegatheringstatechange', check);
-      resolve();
-    };
-    const check = () => {
-      if (pc.iceGatheringState === 'complete') finish();
-    };
-    const timer = setTimeout(finish, 2500);
-    pc.addEventListener('icegatheringstatechange', check);
-  });
-}
 
 export class PeerLink {
   private ws: WebSocket | null = null;
@@ -187,29 +161,16 @@ export class PeerLink {
     };
   }
 
-  private async manualSdp(pc: RTCPeerConnection, description: RTCSessionDescriptionInit): Promise<string> {
-    await pc.setLocalDescription(description);
-    await waitForIce(pc);
-    if (this.pc !== pc) throw new DOMException('Session fermée', 'AbortError');
-    const bytes = new TextEncoder().encode(JSON.stringify(pc.localDescription));
-    return btoa(Array.from(bytes, byte => String.fromCharCode(byte)).join(''));
-  }
-
   async createManualOffer(): Promise<string> {
     const pc = this.createPeer('connecting');
-    this.bindChannel(pc, pc.createDataChannel('memoire'));
-    return this.manualSdp(pc, await pc.createOffer());
+    return createManualOffer(pc, channel => this.bindChannel(pc, channel));
   }
 
-  async acceptManualOffer(encodedOffer: string): Promise<string> {
-    const offer = decodeSdp(encodedOffer, 'offer');
-    const pc = this.createPeer('connecting');
-    await pc.setRemoteDescription(offer);
-    return this.manualSdp(pc, await pc.createAnswer());
+  acceptManualOffer(encodedOffer: string): Promise<string> {
+    return acceptManualOffer(encodedOffer, () => this.createPeer('connecting'));
   }
 
-  async finalizeManualAnswer(encodedAnswer: string): Promise<void> {
-    if (this.ws || this.pc?.signalingState !== 'have-local-offer') throw new Error('Créez d’abord une offre.');
-    await this.pc.setRemoteDescription(decodeSdp(encodedAnswer, 'answer'));
+  applyManualAnswer(encodedAnswer: string): Promise<void> {
+    return applyManualAnswer(this.ws ? null : this.pc, encodedAnswer);
   }
 }

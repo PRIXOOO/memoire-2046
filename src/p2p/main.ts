@@ -34,7 +34,7 @@ byId('p2p').insertAdjacentHTML('beforeend', `
   <textarea id="sdp-distant" rows="2" maxlength="100000"></textarea>
   <button type="button" id="offre">1. Créer offre</button>
   <button type="button" id="reponse">2. Accepter offre &amp; générer réponse</button>
-  <button type="button" id="finaliser">3. Coller la réponse</button>
+  <button type="button" id="finaliser">3. Appliquer la réponse</button>
   <label for="sdp-local">SDP à transmettre</label>
   <textarea id="sdp-local" rows="2" readonly></textarea>
   <button type="button" id="copier">Copier</button>
@@ -149,15 +149,20 @@ async function manual(step: number) {
   help.textContent = '';
   try {
     if (step < 2) {
-      const code = step === 0 ? peer.createManualOffer() : peer.acceptManualOffer(remote.value);
+      help.textContent = 'Collecte des adresses ICE…';
+      const code = await (step === 0 ? peer.createManualOffer() : peer.acceptManualOffer(remote.value));
       resetExchange();
-      local.value = await code;
-      help.textContent = 'Copiez ce code et transmettez-le à l’autre pair.';
+      local.value = code;
+      help.textContent = `${step === 0 ? 'Offre prête' : 'Réponse prête'} — copiez et envoyez à l’autre pair`;
     } else {
-      await peer.finalizeManualAnswer(remote.value);
+      await peer.applyManualAnswer(remote.value);
     }
   } catch (error) {
-    if (error instanceof Error && error.name !== 'AbortError') help.textContent = error.message;
+    if (error instanceof DOMException) {
+      if (error.name !== 'AbortError') help.textContent = 'Impossible d’utiliser ce SDP. Vérifiez le code et l’étape.';
+    } else if (error instanceof Error) {
+      help.textContent = error.message;
+    }
   } finally {
     for (const button of steps) button.disabled = false;
   }
