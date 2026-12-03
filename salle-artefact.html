@@ -1,48 +1,124 @@
 <!doctype html>
 <html lang="fr">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Corail-Pulse 2036 — Mémoire 2046</title>
-  <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="/src/shared/base.css">
-  <script type="module" src="/src/artefact/main.ts"></script>
-</head>
-<body>
-  <a class="skip" href="#contenu">Aller au contenu</a>
-  <header>
-    <nav aria-label="Parcours du musée">
-      <ol>
-        <li><a href="./index.html">1. Hall</a></li>
-        <li><a href="./salle-artefact.html" aria-current="page">2. Artefact</a></li>
-        <li><a href="./transmission.html">3. Transmission</a></li>
-        <li><a href="./essentiel.html">4. L’Essentiel</a></li>
-      </ol>
-    </nav>
-  </header>
-  <main id="contenu" tabindex="-1">
-    <p>Salle 2036 · Ctrl+Alt+Lab</p>
-    <h1>Corail-Pulse 2036</h1>
-    <p>Dans cette fiction, une bouée autonome suit un récif en restauration. Le jumeau numérique aide une équipe de terrain à décider quand quitter le bureau pour aller inspecter le lagon.</p>
-    <section class="panel" aria-labelledby="mesures">
-      <h2 id="mesures">Carnet du récif</h2>
-      <p>Le seuil de démonstration est fixé à <strong>30 °C</strong>. À partir de cette température, le scénario invite à vérifier l’état du récif.</p>
-      <div id="capteurs" role="status" aria-atomic="true">
-        <p id="etat-capteur">En attente du relevé de démonstration.</p>
-        <dl>
-          <dt>Température de l’eau</dt><dd id="temperature">—</dd>
-          <dt>Acidité (pH)</dt><dd id="acidite">—</dd>
-          <dt>Récupération du récif</dt><dd id="recuperation">—</dd>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mémoire 2046 — Salle 2036 : Corail-Pulse</title>
+    <link rel="stylesheet" href="/src/shared/base.css" />
+    <style>
+      .card, .metric, .alert-banner {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 1rem 1.25rem;
+      }
+      .meta-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+        gap: 0.75rem 1.25rem;
+        margin: 0.75rem 0 0;
+      }
+      .meta-list dt { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+      .meta-list dd { margin: 0.15rem 0 0; font-weight: 600; }
+      .alert-banner {
+        margin: 1.25rem 0;
+        border-left: 4px solid var(--accent);
+      }
+      .alert-banner[data-state="alerte"] {
+        border-color: #ef4444;
+        background: color-mix(in srgb, #ef4444 12%, var(--surface));
+      }
+      .alert-banner strong { display: block; margin-bottom: 0.25rem; }
+      .alert-banner[data-state="alerte"] strong { color: #fca5a5; }
+      @media (prefers-color-scheme: light) {
+        .alert-banner[data-state="alerte"] strong { color: #b91c1c; }
+      }
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+        gap: 1rem;
+        margin: 1.25rem 0;
+      }
+      .metric-label { font-size: 0.85rem; color: var(--muted); display: block; }
+      .metric-value { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+      .chart-wrap svg { width: 100%; height: auto; display: block; margin-top: 0.5rem; }
+      .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.25rem; }
+      button {
+        font: inherit;
+        font-weight: 600;
+        padding: 0.6rem 1rem;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--fg);
+        cursor: pointer;
+      }
+      button.primary { border-color: var(--accent); color: var(--accent); }
+      button.danger { border-color: #ef4444; color: #f87171; }
+      @media (prefers-color-scheme: light) { button.danger { color: #b91c1c; } }
+    </style>
+  </head>
+  <body>
+    <header>
+      <nav aria-label="Navigation principale">
+        <a href="/index.html">Hall d'accueil</a>
+        <a href="/salle-artefact.html" aria-current="page">Salle Artefact (2036)</a>
+        <a href="/transmission.html">Transmission</a>
+        <a href="/essentiel.html">L'Essentiel</a>
+      </nav>
+    </header>
+    <main>
+      <h1>Salle 2036 — Corail-Pulse 2036</h1>
+
+      <section class="card" aria-labelledby="fiche-titre">
+        <h2 id="fiche-titre">Fiche d'identité de l'artefact</h2>
+        <p>
+          Balise sous-marine autonome de surveillance physico-chimique et de régénération récifale
+          par bio-accrétion minérale basse consommation (défi Ctrl+Alt+Lab).
+        </p>
+        <dl class="meta-list">
+          <div><dt>Rôle</dt><dd>Sentinelle &amp; régénération corallienne</dd></div>
+          <div><dt>Année</dt><dd>2036 (ère future)</dd></div>
+          <div><dt>Salle</dt><dd>Océans · Récif tropical</dd></div>
+          <div><dt>Budget cible</dt><dd>Télémétrie sobre, zéro dépendance</dd></div>
         </dl>
+      </section>
+
+      <div id="alert-banner" class="alert-banner" role="alert" aria-live="polite" data-state="nominal">
+        <strong id="alert-title">État nominal — Équilibre récifal stable</strong>
+        <span id="alert-desc">Initialisation des capteurs de la balise…</span>
       </div>
-      <button id="simuler" type="button" disabled>Simuler une hausse de température</button>
-      <p>Les mesures présentées sont fictives. Lancez le scénario pour observer la réaction au franchissement du seuil.</p>
-    </section>
-    <p><a href="./transmission.html">Étape suivante · transmettre une archive →</a></p>
-  </main>
-  <footer>
-    <small>Mémoire 2046 · La Nuit de l’Info 2026</small>
-    <div id="eroom-meter"></div>
-  </footer>
-</body>
+
+      <section class="metrics" aria-label="Mesures en temps réel">
+        <div class="metric">
+          <span class="metric-label">Température de l'eau</span>
+          <span id="metric-temp" class="metric-value">-- °C</span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Acidité (pH)</span>
+          <span id="metric-ph" class="metric-value">--</span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Régénération du récif</span>
+          <span id="metric-recovery" class="metric-value">-- %</span>
+        </div>
+      </section>
+
+      <section class="card chart-wrap" aria-labelledby="chart-titre">
+        <h2 id="chart-titre">Évolution thermique (30 dernières mesures)</h2>
+        <svg id="temp-chart" role="img" aria-label="Courbe des 30 dernières températures et seuil critique à 29,5 °C"></svg>
+      </section>
+
+      <div class="actions">
+        <button id="btn-heatwave" type="button" class="danger" aria-pressed="false">
+          Simuler canicule marine
+        </button>
+        <button id="btn-reset" type="button" class="primary" aria-pressed="true">
+          Stabiliser le récif
+        </button>
+      </div>
+    </main>
+    <script type="module" src="/src/shared/eroom-meter.ts"></script>
+    <script type="module" src="/src/artefact/main.ts"></script>
+  </body>
 </html>

@@ -1,42 +1,56 @@
-import { initEroomMeter } from '../shared/eroom-meter';
 import type { SensorReading } from '../shared/types';
+import { renderTempChart } from './chart-svg';
+import { CoralPulseSimulator, CRITICAL_TEMP_C } from './simulator';
 
-const button = document.querySelector<HTMLButtonElement>('#simuler');
-const state = document.getElementById('etat-capteur');
-const temperature = document.getElementById('temperature');
-const acidity = document.getElementById('acidite');
-const recovery = document.getElementById('recuperation');
-const temperatureThreshold = 30;
+const tempEl = document.getElementById('metric-temp');
+const phEl = document.getElementById('metric-ph');
+const recoveryEl = document.getElementById('metric-recovery');
+const alertEl = document.getElementById('alert-banner');
+const alertTitleEl = document.getElementById('alert-title');
+const alertDescEl = document.getElementById('alert-desc');
+const chartEl = document.getElementById('temp-chart') as SVGSVGElement | null;
+const btnHeatwave = document.getElementById('btn-heatwave') as HTMLButtonElement | null;
+const btnReset = document.getElementById('btn-reset') as HTMLButtonElement | null;
 
-if (button && state && temperature && acidity && recovery) {
-  let simulateAlert = false;
+const simulator = new CoralPulseSimulator();
 
-  // Deux relevés de démonstration en attendant la simulation continue du jumeau numérique.
-  const render = () => {
-    const tempC = simulateAlert ? 31.2 : 27.4;
-    const reading: SensorReading = {
-      timestamp: Date.now(),
-      tempC,
-      ph: simulateAlert ? 7.9 : 8.1,
-      reefRecoveryPct: simulateAlert ? 60 : 64,
-      status: tempC >= temperatureThreshold ? 'alerte' : 'nominal',
-    };
+function updateUI(reading: SensorReading): void {
+  if (tempEl) tempEl.textContent = `${reading.tempC.toFixed(2)} °C`;
+  if (phEl) phEl.textContent = reading.ph.toFixed(2);
+  if (recoveryEl) recoveryEl.textContent = `${reading.reefRecoveryPct.toFixed(2)} %`;
 
-    temperature.textContent = `${reading.tempC.toLocaleString('fr-FR')} °C`;
-    acidity.textContent = reading.ph.toLocaleString('fr-FR');
-    recovery.textContent = `${reading.reefRecoveryPct} %`;
-    state.textContent = reading.status === 'alerte'
-      ? 'Alerte · seuil atteint, inspection du récif recommandée.'
-      : 'État nominal · relevé de démonstration.';
-    button.textContent = simulateAlert ? 'Revenir au relevé nominal' : 'Simuler un dépassement';
-  };
+  const isAlert = reading.tempC > CRITICAL_TEMP_C;
 
-  render();
-  button.disabled = false;
-  button.addEventListener('click', () => {
-    simulateAlert = !simulateAlert;
-    render();
-  });
+  if (alertEl && alertTitleEl && alertDescEl) {
+    alertEl.dataset.state = isAlert ? 'alerte' : 'nominal';
+    if (isAlert) {
+      alertTitleEl.textContent = `Alerte thermique — ${reading.tempC.toFixed(2)} °C (> ${CRITICAL_TEMP_C} °C)`;
+      alertDescEl.textContent =
+        'Seuil critique de blanchissement dépassé. Activation des micro-courants de refroidissement et mise en veille de l’accrétion minérale.';
+    } else {
+      alertTitleEl.textContent = 'État nominal — Équilibre récifal stable';
+      alertDescEl.textContent =
+        'Paramètres thermiques et chimiques dans la plage favorable à la régénération corallienne.';
+    }
+  }
+
+  if (btnHeatwave && btnReset) {
+    btnHeatwave.setAttribute('aria-pressed', String(isAlert));
+    btnReset.setAttribute('aria-pressed', String(!isAlert));
+  }
+
+  if (chartEl) {
+    const temps = simulator.getHistory().map((item) => item.tempC);
+    renderTempChart(chartEl, temps, CRITICAL_TEMP_C);
+  }
 }
 
-initEroomMeter('salle-artefact.html');
+btnHeatwave?.addEventListener('click', () => {
+  simulator.triggerHeatwave();
+});
+
+btnReset?.addEventListener('click', () => {
+  simulator.resetNormal();
+});
+
+simulator.start(updateUI);
