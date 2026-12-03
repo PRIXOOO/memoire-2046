@@ -62,11 +62,19 @@ server.on('connection', (socket) => {
       const { room } = message;
       if (typeof room !== 'string' || !/^[a-zA-Z0-9_-]{1,64}$/.test(room) || room === roomId) return;
 
+      if (!rooms.has(room)) rooms.set(room, new Set());
+      const peers = rooms.get(room);
+      if (peers.size >= 2) {
+        socket.send(JSON.stringify({ type: 'full' }));
+        return;
+      }
       leaveRoom();
       roomId = room;
-      if (!rooms.has(room)) rooms.set(room, new Set());
-      rooms.get(room).add(socket);
-      relay({ type: 'join', room });
+      const [initiator] = peers;
+      peers.add(socket);
+      if (initiator?.readyState === WebSocket.OPEN) {
+        initiator.send(JSON.stringify({ type: 'ready' }));
+      }
       return;
     }
 
