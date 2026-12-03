@@ -78,7 +78,7 @@ function bindKeyboardAndFilters(items: GenericItem[]): void {
 }
 
 function init(): void {
-  initEroomMeter('body');
+  initEroomMeter();
   const items = extractItems();
   renderCards(items, 'all');
   bindKeyboardAndFilters(items);
