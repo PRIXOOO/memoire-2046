@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Visitez le musée Mémoire 2046, des archives de notre époque aux futurs imaginés.">
+  <title>Mémoire 2046 — Hall du musée</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/src/shared/base.css">
+  <script type="module" src="/src/hall/main.ts"></script>
+</head>
+<body>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header>
+    <nav aria-label="Parcours du musée">
+      <ol>
+        <li><a href="./index.html" aria-current="page">1. Hall</a></li>
+        <li><a href="./salle-artefact.html">2. Artefact</a></li>
+        <li><a href="./transmission.html">3. Transmission</a></li>
+        <li><a href="./essentiel.html">4. L’Essentiel</a></li>
+      </ol>
+    </nav>
+  </header>
+  <main id="contenu" tabindex="-1">
+    <section class="hero" aria-labelledby="titre">
+      <div>
+        <p>Musée numérique · 2006–2046</p>
+        <h1 id="titre">Mémoire 2046</h1>
+        <p>En 2046, le musée ouvre ses réserves. Les objets réels et les inventions imaginaires y racontent comment nos choix transforment le vivant, les soins, l’énergie et la vie collective.</p>
+        <p><a href="#collections">Explorer les collections</a></p>
+      </div>
+      <figure>
+        <svg viewBox="0 0 640 420" role="img" aria-labelledby="visuel-titre visuel-desc" xmlns="http://www.w3.org/2000/svg">
+          <title id="visuel-titre">Les réserves du musée sous le niveau de la mer</title>
+          <desc id="visuel-desc">Une galerie aux trois vitrines éclairées se dresse sous une mer turquoise. Ses réserves abritent du corail, un dossier de soins et une turbine.</desc>
+          <defs>
+            <linearGradient id="eau" x2="0" y2="1">
+              <stop stop-color="#297c6f"/>
+              <stop offset="1" stop-color="#102f2f"/>
+            </linearGradient>
+            <pattern id="carrelage" width="36" height="28" patternUnits="userSpaceOnUse">
+              <path d="M0 0h36v28M18 0v28" fill="none" stroke="#73988d" opacity=".34"/>
+            </pattern>
+          </defs>
+          <rect width="640" height="420" rx="14" fill="url(#eau)"/>
+          <path d="M0 78q86-27 180 0t160 0 164 0 136 0V0H0Z" fill="#9ad1af"/>
+          <path d="M0 111c68-25 122-22 187 0s123 20 189-1 135-32 264-7m-640 31c120-38 159 0 231 7s106-23 169-20 142 30 240-5" fill="none" stroke="#aaddbb" opacity=".56"/>
+          <circle cx="495" cy="50" r="30" fill="#ffdd9e"/>
+          <path d="m477 81-82 281h142L513 81z" fill="#e1df9b" opacity=".18"/>
+          <path d="M35 354h570v33H35z" fill="url(#carrelage)"/>
+          <path d="M63 355V191l38-29h438l38 29v164Z" fill="#1b4540" stroke="#91beaa" stroke-width="2"/>
+          <path d="M53 195h534m-486-33 42-45h354l42 45M151 127h335" fill="none" stroke="#d0dfbc" stroke-width="2"/>
+          <path d="M96 354V222h138v132m17 0V222h138v132m17 0V222h138v132" fill="#f2dfa7" stroke="#e1bb78" stroke-width="2"/>
+          <path d="M96 328h138m17 0h138m17 0h138" stroke="#825f42" stroke-width="3"/>
+          <path d="M164 327v-53m0 22-17-12-5-26m22 27 16-14 3-18m-19 57 23-11 13-27m-36 37-19-9-13-15" fill="none" stroke="#a34a32" stroke-width="6" stroke-linecap="round"/>
+          <path d="M288 257h64v60h-64z" fill="#fff1ce" stroke="#275951" stroke-width="3"/>
+          <path d="M299 281h10l6-12 8 24 6-12h13m-43 22h42" fill="none" stroke="#337267" stroke-width="3"/>
+          <g transform="translate(475 280)" fill="none" stroke="#275951" stroke-width="3">
+            <circle r="27"/>
+            <path d="M0 0 8-20l8 3L0 0l19 11-4 8L0 0l-20 8-5-8Zm0 27v18"/>
+          </g>
+          <path d="M26 392h588m-535 12h474" stroke="#9fc9a8" opacity=".7"/>
+        </svg>
+        <figcaption>Vue imaginaire des réserves en 2046.</figcaption>
+      </figure>
+    </section>
+    <section aria-labelledby="salles">
+      <h2 id="salles">Les quatre salles</h2>
+      <div class="grid">
+        <article class="panel">
+          <h3>Océans</h3>
+          <p>Du relevé de température aux récifs en convalescence, cette salle suit les signes de changement en mer et le travail de celles et ceux qui les observent.</p>
+        </article>
+        <article class="panel">
+          <h3>Santé</h3>
+          <p>Des archives de la pandémie aux outils de soin de proximité, les pièces interrogent ce que l’on gagne à partager vite et ce qu’il faut protéger.</p>
+        </article>
+        <article class="panel">
+          <h3>Énergie</h3>
+          <p>Un territoire peut-il adapter ses usages au vent et au soleil ? Les objets réunis ici rendent visibles les arbitrages du quotidien.</p>
+        </article>
+        <article class="panel">
+          <h3>Société</h3>
+          <p>Cette salle explore les formes de coopération qui permettent de faire circuler des connaissances et de garder une mémoire commune, même quand les réseaux se coupent.</p>
+        </article>
+      </div>
+    </section>
+    <section aria-labelledby="collections">
+      <h2 id="collections">Objets de la collection</h2>
+      <fieldset id="filtres" hidden>
+        <legend>Filtrer les objets par période</legend>
+        <label><input type="radio" name="ere" value="tout" checked> Tout</label>
+        <label><input type="radio" name="ere" value="reel"> Réel 2006–2026</label>
+        <label><input type="radio" name="ere" value="futur"> Vision 2027–2046</label>
+      </fieldset>
+      <p id="resultats" role="status"></p>
+      <div id="objets" class="grid"></div>
+      <noscript><p>Activez JavaScript pour consulter les fiches filtrables. Les quatre salles et le parcours restent accessibles.</p></noscript>
+    </section>
+    <p><a href="./salle-artefact.html">Étape suivante · découvrir Corail-Pulse 2036 →</a></p>
+  </main>
+  <footer>
+    <small>Mémoire 2046 · La Nuit de l’Info 2026</small>
+    <div id="eroom-meter"></div>
+  </footer>
+</body>
+</html>

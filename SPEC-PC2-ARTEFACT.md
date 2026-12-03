@@ -1,0 +1,15 @@
+# PC 2 — Corail-Pulse 2036
+- Modifie exclusivement `salle-artefact.html` et les fichiers de `src/artefact/`.
+- Critère 1 (5 pts) • Ancre la bouée dans le musée et indique son lieu, son utilité et les grandeurs observées.
+- Critère 2 (4 pts) • Fais évoluer des données crédibles avec une tendance, des variations modérées et des pics plausibles.
+- Critère 3 (4 pts) • Actualise automatiquement les relevés. Affiche clairement les unités et la dernière mesure.
+- Critère 4 (4 pts) • Affiche une alerte textuelle dès le franchissement du seuil.
+- Critère 5 (3 pts) • Soigne l’originalité et la finition. Le bouton « Simuler un dépassement » déclenche l’alerte immédiatement.
+- Utilise `SensorReading` et conserve `initEroomMeter('salle-artefact.html')`.
+- Identifie les relevés comme fictifs et conserve la navigation entre les étapes.
+- Utilise du SVG natif pour les graphiques, sans dépendance de visualisation.
+- Garde le seuil visible et prévois un retour à l’état nominal.
+- Assure un focus visible, un bouton utilisable au clavier et une alerte compréhensible sans couleur.
+- Maintiens le poids gzip total sous celui de `index.html` et au-dessus de celui de `transmission.html`.
+- Vérifie `npx tsc --noEmit` et `npm run build` avant de livrer.
+- Référence du jury • [Ctrl+Alt+Lab](https://www.nuitdelinfo.com/defis/01a21de8-b424-7777-ba0f-f255a4769b1a)

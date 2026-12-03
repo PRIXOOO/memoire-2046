@@ -1,0 +1,12 @@
+{$MEMOIRE_DOMAIN:localhost} {
+	encode zstd gzip
+
+	handle /signal* {
+		reverse_proxy 127.0.0.1:3001
+	}
+
+	handle {
+		root * /var/www/memoire-2046/dist
+		file_server
+	}
+}

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Corail-Pulse 2036 — Mémoire 2046</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/src/shared/base.css">
+  <script type="module" src="/src/artefact/main.ts"></script>
+</head>
+<body>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header>
+    <nav aria-label="Parcours du musée">
+      <ol>
+        <li><a href="./index.html">1. Hall</a></li>
+        <li><a href="./salle-artefact.html" aria-current="page">2. Artefact</a></li>
+        <li><a href="./transmission.html">3. Transmission</a></li>
+        <li><a href="./essentiel.html">4. L’Essentiel</a></li>
+      </ol>
+    </nav>
+  </header>
+  <main id="contenu" tabindex="-1">
+    <p>Salle 2036 · Ctrl+Alt+Lab</p>
+    <h1>Corail-Pulse 2036</h1>
+    <p>Dans cette fiction, une bouée autonome suit un récif en restauration. Le jumeau numérique aide une équipe de terrain à décider quand quitter le bureau pour aller inspecter le lagon.</p>
+    <section class="panel" aria-labelledby="mesures">
+      <h2 id="mesures">Carnet du récif</h2>
+      <p>Le seuil de démonstration est fixé à <strong>30 °C</strong>. À partir de cette température, le scénario invite à vérifier l’état du récif.</p>
+      <div id="capteurs" role="status" aria-atomic="true">
+        <p id="etat-capteur">En attente du relevé de démonstration.</p>
+        <dl>
+          <dt>Température de l’eau</dt><dd id="temperature">—</dd>
+          <dt>Acidité (pH)</dt><dd id="acidite">—</dd>
+          <dt>Récupération du récif</dt><dd id="recuperation">—</dd>
+        </dl>
+      </div>
+      <button id="simuler" type="button" disabled>Simuler une hausse de température</button>
+      <p>Les mesures présentées sont fictives. Lancez le scénario pour observer la réaction au franchissement du seuil.</p>
+    </section>
+    <p><a href="./transmission.html">Étape suivante · transmettre une archive →</a></p>
+  </main>
+  <footer>
+    <small>Mémoire 2046 · La Nuit de l’Info 2026</small>
+    <div id="eroom-meter"></div>
+  </footer>
+</body>
+</html>

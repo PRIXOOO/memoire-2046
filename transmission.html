@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Transmission 2042 — Mémoire 2046</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/src/shared/base.css">
+  <script type="module" src="/src/p2p/main.ts"></script>
+</head>
+<body>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header>
+    <nav aria-label="Parcours du musée">
+      <ol>
+        <li><a href="./index.html">1. Hall</a></li>
+        <li><a href="./salle-artefact.html">2. Artefact</a></li>
+        <li><a href="./transmission.html" aria-current="page">3. Transmission</a></li>
+        <li><a href="./essentiel.html">4. L’Essentiel</a></li>
+      </ol>
+    </nav>
+  </header>
+  <main id="contenu" tabindex="-1">
+    <p>Salle 2042 · AXOPEN</p>
+    <h1>Transmission</h1>
+    <p>Les visiteurs préparent un échange direct d’archives entre navigateurs, via WebRTC.</p>
+    <section class="panel" aria-labelledby="salon">
+      <h2 id="salon">Salon pair-à-pair</h2>
+      <p role="status"><span aria-hidden="true">○</span> Serveur de signalisation · <span id="etat-serveur">non connecté</span></p>
+      <p id="etat-p2p">Connexion au salon en préparation.</p>
+      <label for="code-salon">Code du salon</label>
+      <input id="code-salon" disabled>
+      <button id="rejoindre" type="button" disabled>Rejoindre</button>
+      <details>
+        <summary>Connexion manuelle par copier-coller SDP</summary>
+        <label for="sdp-local">Description locale à copier</label>
+        <textarea id="sdp-local" rows="2" readonly></textarea>
+        <label for="sdp-distant">Description distante à coller</label>
+        <textarea id="sdp-distant" rows="2" disabled></textarea>
+      </details>
+    </section>
+    <p><a href="./essentiel.html">Étape suivante · lire l’essentiel →</a></p>
+  </main>
+  <footer>
+    <small>Mémoire 2046 · La Nuit de l’Info 2026</small>
+    <div id="eroom-meter"></div>
+  </footer>
+</body>
+</html>

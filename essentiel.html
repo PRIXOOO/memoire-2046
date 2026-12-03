@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>L’Essentiel — Mémoire 2046</title>
+  <link rel="icon" href="data:,">
+  <style>
+    body{margin:1rem auto;padding:0 1rem;max-width:42rem;font:1rem/1.6 system-ui,sans-serif;background:#f7f5eb;color:#14332c}
+    a{color:#185849}a:focus-visible{outline:3px solid #963f1a;outline-offset:3px}
+    nav ul{display:flex;flex-wrap:wrap;gap:.25rem 1rem;list-style:none;padding:0}[aria-current]{font-weight:bold}
+    table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:.3rem;border-bottom:1px solid #72948a}
+  </style>
+</head>
+<body>
+  <header>
+    <nav aria-label="Parcours du musée">
+      <ul>
+        <li><a href="./index.html">1. Hall</a></li>
+        <li><a href="./salle-artefact.html">2. Artefact</a></li>
+        <li><a href="./transmission.html">3. Transmission</a></li>
+        <li><a href="./essentiel.html" aria-current="page">4. L’Essentiel</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main>
+    <p>Salle 2046</p>
+    <h1>L’Essentiel</h1>
+    <p>Préserver une mémoire, c’est choisir ce qui mérite de circuler. Documentons les faits, signalons les futurs possibles et rendons ces récits lisibles sur les connexions les plus modestes.</p>
+    <h2>Poids des étapes visitées</h2>
+    <p>Mesures de cet onglet en octets. Un tiret indique une mesure indisponible.</p>
+    <table aria-label="Relevés de poids EROOM">
+      <thead><tr><th scope="col">Étape</th><th scope="col">Transféré</th><th scope="col">Décodé</th></tr></thead>
+      <tbody>
+        <tr data-page="index.html"><th scope="row">Hall</th><td>—</td><td>—</td></tr>
+        <tr data-page="salle-artefact.html"><th scope="row">Artefact</th><td>—</td><td>—</td></tr>
+        <tr data-page="transmission.html"><th scope="row">Transmission</th><td>—</td><td>—</td></tr>
+        <tr data-page="essentiel.html"><th scope="row">L’Essentiel</th><td>—</td><td>—</td></tr>
+      </tbody>
+    </table>
+  </main>
+  <footer><p><a href="./index.html">Revenir au hall</a></p></footer>
+  <script>
+    addEventListener('load', () => {
+      for (const row of document.querySelectorAll('tr[data-page]')) {
+        try {
+          const page = row.dataset.page;
+          const nav = performance.getEntriesByType('navigation')[0];
+          const measure = page === 'essentiel.html'
+            ? { transferBytes: nav?.transferSize, decodedBytes: nav?.decodedBodySize }
+            : JSON.parse(sessionStorage.getItem('eroom:' + page));
+          if (!Number.isFinite(measure?.transferBytes) || !Number.isFinite(measure?.decodedBytes)) continue;
+          row.cells[1].textContent = measure.transferBytes.toLocaleString('fr-FR');
+          row.cells[2].textContent = measure.decodedBytes.toLocaleString('fr-FR');
+        } catch { /* Le tableau reste lisible sans stockage. */ }
+      }
+    });
+  </script>
+</body>
+</html>

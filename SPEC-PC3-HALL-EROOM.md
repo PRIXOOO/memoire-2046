@@ -1,0 +1,15 @@
+# PC 3 — Hall et EROOM
+- Modifie exclusivement `index.html`, `src/hall/*`, `src/shared/base.css` et `src/shared/eroom-meter.ts`.
+- Présente les quatre salles. Laisse PC 4 enrichir `src/shared/museum-data.ts`.
+- Garde les filtres Tout, Réel 2006–2026 et Vision 2027–2046.
+- Identifie en texte chaque archive réelle et chaque vision fictive. Affiche les sources disponibles.
+- Conserve le lien d’évitement, les titres hiérarchisés et l’étape courante dans la navigation.
+- Vérifie le parcours complet avec Tab, Maj+Tab et les flèches des boutons radio.
+- Vérifie le contraste WCAG AA et le focus visible sur chaque contrôle.
+- Contrôle la mise en page mobile et respecte `prefers-reduced-motion`.
+- Garde `base.css` sous 2,5 Ko et utilise les polices système.
+- Conserve les mesures par page et coordonne toute évolution du contrat `eroom:<page>` avec PC 4.
+- Vérifie le poids du parcours et travaille le cumul de session demandé par le jury.
+- Préserve la décroissance gzip stricte et enrichis le hall avec du contenu pertinent.
+- Lance `npx tsc --noEmit` et `npm run build` avant de livrer.
+- Référence du jury • [EROOM](https://www.nuitdelinfo.com/defis/01a21de4-098c-77c2-af32-483d7b169aa9)
