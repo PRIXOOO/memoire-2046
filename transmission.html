@@ -6,12 +6,35 @@
   <title>Transmission 2042 — Mémoire 2046</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/src/shared/base.css">
+  <style>
+    #salon { margin-top: 0; }
+    #p2p { --accent: #185849; }
+    #p2p summary { color: var(--ac); cursor: pointer; font-weight: 600; }
+    #p2p :is(form, fieldset, details, [role="status"], #direct) { margin-block: .75rem; }
+    #p2p fieldset { min-inline-size: 0; border: 1px solid var(--bd); border-radius: var(--r); }
+    #p2p :is(input, textarea) {
+      max-inline-size: 100%;
+      padding: .4rem .55rem;
+      border: 1px solid var(--bd);
+      border-radius: var(--r);
+      background: var(--bg);
+      color: var(--fg);
+      font: inherit;
+    }
+    #p2p :is(input, button) { margin-block: .2rem; }
+    #p2p textarea { display: block; inline-size: 100%; margin-block: .25rem .5rem; resize: vertical; }
+    #p2p button:disabled { opacity: .6; cursor: default; }
+    #p2p button:enabled:hover { border-color: var(--ac); color: var(--ac); }
+    footer { margin-block-start: 1.5rem; }
+  </style>
   <script type="module">
     import { initEroomMeter } from '/src/shared/eroom-meter';
 
-    initEroomMeter('transmission.html');
+    initEroomMeter('#eroom-meter');
     document.querySelector('#p2p').ontoggle = ({ target }) => {
-      if (target.open) import('/src/p2p/main.ts').catch(() => {
+      if (target.open) import('/src/p2p/main.ts').then(() => {
+        target.querySelectorAll('button').forEach(button => button.classList.add('btn'));
+      }).catch(() => {
         target.querySelector('#etat-p2p').textContent = 'Chargement impossible. Réessayez.';
       });
     };
@@ -19,9 +42,10 @@
 </head>
 <body>
   <a class="skip" href="#contenu">Aller au contenu</a>
-  <header>
+  <header class="top">
+    <span class="tag">SALLE 2042 · AXOPEN</span>
     <nav aria-label="Parcours du musée">
-      <ol>
+      <ol class="nav">
         <li><a href="./index.html">1. Hall</a></li>
         <li><a href="./salle-artefact.html">2. Artefact</a></li>
         <li><a href="./transmission.html" aria-current="page">3. Transmission</a></li>
@@ -31,7 +55,8 @@
   </header>
   <main id="contenu" tabindex="-1">
     <h1>Transmission</h1>
-    <section class="panel" aria-labelledby="salon">
+    <p class="mt">Échangez des fragments d’archives directement entre navigateurs, via WebRTC.</p>
+    <section class="card" aria-labelledby="salon">
       <h2 id="salon">Salon pair-à-pair</h2>
       <details id="p2p">
         <summary>Ouvrir le salon P2P</summary>
@@ -40,6 +65,9 @@
     </section>
   </main>
   <footer>
+    <nav class="nav" aria-label="Suite du parcours">
+      <a href="./essentiel.html">Étape suivante · lire l’Essentiel →</a>
+    </nav>
     <div id="eroom-meter"></div>
   </footer>
 </body>
