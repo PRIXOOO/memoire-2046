@@ -86,8 +86,15 @@
     .epilogue strong { display: block; font-size: 13px; font-weight: 600; letter-spacing: .03em; text-transform: uppercase; color: var(--ti); margin-bottom: 6px; }
     .epilogue p { margin: 0; font-size: 14.5px; line-height: 1.48; color: #c4c4cc; }
     .act-ctrl { margin-top: 22px; justify-content: center; pointer-events: none; }
-    .btn-snd { padding: 12px 18px; font-size: 14px; }
-    .btn-snd[aria-pressed="true"] { border-color: var(--ti); color: var(--ti); }
+    .snd-pill {
+      position: fixed; right: clamp(14px, 2.8vw, 28px); bottom: max(18px, env(safe-area-inset-bottom)); z-index: 35;
+      padding: 9px 15px; border-radius: 980px; border: 1px solid var(--line2);
+      background: rgba(13, 13, 16, .78); -webkit-backdrop-filter: saturate(180%) blur(18px); backdrop-filter: saturate(180%) blur(18px);
+      color: var(--mt); font-size: 12.5px; font-weight: 500; cursor: pointer;
+      transition: color .2s, border-color .2s, background-color .2s;
+    }
+    .snd-pill:hover { color: var(--fg); border-color: rgba(255, 255, 255, .28); }
+    .snd-pill[aria-pressed="true"] { color: var(--fg); border-color: rgba(48, 209, 88, .5); background: rgba(48, 209, 88, .12); }
 
     /* Repère de scroll animé */
     .cue {
@@ -217,11 +224,11 @@
         <div class="act" data-a="0.64" data-b="0.84" data-interactive="1">
           <span class="eyebrow">2036 · Le tournant sobre · Océans</span>
           <h2 class="hero-title act-h">Corail-Pulse.</h2>
-          <p class="lead">Des chercheurs débranchent l’IA cloud de leurs bouées marines. Le même service fonctionne désormais en local avec <strong>1 000 fois moins d’énergie.</strong></p>
-          <p class="choice-echo" style="color:#b4b4bc;margin-top:18px">Comment partager les relevés de ces bouées entre chercheurs ?</p>
-          <div class="choices" style="margin-top:10px" role="group" aria-label="Comment partager les relevés de ces bouées entre chercheurs ?">
-            <button class="pick" type="button" data-q="c36" data-val="ai" aria-pressed="false">Tout centraliser sur un serveur</button>
-            <button class="pick" type="button" data-q="c36" data-val="sober" aria-pressed="false">Échanger directement d’écran à écran</button>
+          <p class="lead">Corail-Pulse est une bouée qui surveille la santé des coraux. En 2036, des chercheurs lui retirent son IA cloud : une petite puce locale fait le même travail avec <strong>1 000 fois moins d’énergie.</strong></p>
+          <p class="choice-echo" style="color:#b4b4bc;margin-top:18px">Quel est le meilleur choix ?</p>
+          <div class="choices" style="margin-top:10px" role="group" aria-label="Quel est le meilleur choix ?">
+            <button class="pick" type="button" data-q="c36" data-val="ai" aria-pressed="false">Garder l’IA lourde dans le cloud</button>
+            <button class="pick" type="button" data-q="c36" data-val="sober" aria-pressed="false">Passer au calcul local sans cloud</button>
           </div>
           <p class="choice-echo" id="echo-c36" aria-live="polite"></p>
         </div>
@@ -237,7 +244,6 @@
           </div>
           <div class="actions act-ctrl">
             <a class="btn btn-primary" href="./salle-artefact.html">Étape 2 : Voir l’exemple concret (Corail-Pulse) →</a>
-            <button class="btn btn-snd" id="snd" type="button" aria-pressed="false">Son : coupé</button>
           </div>
         </div>
 
@@ -272,6 +278,8 @@
     <span>Mémoire 2046 · La Nuit de l’Info 2026</span>
     <span>WebGL natif · Zéro dépendance · Courbe EROOM décroissante</span>
   </footer>
+
+  <button class="snd-pill" id="snd" type="button" aria-pressed="false" aria-label="Activer ou couper l’ambiance sonore">🔇 Son coupé</button>
 
   <script type="module" src="./src/hall/main.ts"></script>
 </body>

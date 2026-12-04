@@ -1,3 +1,5 @@
+import { initNavKeys } from './nav-keys';
+
 export interface EroomStats {
   totalBytes: number;
   decodedBytes: number;
@@ -137,6 +139,7 @@ export function initEroomMeter(
 
   render(false);
   syncSteps();
+  initNavKeys();
   const snap = () => setTimeout(() => render(true), 60);
   if (document.readyState === 'complete') snap();
   else addEventListener('load', snap, { once: true });

@@ -1,4 +1,5 @@
 import { initEroomMeter, markStep, readStory, saveStory, setCalm, type ChoiceVal, type StoryState } from '../shared/eroom-meter';
+import { HallAudio } from './audio';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const scrolly = $('scrolly');
@@ -424,8 +425,8 @@ const ECHO_COPY: Record<'c26' | 'c34' | 'c36', Record<ChoiceVal, string>> = {
     sober: 'Choix enregistré : l’IA cloud sera coupée automatiquement sur la bouée à l’étape 2.',
   },
   c36: {
-    ai: 'Choix enregistré : toutes les données dépendent d’un serveur unique.',
-    sober: 'Choix enregistré : les écrans communiquent en direct, sans serveur central.',
+    ai: 'Choix enregistré : la bouée dépend d’un datacenter énergivore.',
+    sober: 'Choix enregistré : la bouée devient autonome et 1 000× plus sobre.',
   },
 };
 
@@ -487,28 +488,12 @@ function syncStoryUI(persist = false) {
   }
 }
 
-/* ---------- Son synthétique Web Audio (opt-in) ---------- */
-let audio: AudioContext | null = null;
-function playTone(freq: number, dur = 0.45, vol = 0.032) {
-  if (!audio) return;
-  const o = audio.createOscillator(), g = audio.createGain(), now = audio.currentTime;
-  o.type = 'sine';
-  o.frequency.setValueAtTime(freq, now);
-  g.gain.setValueAtTime(0.0001, now);
-  g.gain.exponentialRampToValueAtTime(vol, now + 0.02);
-  g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-  o.connect(g).connect(audio.destination);
-  o.start(now);
-  o.stop(now + dur + 0.04);
-}
-sndBtn.onclick = () => {
-  if (audio) { void audio.close(); audio = null; }
-  else {
-    audio = new AudioContext();
-    [220, 330, 440].forEach((f, i) => setTimeout(() => playTone(f, 0.65, 0.028), i * 80));
-  }
-  sndBtn.setAttribute('aria-pressed', String(!!audio));
-  sndBtn.textContent = audio ? 'Son : actif' : 'Son : coupé';
+/* ---------- Paysage sonore génératif Web Audio (opt-in, coupé par défaut) ---------- */
+const sound = new HallAudio();
+sndBtn.onclick = async () => {
+  const on = await sound.toggle();
+  sndBtn.setAttribute('aria-pressed', String(on));
+  sndBtn.textContent = on ? '🔊 Son actif' : '🔇 Son coupé';
 };
 
 /* ---------- Réaction 3D + sonore aux micro-choix ---------- */
@@ -521,11 +506,7 @@ pickBtns.forEach(btn => {
     pulseI = 1;
     pulsePol = val === 'sober' ? 1 : -1;
     syncStoryUI(true);
-    if (val === 'sober') {
-      [330, 495].forEach((f, i) => setTimeout(() => playTone(f, 0.5, 0.03), i * 75));
-    } else {
-      playTone(138, 0.55, 0.04);
-    }
+    sound.playChoice(val);
   };
 });
 
@@ -645,6 +626,7 @@ function loop(now: number) {
     }
     tSec += dt * (reduced ? 0.25 : 1);
     updateActs(curScroll);
+    sound.update(curScroll);
     renderer.draw(tSec, curScroll, rotX + parX, rotY + parY + curScroll * 2.1, pulseI, pulsePol);
   }
   requestAnimationFrame(loop);
