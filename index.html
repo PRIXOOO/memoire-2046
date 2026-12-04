@@ -131,6 +131,10 @@
     /* Bento studio sous le scrollytelling */
     .below { padding-top: clamp(72px, 10vw, 130px); }
     .below-head { margin-bottom: clamp(28px, 4vw, 48px); }
+    .sec-title { margin: 0; font-size: clamp(2rem, 5vw, 4rem); font-weight: 600; line-height: 1.06; letter-spacing: -.04em; text-wrap: balance; }
+    .bento { transition: background-color .3s ease, transform .35s cubic-bezier(.2, .8, .2, 1); }
+    a.bento, button.bento { text-decoration: none; border: 0; text-align: left; cursor: pointer; }
+    a.bento:hover, button.bento:hover { background: var(--sf2); transform: translateY(-2px); }
     .bento-4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
     .bento-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
     .tile-k { display: block; font-size: 12px; font-weight: 600; color: var(--mt); letter-spacing: .02em; margin-bottom: 10px; }
@@ -188,10 +192,10 @@
           <span class="eyebrow">2026 · L’explosion de l’IA · Santé, énergie et société</span>
           <h2 class="hero-title act-h">L’IA partout.</h2>
           <p class="lead">L’IA aide la santé, l’énergie et la société, mais chaque requête consomme de l’eau et de l’électricité dans d’immenses datacenters.</p>
-          <p class="choice-echo" style="color:#b4b4bc;margin-top:18px">Votre décision en 2026 :</p>
-          <div class="choices" style="margin-top:10px" role="group" aria-label="Votre décision en 2026">
-            <button class="pick" type="button" data-q="c26" data-val="ai" aria-pressed="false">Tout confier au cloud IA</button>
-            <button class="pick" type="button" data-q="c26" data-val="sober" aria-pressed="false">Garder le contrôle humain</button>
+          <p class="choice-echo" style="color:#b4b4bc;margin-top:18px">Qui doit prendre les décisions importantes (santé, énergie, société) ?</p>
+          <div class="choices" style="margin-top:10px" role="group" aria-label="Qui doit prendre les décisions importantes ?">
+            <button class="pick" type="button" data-q="c26" data-val="ai" aria-pressed="false">Laisser l’IA décider seule</button>
+            <button class="pick" type="button" data-q="c26" data-val="sober" aria-pressed="false">Garder le dernier mot humain</button>
           </div>
           <p class="choice-echo" id="echo-c26" aria-live="polite"></p>
         </div>
@@ -201,10 +205,10 @@
           <span class="eyebrow">2034 · Le trop-plein numérique</span>
           <h2 class="hero-title act-h copper">Le réseau sature.</h2>
           <p class="lead">Le web sature sous des milliards de contenus générés automatiquement. L’empreinte énergétique explose : il faut choisir une autre voie.</p>
-          <p class="choice-echo" style="color:#b4b4bc;margin-top:18px">Votre décision en 2034 :</p>
-          <div class="choices" style="margin-top:10px" role="group" aria-label="Votre décision en 2034">
-            <button class="pick" type="button" data-q="c34" data-val="ai" aria-pressed="false">Ajouter des datacenters</button>
-            <button class="pick" type="button" data-q="c34" data-val="sober" aria-pressed="false">Couper l’IA cloud inutile</button>
+          <p class="choice-echo" style="color:#b4b4bc;margin-top:18px">Face à la surconsommation des datacenters, que faites-vous ?</p>
+          <div class="choices" style="margin-top:10px" role="group" aria-label="Face à la surconsommation des datacenters, que faites-vous ?">
+            <button class="pick" type="button" data-q="c34" data-val="ai" aria-pressed="false">Construire plus de serveurs</button>
+            <button class="pick" type="button" data-q="c34" data-val="sober" aria-pressed="false">Réduire l’IA au strict utile</button>
           </div>
           <p class="choice-echo" id="echo-c34" aria-live="polite"></p>
         </div>
@@ -214,10 +218,10 @@
           <span class="eyebrow">2036 · Le tournant sobre · Océans</span>
           <h2 class="hero-title act-h">Corail-Pulse.</h2>
           <p class="lead">Des chercheurs débranchent l’IA cloud de leurs bouées marines. Le même service fonctionne désormais en local avec <strong>1 000 fois moins d’énergie.</strong></p>
-          <p class="choice-echo" style="color:#b4b4bc;margin-top:18px">Votre décision en 2036 :</p>
-          <div class="choices" style="margin-top:10px" role="group" aria-label="Votre décision en 2036">
-            <button class="pick" type="button" data-q="c36" data-val="ai" aria-pressed="false">Tout stocker sur un serveur</button>
-            <button class="pick" type="button" data-q="c36" data-val="sober" aria-pressed="false">Échanger directement entre écrans</button>
+          <p class="choice-echo" style="color:#b4b4bc;margin-top:18px">Comment partager les relevés de ces bouées entre chercheurs ?</p>
+          <div class="choices" style="margin-top:10px" role="group" aria-label="Comment partager les relevés de ces bouées entre chercheurs ?">
+            <button class="pick" type="button" data-q="c36" data-val="ai" aria-pressed="false">Tout centraliser sur un serveur</button>
+            <button class="pick" type="button" data-q="c36" data-val="sober" aria-pressed="false">Échanger directement d’écran à écran</button>
           </div>
           <p class="choice-echo" id="echo-c36" aria-live="polite"></p>
         </div>

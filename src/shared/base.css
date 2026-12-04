@@ -61,19 +61,15 @@ a { color: var(--fg); text-underline-offset: .2em; }
   color: var(--mt); font: 500 11px/1 var(--mono); font-variant-numeric: tabular-nums;
   white-space: nowrap; pointer-events: none;
 }
-.eroom i { width: 6px; height: 6px; border-radius: 50%; background: var(--ti); opacity: .7; }
-.eroom[data-lvl="warn"] i { background: var(--co); opacity: 1; }
-.eroom[data-lvl="over"] i { background: var(--er); opacity: 1; }
+.eroom i { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); }
+.eroom[data-lvl="warn"] i { background: var(--co); }
+.eroom[data-lvl="over"] i { background: var(--er); }
 
 /* Conteneurs & typographie éditoriale monumentale */
 .wrap { max-width: 1080px; margin: 0 auto; padding: 0 clamp(20px, 4vw, 40px); }
 .hero-title {
   margin: 0; font-size: clamp(3.2rem, 8.5vw, 7.8rem); font-weight: 700;
   line-height: 1.02; letter-spacing: -.045em; text-wrap: balance;
-}
-.sec-title {
-  margin: 0; font-size: clamp(2rem, 5vw, 4rem); font-weight: 600;
-  line-height: 1.06; letter-spacing: -.04em; text-wrap: balance;
 }
 .eyebrow {
   display: block; margin: 0 0 12px; color: var(--mt);
@@ -84,13 +80,7 @@ a { color: var(--fg); text-underline-offset: .2em; }
 .mt { color: var(--mt); }
 
 /* Surfaces studio rares (bento Apple) */
-.bento {
-  background: var(--sf); border-radius: var(--r);
-  padding: clamp(24px, 4vw, 44px);
-  transition: background-color .3s ease, transform .35s cubic-bezier(.2, .8, .2, 1);
-}
-a.bento, button.bento { text-decoration: none; border: 0; text-align: left; cursor: pointer; }
-a.bento:hover, button.bento:hover { background: var(--sf2); transform: translateY(-2px); }
+.bento { background: var(--sf); border-radius: var(--r); padding: clamp(24px, 4vw, 44px); }
 
 /* Boutons pilules Apple */
 .btn {
