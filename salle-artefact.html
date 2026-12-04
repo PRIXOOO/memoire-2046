@@ -93,12 +93,12 @@
 </section>
 <section class="bento tele" id="tele-card" aria-labelledby="tele-title">
 <div class="tele-top">
-<div><span class="eyebrow">Mesures directes de la bouée</span><h2 id="tele-title">Santé du récif en direct</h2></div>
-<p class="tele-status" id="alert-banner" role="status" data-state="nominal"><i class="st-dot" aria-hidden="true"></i><strong id="alert-title">Récif stable</strong><span>·</span><span id="alert-desc">mesure locale sans cloud</span></p>
+<div><span class="eyebrow">Bouée autonome #CP-2036-NC · Lagon de Nouméa<span class="tele-ts" id="tele-ts"></span></span><h2 id="tele-title">Santé du récif en direct</h2></div>
+<p class="tele-status" id="alert-banner" role="status" aria-live="polite" data-state="nominal"><i class="st-dot" aria-hidden="true"></i><strong id="alert-title">Récif stable</strong><span>·</span><span id="alert-desc">mesure locale sans cloud</span></p>
 </div>
-<p class="iot-spec"><strong>Jumeau numérique IoT :</strong> Boîtier imprimé 3D · Capteur thermique &amp; sonde pH · Microcontrôleur basse conso · Solaire · Télémétrie temps réel simulée</p>
+<p class="iot-spec"><strong>Jumeau numérique IoT :</strong> Détection locale du stress thermique corallien sans cloud · Boîtier 3D · Capteur thermique &amp; sonde pH · Microcontrôleur solaire</p>
 <div class="tele-nums">
-<div class="m-tile" id="tile-temp"><span class="m-lbl">Température de l’eau</span><strong class="m-val" id="metric-temp">-- °C</strong><small class="m-sub" id="sub-temp">Seuil critique 29.5 °C</small></div>
+<div class="m-tile" id="tile-temp"><span class="m-lbl">Température de l’eau</span><strong class="m-val" id="metric-temp">-- °C</strong><small class="m-sub" id="sub-temp">Seuil 29,5 °C (+1 °C vs moyenne estivale)</small></div>
 <div class="m-tile" id="tile-ph"><span class="m-lbl">Acidité (pH)</span><strong class="m-val" id="metric-ph">--</strong><small class="m-sub" id="sub-ph">Équilibre marin · 8.05–8.20</small></div>
 <div class="m-tile" id="tile-coral">
 <div class="coral-row">
@@ -109,13 +109,14 @@
 </div>
 </div>
 <div class="chart-box" id="chart-box">
-<svg id="temp-chart" role="img" aria-label="Courbe lissée des 30 dernières températures et seuil critique à 29,5 °C"></svg>
+<svg id="temp-chart" role="img" aria-label="Courbe lissée des 30 dernières températures horodatées et seuil critique à 29,5 °C"></svg>
 <div class="chart-tip" id="chart-tip" hidden aria-hidden="true"></div>
 </div>
 <div class="actions">
-<button id="btn-heatwave" type="button" class="btn danger" aria-pressed="false">Tester une vague de chaleur</button>
+<button id="btn-heatwave" type="button" class="btn danger" aria-pressed="false">Simuler un dépassement</button>
 <button id="btn-reset" type="button" class="btn" aria-pressed="true">Revenir à la normale</button>
 </div>
+<p class="tele-note">Démonstration simulée : l’objet Corail-Pulse, les relevés, les estimations énergétiques et la cinétique biologique accélérée sont simulés localement.</p>
 </section>
 <div class="cta-row"><a class="btn btn-primary" href="./transmission.html">Étape 3 : Tester la transmission sans serveur →</a></div>
 </main>

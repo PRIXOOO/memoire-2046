@@ -1,5 +1,5 @@
-import { createReefChart } from './chart-svg';
-import { CoralPulseSimulator, CRITICAL_TEMP_C, type LiveTelemetryFrame } from './simulator';
+import { createReefChart, fmtClock } from './chart-svg';
+import { CoralPulseSimulator, CRITICAL_TEMP_C, SAMPLE_INTERVAL_MS, type RenderSnapshot } from './simulator';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
@@ -33,6 +33,8 @@ export function mountReefTelemetry(reduced: boolean): ReefController {
 .tele-status[data-state="off"]{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.12);color:var(--mt)}
 .tele-status[data-state="off"] .st-dot{background:var(--mt);box-shadow:none}
 .tele-status[data-state="off"] .st-dot::after{animation:none;opacity:0}
+.tele-ts{font:500 11.5px/1 var(--mono);color:var(--mt);font-variant-numeric:tabular-nums;margin-left:8px}
+.tele-note{margin:12px 0 0;font-size:11.5px;line-height:1.45;color:var(--mt);opacity:.78}
 .m-tile{display:flex;flex-direction:column;justify-content:space-between;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:14px 16px;transition:border-color .35s}
 .m-tile.hot{border-color:rgba(232,131,74,.34)}
 .m-lbl{display:block;color:var(--mt);font-size:12px;font-weight:500}
@@ -63,9 +65,9 @@ export function mountReefTelemetry(reduced: boolean): ReefController {
 @media(prefers-reduced-motion:reduce){.tele-status .st-dot::after,.live-ring,.coral-sway{animation:none}}
 </style>`);
   }
-  const [teleCard, alertEl, alertTitle, alertDesc, mTemp, mPh, mRec, subTemp, subPh, tileTemp, coralState, healthFill] = [
+  const [teleCard, alertEl, alertTitle, alertDesc, mTemp, mPh, mRec, subTemp, subPh, tileTemp, coralState, healthFill, teleTs] = [
     'tele-card', 'alert-banner', 'alert-title', 'alert-desc',
-    'metric-temp', 'metric-ph', 'metric-recovery', 'sub-temp', 'sub-ph', 'tile-temp', 'coral-state', 'health-fill',
+    'metric-temp', 'metric-ph', 'metric-recovery', 'sub-temp', 'sub-ph', 'tile-temp', 'coral-state', 'health-fill', 'tele-ts',
   ].map(id => $(id));
   const coralSvg = document.getElementById('coral-svg') as SVGSVGElement | null;
   const chartSvg = document.getElementById('temp-chart') as SVGSVGElement | null;
@@ -77,55 +79,89 @@ export function mountReefTelemetry(reduced: boolean): ReefController {
   let running = false;
   let visible = true;
   let raf = 0;
+  let sampleTimer = 0;
   let last = 0;
 
-  function render(f: LiveTelemetryFrame) {
-    const { reading: r, series } = f;
-    const hot = r.tempC >= CRITICAL_TEMP_C;
-    const alertMix = smooth(CRITICAL_TEMP_C - 0.35, CRITICAL_TEMP_C + 0.35, r.tempC);
+  function syncAlertFromLatest() {
+    const r = sim.getHistory().at(-1);
+    if (!r) return;
+    const hot = r.status === 'alerte';
+    if (teleTs) teleTs.textContent = `· Mesure ${fmtClock(r.timestamp)}`;
+    alertEl.dataset.state = hot ? 'alerte' : 'nominal';
+    alertEl.setAttribute('role', hot ? 'alert' : 'status');
+    alertEl.setAttribute('aria-live', hot ? 'assertive' : 'polite');
+    alertTitle.textContent = hot ? `Alerte thermique · ${r.tempC.toFixed(2)} °C` : 'Récif stable';
+    alertDesc.textContent = hot ? 'relevé plongeur zone Sud (sans cloud)' : 'mesure locale sans cloud';
+  }
 
-    mTemp.textContent = `${r.tempC.toFixed(2)} °C`;
-    mPh.textContent = r.ph.toFixed(2);
-    mRec.textContent = `${r.reefRecoveryPct.toFixed(1)} %`;
+  function renderFrame(f: RenderSnapshot) {
+    const { latest, series, timestamps, displayTemp, displayPh, displayRecovery } = f;
+    const hot = latest.status === 'alerte';
+    const alertMix = smooth(CRITICAL_TEMP_C - 0.35, CRITICAL_TEMP_C + 0.35, displayTemp);
+
+    mTemp.textContent = `${displayTemp.toFixed(2)} °C`;
+    mPh.textContent = displayPh.toFixed(2);
+    mRec.textContent = `${displayRecovery.toFixed(1)} %`;
 
     tileTemp.classList.toggle('hot', hot);
-    subTemp.textContent = hot ? `+${(r.tempC - CRITICAL_TEMP_C).toFixed(2)} °C au-dessus du seuil` : 'Seuil critique 29.5 °C';
-    subPh.textContent = r.ph < 8.03 ? 'Acidification sous stress thermique' : 'Équilibre marin · 8.05–8.20';
+    subTemp.textContent = hot
+      ? `+${Math.max(0, latest.tempC - CRITICAL_TEMP_C).toFixed(2)} °C au-dessus du seuil (29,5 °C)`
+      : 'Seuil 29,5 °C (+1 °C vs moyenne estivale)';
+    subPh.textContent = displayPh < 8.03 ? 'Acidification sous stress thermique' : 'Équilibre marin · 8.05–8.20';
 
-    alertEl.dataset.state = hot ? 'alerte' : 'nominal';
-    alertTitle.textContent = hot ? `Alerte chaleur · ${r.tempC.toFixed(2)} °C` : 'Récif stable';
-    alertDesc.textContent = hot ? 'alerte envoyée sans cloud' : 'mesure locale sans cloud';
-
-    const bleach = clamp((92 - r.reefRecoveryPct) / 26, 0, 1);
+    // Inertie biologique progressive du micro-corail + barre de santé
+    const bleach = clamp((92 - displayRecovery) / 26, 0, 1);
     if (coralSvg) {
       coralSvg.style.setProperty('--c1', mixRgb([255, 110, 90], [214, 214, 220], bleach));
       coralSvg.style.setProperty('--c2', mixRgb([48, 209, 88], [198, 198, 206], bleach));
       coralSvg.style.setProperty('--cglow', `rgba(${Math.round(255 - 41 * bleach)},${Math.round(110 + 104 * bleach)},${Math.round(90 + 130 * bleach)},${(0.36 - 0.28 * bleach).toFixed(2)})`);
     }
-    healthFill.style.width = `${r.reefRecoveryPct.toFixed(1)}%`;
+    healthFill.style.width = `${displayRecovery.toFixed(1)}%`;
     healthFill.style.background = mixRgb([48, 209, 88], [214, 214, 220], bleach);
     const bleaching = bleach > 0.35;
     coralState.textContent = bleaching ? 'Blanchissement en cours' : 'Corail sain';
     coralState.classList.toggle('bleach', bleaching);
 
-    reefChart?.update(series, alertMix);
+    reefChart?.update(series, timestamps, alertMix);
   }
 
-  function stop() {
+  function stopAnim() {
     if (raf) { cancelAnimationFrame(raf); raf = 0; }
+  }
+
+  function stopSampling() {
+    if (sampleTimer) { clearInterval(sampleTimer); sampleTimer = 0; }
   }
 
   function tick(now: number) {
     if (!running || !visible || document.hidden || reduced) { raf = 0; return; }
     const dt = last ? (now - last) / 1000 : 1 / 60;
     last = now;
-    render(sim.step(dt, false));
+    renderFrame(sim.interpolate(dt, false));
     raf = requestAnimationFrame(tick);
   }
 
-  function ensureLoop() {
-    if (!running || !visible || document.hidden || reduced) { stop(); return; }
-    if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
+  /** Démarre/arrête séparément : 1) l'échantillonnage capteur 2 s (actif même en reduced-motion), 2) le rendu 60 FPS. */
+  function syncLoops() {
+    const live = running && visible && !document.hidden;
+    if (!live) {
+      stopSampling();
+      stopAnim();
+      return;
+    }
+    if (!sampleTimer) {
+      sampleTimer = window.setInterval(() => {
+        sim.sample(Date.now());
+        syncAlertFromLatest();
+        if (reduced) renderFrame(sim.interpolate(0, true));
+      }, SAMPLE_INTERVAL_MS);
+    }
+    if (reduced) {
+      stopAnim();
+    } else if (!raf) {
+      last = performance.now();
+      raf = requestAnimationFrame(tick);
+    }
   }
 
   function syncButtons() {
@@ -135,32 +171,38 @@ export function mountReefTelemetry(reduced: boolean): ReefController {
 
   new IntersectionObserver(([e]) => {
     visible = e.isIntersecting;
-    ensureLoop();
+    syncLoops();
   }, { threshold: 0.05 }).observe(teleCard);
-  document.addEventListener('visibilitychange', ensureLoop);
+  document.addEventListener('visibilitychange', syncLoops);
 
   return {
     setActive(active: boolean) {
       running = active;
       if (active) {
-        render(sim.step(0, reduced));
+        syncAlertFromLatest();
+        renderFrame(sim.interpolate(0, reduced));
         syncButtons();
-        ensureLoop();
+        syncLoops();
       } else {
-        stop();
+        stopSampling();
+        stopAnim();
+        alertEl.setAttribute('role', 'status');
+        alertEl.setAttribute('aria-live', 'polite');
       }
     },
     heatwave() {
       sim.triggerHeatwave();
       syncButtons();
-      if (reduced) render(sim.step(0, true));
-      else ensureLoop();
+      syncAlertFromLatest();
+      renderFrame(sim.interpolate(0, reduced));
+      syncLoops();
     },
     reset() {
       sim.resetNormal();
       syncButtons();
-      if (reduced) render(sim.step(0, true));
-      else ensureLoop();
+      syncAlertFromLatest();
+      renderFrame(sim.interpolate(0, reduced));
+      syncLoops();
     },
   };
 }

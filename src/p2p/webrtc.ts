@@ -23,6 +23,7 @@ export interface ProofStats {
 }
 
 const MAX_FILE_BYTES = 20 * 1024 * 1024;
+const utf8 = new TextEncoder();
 const MAX_CHUNKS = Math.ceil(MAX_FILE_BYTES / 16384) + 1;
 const EMOJIS = new Set(['❤️', '👍', '🔥', '✨']);
 const unit = (v: unknown): v is number => typeof v === 'number' && v >= 0 && v <= 1;
@@ -52,6 +53,7 @@ export class PeerLink {
   constructor(
     private readonly onState: (state: State, detail?: string) => void,
     private readonly onMessage: (message: PeerMessage) => void,
+    private readonly onProofChange: () => void,
   ) {}
 
   getProof(): ProofStats {
@@ -110,11 +112,19 @@ export class PeerLink {
     dc.bufferedAmountLowThreshold = 32 * 1024;
     dc.onopen = () => {
       if (this.dc !== dc) return;
-      const hadWs = !!this.ws;
-      this.ws?.close(1000, 'P2P direct');
+      const ws = this.ws;
       this.ws = null;
-      this.wsClosed = true;
-      this.wsLabel = hadWs ? 'FERMÉE (code 1000)' : 'Aucune (0-serveur)';
+      this.wsClosed = !ws;
+      this.wsLabel = ws ? 'Fermeture de /signal…' : 'Aucune (0-serveur)';
+      if (ws) {
+        ws.addEventListener('close', ({ code }) => {
+          if (this.dc !== dc) return;
+          this.wsClosed = true;
+          this.wsLabel = `FERMÉE (code ${code})`;
+          this.onProofChange();
+        }, { once: true });
+        ws.close(1000, 'P2P direct');
+      }
       this.onState('connected-p2p');
     };
     dc.onclose = () => {
@@ -153,7 +163,7 @@ export class PeerLink {
       else if (m.type === 'file-end' && isId(m.id)) valid = true;
 
       if (!valid) return;
-      this.p2pBytes += data.length;
+      this.p2pBytes += utf8.encode(data).byteLength;
       this.p2pPackets++;
       this.onMessage(m);
     };
@@ -163,7 +173,7 @@ export class PeerLink {
     if (this.dc?.readyState !== 'open' || this.dc.bufferedAmount > 64 * 1024) return false;
     const raw = JSON.stringify(message);
     this.dc.send(raw);
-    this.p2pBytes += raw.length;
+    this.p2pBytes += utf8.encode(raw).byteLength;
     this.p2pPackets++;
     return true;
   }
@@ -182,7 +192,7 @@ export class PeerLink {
     if (this.dc !== dc || dc.readyState !== 'open') return false;
     const raw = JSON.stringify(message);
     dc.send(raw);
-    this.p2pBytes += raw.length;
+    this.p2pBytes += utf8.encode(raw).byteLength;
     this.p2pPackets++;
     return true;
   }

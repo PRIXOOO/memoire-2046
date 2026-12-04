@@ -107,7 +107,7 @@ if (!reduced) {
   onScroll();
 }
 
-initEroomMeter(12 * 1024);
+initEroomMeter(14 * 1024);
 syncState();
 
 const story = readStory(), note = $('inherited');

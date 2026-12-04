@@ -6,6 +6,12 @@ const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v
 const f1 = (n: number) => n.toFixed(1);
 const yOf = (t: number) => Y1 - ((clamp(t, T_MIN, T_MAX) - T_MIN) / (T_MAX - T_MIN)) * (Y1 - Y0);
 
+export function fmtClock(ts: number): string {
+  const d = new Date(ts);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+}
+
 function mixHex(a: [number, number, number], b: [number, number, number], t: number): string {
   const u = clamp(t, 0, 1);
   const c = (i: number) => Math.round(a[i] + (b[i] - a[i]) * u);
@@ -51,7 +57,7 @@ function evalCatmull(vals: readonly number[], u: number): number {
 }
 
 export interface ReefChartController {
-  update(values: readonly number[], alertMix: number): void;
+  update(values: readonly number[], timestamps: readonly number[], alertMix: number): void;
 }
 
 export function createReefChart(
@@ -72,7 +78,7 @@ export function createReefChart(
   defs.append(grad);
   svg.append(defs);
 
-  // Zone critique translucide au-dessus du seuil 29.5 °C
+  // Zone critique translucide au-dessus du seuil 29,5 °C
   svg.append(el('rect', {
     x: X0, y: Y0, width: X1 - X0, height: f1(ty - Y0), rx: 4,
     fill: 'rgba(232,131,74,.08)',
@@ -87,21 +93,25 @@ export function createReefChart(
     svg.append(lbl);
   }
 
-  // Ligne de seuil critique pointillée
+  // Ligne de seuil critique pointillée (+1 °C au-dessus de la moyenne estivale)
   svg.append(el('line', {
     x1: X0, y1: f1(ty), x2: X1, y2: f1(ty),
     stroke: '#e8834a', 'stroke-width': 1.1, 'stroke-dasharray': '4 4', opacity: '.82',
   }));
   const thrLbl = el('text', { x: X0 + 6, y: f1(ty - 5), fill: '#e8834a', 'font-size': 10.5, 'font-weight': 600 });
-  thrLbl.textContent = `Seuil ${threshold.toFixed(1)} °C`;
+  thrLbl.textContent = `Seuil ${threshold.toFixed(1)} °C (+1 °C estival)`;
   svg.append(thrLbl);
 
-  // Repères temporels discrets en bas
-  for (const [label, x, anchor] of [['-30 min', X0, 'start'], ['-15 min', (X0 + X1) / 2, 'middle'], ['Maintenant', X1, 'end']] as const) {
+  // Repères horodatés en bas (mis à jour sur l'historique réel)
+  const axisNodes = ([
+    [X0, 'start'],
+    [(X0 + X1) / 2, 'middle'],
+    [X1, 'end'],
+  ] as const).map(([x, anchor]) => {
     const t = el('text', { x: f1(x), y: H - 5, fill: 'currentColor', 'font-size': 10, opacity: '.48', 'text-anchor': anchor });
-    t.textContent = label;
     svg.append(t);
-  }
+    return t;
+  });
 
   // Remplissage, halo doux et courbe lissée
   const area = el('path', { fill: 'url(#rf-fill)' });
@@ -123,7 +133,7 @@ export function createReefChart(
 
   svg.append(area, glow, line, liveG, scrubG);
 
-  // Construction sécurisée du tooltip (zéro innerHTML)
+  // Tooltip (zéro innerHTML)
   const tipTop = document.createElement('div');
   tipTop.className = 'tip-top';
   const tipTemp = document.createElement('strong');
@@ -134,6 +144,7 @@ export function createReefChart(
   tip.replaceChildren(tipTop, tipState);
 
   let latest: readonly number[] = [];
+  let latestTs: readonly number[] = [];
   let hoverU: number | null = null;
 
   function renderScrub(): void {
@@ -159,16 +170,17 @@ export function createReefChart(
     scrubDot.setAttribute('stroke', col);
     scrubG.setAttribute('opacity', '1');
 
-    const mins = Math.round((1 - u) * (latest.length - 1));
+    const idx = Math.round(u * (latestTs.length - 1));
+    const ts = latestTs[idx] ?? Date.now();
     tipTemp.textContent = `${val.toFixed(2)} °C`;
     tipTemp.style.color = hot ? '#e8834a' : '#f5f5f7';
-    tipTime.textContent = mins === 0 ? 'Maintenant' : `-${mins} min`;
+    tipTime.textContent = fmtClock(ts);
     tipState.textContent = hot ? '● Seuil dépassé' : '● Sous seuil';
     tipState.style.color = col;
 
     tip.hidden = false;
     const boxW = box.clientWidth || 300;
-    const tipW = tip.offsetWidth || 132;
+    const tipW = tip.offsetWidth || 136;
     const px = (x / W) * boxW;
     tip.style.left = `${Math.round(clamp(px - tipW / 2, 6, boxW - tipW - 6))}px`;
   }
@@ -186,9 +198,12 @@ export function createReefChart(
   svg.addEventListener('pointerleave', () => { hoverU = null; renderScrub(); });
   svg.addEventListener('pointercancel', () => { hoverU = null; renderScrub(); });
 
+  let lastAxisTs = 0;
+
   return {
-    update(values, alertMix) {
+    update(values, timestamps, alertMix) {
       latest = values;
+      latestTs = timestamps;
       const n = values.length;
       if (n < 2) return;
 
@@ -213,6 +228,14 @@ export function createReefChart(
       liveG.setAttribute('transform', `translate(${lx},${ly})`);
       liveRing.setAttribute('fill', col);
       liveDot.setAttribute('fill', col);
+
+      const endTs = timestamps[n - 1] ?? 0;
+      if (endTs !== lastAxisTs && timestamps.length >= 3) {
+        lastAxisTs = endTs;
+        axisNodes[0].textContent = fmtClock(timestamps[0]);
+        axisNodes[1].textContent = fmtClock(timestamps[Math.floor((n - 1) / 2)]);
+        axisNodes[2].textContent = fmtClock(endTs);
+      }
 
       if (hoverU !== null) renderScrub();
     },
