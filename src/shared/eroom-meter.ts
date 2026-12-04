@@ -19,9 +19,17 @@ export interface StoryState {
 
 const DEFAULT_BUDGET = 16 * 1024;
 const STEP_HREF = { hall: 'index.html', artefact: 'salle-artefact.html', p2p: 'transmission.html' } as const;
-const PREV_PAGE: Record<string, string> = { 'salle-artefact.html': 'index.html', 'transmission.html': 'salle-artefact.html' };
-const LAZY_RE = /\/(main-[\w-]+|reef-[\w-]+|index\.mjs|uqr|src\/p2p\/|src\/artefact\/reef)/i;
+const STEPS = ['index.html', 'salle-artefact.html', 'transmission.html', 'essentiel.html'] as const;
+const LAZY_RE = /\/(main-[\w-]+|reef-[\w-]+|qr-[\w-]+|index\.mjs|uqr|src\/p2p\/|src\/artefact\/reef|gifs\/)/i;
+const SESSION_KEY = 'es';
+const STEP_KEY = 'ei';
 export type StepId = keyof typeof STEP_HREF;
+
+const fmtKo = (b: number) => `${(b / 1024).toFixed(1)} Ko`;
+const pageName = () => {
+  const raw = location.pathname.split('/').pop() || 'index.html';
+  return raw.endsWith('.html') ? raw : `${raw}.html`;
+};
 
 export function measureEroom(budgetBytes = DEFAULT_BUDGET): EroomStats {
   let total = new TextEncoder().encode(document.documentElement.outerHTML).length;
@@ -88,12 +96,19 @@ export function readStory(): StoryState | null {
 }
 
 let meterEl: HTMLElement | null = null;
-let frozenKo = '';
+let pageBytes = 0;
+let sessionBytes = 0;
 
-export function markLazyModule(tag = '+P2P'): void {
-  if (!meterEl || !frozenKo) return;
-  const sp = meterEl.querySelector('span');
-  if (sp && !sp.textContent?.includes(tag)) sp.textContent = `${frozenKo} ${tag}`;
+function paintMeter(lvl?: 'ok' | 'warn' | 'over'): void {
+  if (!meterEl || !pageBytes) return;
+  if (lvl) meterEl.dataset.lvl = lvl;
+  const sp = meterEl.querySelector('span') || meterEl.appendChild(document.createElement('span'));
+  const totalSess = Math.max(sessionBytes, pageBytes);
+  sp.textContent = `${fmtKo(pageBytes)} · ${fmtKo(totalSess)} session`;
+}
+
+export function markLazyModule(_tag = '+P2P'): void {
+  paintMeter();
 }
 
 export function initEroomMeter(
@@ -115,25 +130,82 @@ export function initEroomMeter(
   meterEl = el;
   el.classList.add('eroom');
   el.setAttribute('role', 'status');
-  el.setAttribute('aria-label', 'Poids EROOM de la page');
+  el.setAttribute('aria-label', 'Poids EROOM de la page et cumul de session');
+  if (!el.querySelector('i')) {
+    const dot = document.createElement('i');
+    dot.setAttribute('aria-hidden', 'true');
+    el.replaceChildren(dot, document.createElement('span'));
+  }
 
-  const page = location.pathname.split('/').pop() || 'index.html';
+  const page = pageName();
+  const stepIdx = STEPS.indexOf(page as (typeof STEPS)[number]);
+  const seen = new Set<string>();
+  let obs: PerformanceObserver | null = null;
   let frozen = false;
+
+  try { sessionBytes = Math.max(0, Number(sessionStorage.getItem(SESSION_KEY) || '0') || 0); }
+  catch { sessionBytes = 0; }
+
+  const trackNet = (entry: PerformanceNavigationTiming | PerformanceResourceTiming | undefined) => {
+    if (!entry || entry.responseEnd <= 0) return;
+    const key = `${entry.entryType}|${entry.name}|${entry.startTime.toFixed(1)}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    const net = entry.transferSize || 0;
+    if (net > 0) {
+      sessionBytes += net;
+      try { sessionStorage.setItem(SESSION_KEY, String(sessionBytes)); } catch {}
+      paintMeter();
+    }
+  };
+
+  const navEntry = () => performance.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming | undefined;
+
+  if (typeof PerformanceObserver !== 'undefined') {
+    try {
+      obs = new PerformanceObserver(list => {
+        for (const entry of list.getEntries()) trackNet(entry as PerformanceResourceTiming);
+      });
+      obs.observe({ type: 'resource', buffered: true });
+    } catch {}
+  }
+
   const render = (freeze = false) => {
     if (frozen) return;
+    const nav = navEntry();
+    trackNet(nav);
+    if (!obs && performance.getEntriesByType) {
+      for (const r of performance.getEntriesByType('resource') as PerformanceResourceTiming[]) trackNet(r);
+    }
+
     const stats = measureEroom(budget);
-    let lvl = stats.level;
+    pageBytes = stats.totalBytes;
+    const cachedNav = !!nav && nav.transferSize === 0;
+    let lvl: 'ok' | 'warn' | 'over' = stats.level;
+
     try {
-      const prevKey = PREV_PAGE[page];
-      if (prevKey) {
-        const prev = JSON.parse(sessionStorage.getItem(`eroom:${prevKey}`) || 'null');
-        if (prev?.transferBytes > 0) lvl = stats.totalBytes < prev.transferBytes ? 'ok' : 'over';
+      const prevStep = Number(sessionStorage.getItem(STEP_KEY) ?? '-1');
+      if (stepIdx === 0) {
+        // Retour sur index.html (« Recommencer le voyage ») : réinitialise la référence de parcours, conserve le cumul de session
+        for (let i = 1; i < STEPS.length; i++) sessionStorage.removeItem(`e${i}`);
+      } else if (stepIdx > 0) {
+        const prevRef = Number(sessionStorage.getItem(`e${stepIdx - 1}`) || '0') || 0;
+        if (prevRef > 0) {
+          if (stats.totalBytes <= prevRef * (2 / 3)) lvl = 'ok';
+          else if (stepIdx <= prevStep || cachedNav) lvl = 'ok';
+          else lvl = stats.totalBytes < prevRef ? 'warn' : 'over';
+        } else if (cachedNav) {
+          lvl = 'ok';
+        }
       }
-      sessionStorage.setItem(`eroom:${page}`, JSON.stringify({ page, transferBytes: stats.totalBytes, decodedBytes: stats.decodedBytes }));
+
+      if (freeze && stepIdx >= 0) {
+        sessionStorage.setItem(STEP_KEY, String(stepIdx));
+        sessionStorage.setItem(`e${stepIdx}`, String(stats.totalBytes));
+      }
     } catch {}
-    frozenKo = `${(stats.totalBytes / 1024).toFixed(2)} Ko`;
-    el!.dataset.lvl = lvl;
-    el!.innerHTML = `<i aria-hidden="true"></i><span>${frozenKo}</span>`;
+
+    paintMeter(lvl);
     if (freeze) frozen = true;
   };
 
@@ -143,7 +215,8 @@ export function initEroomMeter(
   const snap = () => setTimeout(() => render(true), 60);
   if (document.readyState === 'complete') snap();
   else addEventListener('load', snap, { once: true });
-  return () => { frozen = true; };
+
+  return () => { frozen = true; obs?.disconnect(); };
 }
 
 export default initEroomMeter;

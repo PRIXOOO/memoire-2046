@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" role="img" aria-labelledby="titre description">
+  <title id="titre">Mémoire 2046</title>
+  <desc id="description">Musée des réussites de l’Humanité · 2006 — 2046 · La Nuit de l’Info (20e édition)</desc>
+  <defs>
+    <clipPath id="cadre"><rect width="1200" height="300" rx="20"/></clipPath>
+    <radialGradient id="emeraude" cx=".1" cy=".27" r=".72">
+      <stop stop-color="#30d158" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#30d158" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="cuivre" cx=".96" cy=".87" r=".65">
+      <stop stop-color="#e8834a" stop-opacity=".13"/>
+      <stop offset="1" stop-color="#e8834a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="titane" x2="1" y2="1">
+      <stop stop-color="#d8e6e3"/><stop offset="1" stop-color="#647471"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#cadre)">
+    <rect width="1200" height="300" fill="#09090b"/>
+    <rect width="1200" height="300" fill="url(#emeraude)"/>
+    <rect width="1200" height="300" fill="url(#cuivre)"/>
+    <g transform="translate(150 150)" fill="none" stroke-width="1.8">
+      <circle r="71" stroke="#fff" stroke-opacity=".09"/>
+      <ellipse cx="-13" rx="45" ry="28" transform="rotate(-33)" stroke="url(#titane)"/>
+      <ellipse cx="13" rx="45" ry="28" transform="rotate(33)" stroke="#62e384"/>
+      <circle cx="-42" cy="27" r="3" fill="#eef7f5"/>
+      <circle cx="42" cy="27" r="3" fill="#e8834a"/>
+    </g>
+    <path d="M248 87v127M998 249h119m-59-5v10" fill="none" stroke="#fff" stroke-opacity=".12"/>
+    <g font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+      <text x="284" y="146" fill="#f7f7f8" font-size="70" font-weight="680" letter-spacing="-3.5">Mémoire 2046</text>
+      <text x="288" y="190" fill="#c6c7cb" font-size="21">Musée des réussites de l’Humanité · 2006 — 2046 · La Nuit de l’Info (20e édition)</text>
+    </g>
+  </g>
+  <rect x=".5" y=".5" width="1199" height="299" rx="20" fill="none" stroke="#fff" stroke-opacity=".12"/>
+</svg>

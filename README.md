@@ -1,89 +1,160 @@
 <div align="center">
+  <img src="docs/assets/banner.svg" width="100%" alt="Mémoire 2046 — Musée des réussites de l’Humanité, La Nuit de l’Info 2026">
 
-# Mémoire 2046
+  <p>
+    <a href="https://nightfishsoup.tech"><img alt="Démo live sur nightfishsoup.tech" src="https://img.shields.io/badge/D%C3%A9mo_Live-nightfishsoup.tech-248a3d?style=for-the-badge"></a>
+    <a href="#sujet-national"><img alt="Nuit de l’Info 2026" src="https://img.shields.io/badge/Nuit_de_l%E2%80%99Info-2026-111114?style=for-the-badge"></a>
+    <a href="#mydil--ctrlaltlab"><img alt="myDiL · Jumeau IoT" src="https://img.shields.io/badge/myDiL-Jumeau_IoT-c96a35?style=for-the-badge"></a>
+    <a href="#axopen--débranchez-le-serveur"><img alt="AXOPEN · 100 % P2P" src="https://img.shields.io/badge/AXOPEN-100%25_P2P-248a3d?style=for-the-badge&amp;logo=webrtc&amp;logoColor=white"></a>
+    <a href="#eroom"><img alt="EROOM sur main · moins de 2,20 Ko avant arrondi" src="https://img.shields.io/badge/EROOM_%C2%B7_main-%3C_2.20_Ko-248a3d?style=for-the-badge"></a>
+  </p>
+  <p>
+    <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-111114?style=for-the-badge&amp;logo=typescript&amp;logoColor=30d158">
+    <img alt="Vite" src="https://img.shields.io/badge/Vite-111114?style=for-the-badge&amp;logo=vite&amp;logoColor=30d158">
+    <img alt="WebGL" src="https://img.shields.io/badge/WebGL-111114?style=for-the-badge&amp;logo=webgl&amp;logoColor=e8834a">
+    <img alt="WebRTC" src="https://img.shields.io/badge/WebRTC-111114?style=for-the-badge&amp;logo=webrtc&amp;logoColor=30d158">
+    <img alt="Web Audio" src="https://img.shields.io/badge/Web_Audio-111114?style=for-the-badge">
+    <img alt="Node.js" src="https://img.shields.io/badge/Node.js-111114?style=for-the-badge&amp;logo=nodedotjs&amp;logoColor=30d158">
+  </p>
 
-**Musée des réussites de l’Humanité (2006–2046) — La Nuit de l’Info 2026 (20e édition)**
-
-*De retour d’un voyage en 2046 déclenché par le prompt d’une obscure IA, revivez comment l’Humanité a rendu la technologie sobre avant que vos souvenirs du futur ne s’effacent.*
-
-[**Visiter la démo en ligne**](https://nightfishsoup.tech) · [**Tester le jumeau IoT**](https://nightfishsoup.tech/salle-artefact.html) · [**Tester le P2P sans serveur**](https://nightfishsoup.tech/transmission.html) · [**Voir L’Essentiel (< 2,2 Ko)**](https://nightfishsoup.tech/essentiel.html)
-
+  <p><a href="https://nightfishsoup.tech/">Hall</a> · <a href="https://nightfishsoup.tech/salle-artefact.html">Artefact</a> · <a href="https://nightfishsoup.tech/transmission.html">Transmission</a> · <a href="https://nightfishsoup.tech/essentiel.html">L’Essentiel</a></p>
+  <p><a href="#aperçu">Aperçu</a> · <a href="#parcours">Parcours</a> · <a href="#guides-jury">Guides jury</a> · <a href="#eroom">EROOM</a> · <a href="#installation">Installation</a></p>
 </div>
 
----
+## Aperçu
 
-## Concept & parcours en 4 étapes
+De retour d’un voyage en 2046 déclenché par le prompt d’une obscure IA, revivez comment l’Humanité a rendu la technologie sobre avant que vos souvenirs du futur ne s’effacent.
 
-**Mémoire 2046** est un musée interactif sobre en 4 salles reliées par transitions natives (`@view-transition`) et navigation clavier (`←` / `→` / `Échap`), conçu pour prouver par l’expérience que la technologie peut rester expressive, humaine et frugale :
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://nightfishsoup.tech/"><img src="docs/screenshots/hall.png" width="720" alt="Hall du musée avec son anneau 3D et sa frise 2006–2046"></a><br>
+      <strong>01 · Hall</strong> · 17.24 Ko gzip · <a href="https://nightfishsoup.tech/">Visiter</a>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://nightfishsoup.tech/salle-artefact.html"><img src="docs/screenshots/artefact.png" width="720" alt="Télémétrie de Corail-Pulse pendant une vague de chaleur et blanchissement du récif"></a><br>
+      <strong>02 · Corail-Pulse</strong> · 10.93 Ko gzip · <a href="https://nightfishsoup.tech/salle-artefact.html">Tester la bouée</a>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://nightfishsoup.tech/transmission.html"><img src="docs/screenshots/transmission.png" width="720" alt="Console AXOPEN connectée en mode SDP, volet de preuve et dessin partagé"></a><br>
+      <strong>03 · Transmission</strong> · 6.92 Ko gzip · <a href="https://nightfishsoup.tech/transmission.html">Ouvrir le salon</a>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://nightfishsoup.tech/essentiel.html"><img src="docs/screenshots/essentiel.png" width="720" alt="L’Essentiel avec son en-tête et la courbe EROOM des quatre étapes"></a><br>
+      <strong>04 · L’Essentiel</strong> · 2.35 Ko gzip · <a href="https://nightfishsoup.tech/essentiel.html">Lire la synthèse</a>
+    </td>
+  </tr>
+</table>
 
-1. **Hall (`index.html`)** — Scrollytelling `2006 → 2046`, sculpture 3D WebGL SDF évolutive en 5 états, paysage sonore génératif Web Audio synchronisé au scroll et 3 micro-choix qui personnalisent la suite de la visite.
-2. **Artefact (`salle-artefact.html`)** — Jumeau numérique IoT de la bouée **Corail-Pulse 2036** : vue éclatée 3D à 3 couches (IA cloud / capteur local / carnet humain) + télémétrie 60 FPS et micro-corail qui blanchit en direct lors d’une vague de chaleur.
-3. **Transmission (`transmission.html`)** — Messagerie pair-à-pair **100 % WebRTC** (texte, réactions, accusés `Lu ✓`, notes vocales, médias/GIFs par chunks de 16 Ko, tableau de dessin partagé, QR code généré en local) avec déconnexion immédiate du serveur après appairage.
-4. **L’Essentiel (`essentiel.html`)** — Preuve finale en **1 seule requête HTTP** et **≤ 2,2 Ko gzip** (CSS + JS 100 % inline), affichant les vraies mesures `Performance` en direct et le bilan personnalisé de la visite.
+Captures du build local à 1440 × 900. Les légendes reprennent le gzip de l’audit de build. Les jauges visibles affichent les mesures du navigateur pendant la visite.
 
----
+## Parcours
 
-## Stack technique (zéro framework lourd)
+Le Hall raconte cinq moments de 2006 à 2046. Corail-Pulse met en scène un arbitrage énergétique. Transmission fait passer les échanges directement d’un navigateur à l’autre. L’Essentiel ramène le parcours à une page autonome.
 
-- **Langages & build :** TypeScript 5.9, Vite 7 (4 entrées multipages), zéro framework front (ni React, ni Three.js, ni bibliothèque de charts ou de QR).
-- **Rendu & audio natifs :** WebGL GLSL SDF raymarching (+ fallback Canvas 2D), SVG Catmull-Rom 60 FPS, Web Audio API générative (zéro fichier audio), encodeur QR ISO/IEC 18004 maison (`src/p2p/qr.ts`).
-- **Temps réel & sobriété :** `RTCPeerConnection` / `RTCDataChannel` natif, relais WebSocket minimal en mémoire (`server/signal.mjs`, seule dépendance runtime : `ws`), chargement paresseux (`import()`) des modules P2P et télémétrie récif.
+```mermaid
+flowchart LR
+    H["Hall · 17.24 Ko"] -->|"−36.62 %"| A["Artefact · 10.93 Ko"]
+    A -->|"−36.71 %"| T["Transmission · 6.92 Ko"]
+    T -->|"−65.96 %"| E["L’Essentiel · 2.35 Ko"]
+    T -.-> S["WebSocket /signal · négociation"]
+    S --> O["Ouverture du RTCDataChannel"]
+    O --> C["ws.close(1000)"]
+    C --> D["Échanges directs entre pairs"]
+```
 
----
+Le parcours propose des transitions natives sur les navigateurs compatibles et les touches **← / →** pour changer de salle. **Échap** mène vers la fin de la frise dans le Hall et permet de couper le cloud sur l’artefact.
 
-## Guide de test rapide pour les jurys
+## Guides jury
 
-### 1. Sujet National (20e édition — Musée des réussites de l’Humanité 2006–2046)
-1. Ouvrir [`/`](https://nightfishsoup.tech).
-2. Scroller de **2006 à 2046** : observer le morphing 3D (anneau → boîte noire IA → fracture cuivre → capsule Corail-Pulse → deux anneaux face à face) et voter sur les 3 choix (`2026`, `2034`, `2036`).
-3. Optionnel : activer le bouton **`🔇 Son coupé`** en bas à droite pour entendre le paysage sonore Web Audio évoluer avec le scroll, et naviguer au clavier avec `←` / `→` / `Échap`.
-4. Passer à l’étape 2 : si vous avez choisi la sobriété en 2034, l’IA cloud de la bouée se coupe automatiquement en continuité de votre choix.
+### Sujet National
 
-### 2. Défi myDiL / Ctrl+Alt+Lab — Jumeau numérique IoT (Corail-Pulse 2036)
-1. Ouvrir [`/salle-artefact.html`](https://nightfishsoup.tech/salle-artefact.html).
-2. Incliner la vue éclatée 3D à la souris et **couper l’interrupteur `IA Cloud distante`** : la consommation passe instantanément de **420,4 Wh/j à 0,4 Wh/j** (÷ 1 050) tout en conservant le contrôle local.
-3. Descendre sur la carte **Santé du récif en direct** (*Jumeau numérique IoT : Boîtier imprimé 3D · Capteur thermique & sonde pH · Microcontrôleur basse conso · Solaire · Télémétrie temps réel simulée*).
-4. Cliquer sur **« Tester une vague de chaleur »** :
-   - La courbe lissée 60 FPS dépasse le seuil **29,5 °C** et bascule de l’émeraude au cuivre.
-   - La pilule passe en **« Alerte chaleur · XX.XX °C · alerte envoyée sans cloud »**.
-   - Le micro-corail SVG blanchit en direct (`Corail sain` → `Blanchissement en cours`).
-   - Survoler la courbe (souris ou tactile) pour lire la température exacte et l’heure relative.
+1. Ouvrir le Hall et parcourir la frise **2006 → 2046**. La sculpture WebGL passe par cinq formes, avec un repli Canvas 2D.
+2. À **2026**, **2034** et **2036**, choisir une trajectoire. En 2034, **Réduire l’IA au strict utile** transmet un choix de sobriété à l’artefact.
+3. Activer **🔇 Son coupé** pour entendre l’ambiance Web Audio générée dans le navigateur et pilotée par le défilement. [Ouvrir le Hall](https://nightfishsoup.tech/)
 
-### 3. Défi AXOPEN — « Débranchez le serveur ! » (100 % P2P)
-- **Test A — Salon WebRTC (preuve `ws.close(1000, 'P2P direct')`) :**
-  1. Ouvrir [`/transmission.html`](https://nightfishsoup.tech/transmission.html) dans **deux onglets** (ou deux appareils via le bouton **QR Code** généré localement).
-  2. Cliquer sur **« Ouvrir la connexion directe (P2P) »** et rejoindre le même code salon.
-  3. Dès que `RTCDataChannel` s’ouvre, le client appelle **`ws.close(1000, 'P2P direct')`** (`src/p2p/webrtc.ts`) et affiche le voyant vert **« Serveur débranché — 100% P2P »**.
-  4. Ouvrir `F12` → onglet **Réseau**, vider le journal, puis envoyer messages, GIFs, images, notes vocales, traits de dessin partagé et **Ping P2P** : **0 nouvelle requête serveur** et le compteur AXOPEN *« Données économisées au serveur »* s’incrémente en direct.
-- **Test B — Mode secours 0-serveur (relais éteint) :**
-  1. Ouvrir **« Mode 0-serveur (Copier/Coller SDP) »** dans les deux onglets (`src/p2p/manual-sdp.ts`).
-  2. Créer l’offre sur l’onglet A → coller sur B pour générer la réponse → coller la réponse sur A.
-  3. Connexion P2P établie avec **0 tentative WebSocket**.
+> [!TIP]
+> Après le choix de sobriété en 2034, ouvrez Corail-Pulse dans le même navigateur. L’interrupteur **IA Cloud distante** passe à l’arrêt à l’ouverture.
 
-### 4. Défi EROOM — Réduction ≥ 1/3 (-33,33 %) à chaque étape
-Vérifiée automatiquement à chaque `npm run build` par [`scripts/check-eroom.mjs`](scripts/check-eroom.mjs) (compression gzip niveau 9, échec bloquant si une étape réduit de moins de `33,33 %` ou si `essentiel.html` dépasse `2,20 Ko` ou `1` requête HTTP) :
+### myDiL · Ctrl+Alt+Lab
 
-| Étape | Page | Requêtes | Brut (Ko) | Gzip (Ko) | Réduction vs étape préc. |
-| :---: | :--- | :---: | :---: | :---: | :---: |
-| 1 | `index.html` | 4 | 45.26 | **16.86** | — |
-| 2 | `salle-artefact.html` | 5 | 24.75 | **10.54** | **-37.47 %** |
-| 3 | `transmission.html` | 5 | 14.36 | **6.54** | **-38.03 %** |
-| 4 | `essentiel.html` | 1 | 4.63 | **2.19** | **-66.42 %** |
+1. Survoler la vue éclatée de **Corail-Pulse 2036** pour incliner ses trois couches **IA Cloud distante**, **Capteur local sobre** et **Carnet humain**.
+2. Avec le capteur allumé, couper **IA Cloud distante**. Le modèle passe de **420,4 à 0,4 Wh/j**.
+3. Descendre à **Santé du récif en direct** et cliquer sur **Tester une vague de chaleur**. Au-dessus de **29,5 °C**, la courbe passe au cuivre, la pilule affiche **Alerte chaleur** et le micro-corail indique **Blanchissement en cours**. **Revenir à la normale** réinitialise l’expérience. [Ouvrir Corail-Pulse](https://nightfishsoup.tech/salle-artefact.html)
 
-- **Seuil minimal fixé :** `essentiel.html` ≤ **2,20 Ko gzip**, **1 seule requête HTTP** (0 CSS/JS externe).
-- Les modules interactifs lourds (`src/artefact/reef.ts`, `src/p2p/main.ts`, `src/p2p/qr.ts`) sont chargés paresseusement via `import()` dynamique uniquement à la demande.
+> [!TIP]
+> La télémétrie est une simulation locale. La fiche décrit le boîtier imprimé en 3D, le capteur thermique, la sonde pH, le microcontrôleur basse consommation et l’alimentation solaire. Survolez la courbe pour lire un point.
 
----
+### AXOPEN · Débranchez le serveur
 
-## Installation & commandes
+1. Ouvrir Transmission dans deux onglets puis **Ouvrir la connexion directe (P2P)**. Saisir le même code, par exemple `2046`, et cliquer sur **Se connecter au salon** des deux côtés.
+2. Attendre **Serveur débranché — 100% P2P**. Dans **Preuve directe AXOPEN · 0 Serveur**, vérifier la fermeture de la WebSocket et l’activité P2P.
+3. Effacer le journal **F12 → Réseau** dans les deux onglets. Envoyer du texte, une note vocale (autoriser le micro), un dessin ou une image/vidéo depuis un fichier local, puis cliquer sur **Ping**. Ces échanges passent sur `RTCDataChannel` avec **0 nouvelle requête serveur** de part et d’autre. [Ouvrir Transmission](https://nightfishsoup.tech/transmission.html)
 
-> Prérequis : Node.js **20.19+** ou **22.12+**
+> [!IMPORTANT]
+> Pour observer la coupure, ouvrez **Réseau → WS** avant l’appairage. La connexion à `/signal` se ferme dès l’ouverture du canal de données. Le code de fermeture est donné par `ws.close(1000, 'P2P direct')`. L’ouverture du sélecteur **GIF** charge les vignettes à la demande. Le choix d’un GIF lit son fichier dans `/gifs/` côté expéditeur, puis l’envoie par le canal P2P. Le destinataire l’affiche depuis un objet local, avec **0 requête HTTP pour ce GIF**.
+
+**Invitation QR.** Le bouton **QR Code** charge à la demande l’encodeur maison `src/p2p/qr.ts`. Il construit un SVG local, sans service tiers, pour l’URL d’invitation `transmission.html?room=…`. Cette URL ouvre le panneau P2P avec le code prérempli.
+
+**Mode 0-serveur, relais arrêté.** Ouvrir **Mode secours 100 % hors-serveur (si le relais est éteint)**. A clique sur **1. Créer mon code** et transmet le Base64 à B. B colle le bloc dans **Code reçu de l’autre écran**, clique sur **2. Répondre au code reçu** et renvoie le sien. A colle la réponse et clique sur **3. Valider la réponse**. Le voyant passe au vert avec **0 tentative WebSocket**. Le mode manuel échange le SDP par copier-coller et utilise toujours les serveurs STUN configurés pour ICE.
+
+### EROOM
+
+Ouvrir L’Essentiel en gardant **Réseau** ouvert pour compter la requête du document. La page embarque ses styles et son JavaScript et présente la courbe sur quatre étapes. [Ouvrir L’Essentiel](https://nightfishsoup.tech/essentiel.html)
+
+| Étape / Page | Requêtes | Brut (Ko) | Gzip (Ko) | Réduction |
+| --- | ---: | ---: | ---: | ---: |
+| 1 · `index.html` | 4 | 46.33 | **17.24** | — |
+| 2 · `salle-artefact.html` | 5 | 25.82 | **10.93** | -36.62 % |
+| 3 · `transmission.html` | 5 | 15.43 | **6.92** | -36.71 % |
+| 4 · `essentiel.html` | 1 | 4.89 | **2.35** | -65.96 % |
+
+> [!IMPORTANT]
+> Cette table est celle du build local avec les modifications applicatives en cours. Les trois baisses dépassent un tiers, mais l’audit sort avec le code **1** parce que L’Essentiel pèse **2 411 octets gzip**. Dans la copie propre de `main` au commit `1b08aae`, le même audit passe avec **2 250 octets** pour L’Essentiel, affichés **2.20 Ko** après arrondi, et une seule requête.
+
+<details>
+<summary>Table de référence · build propre de main (1b08aae)</summary>
+
+| Page | Requêtes | Brut (Ko) | Gzip (Ko) | Réduction |
+| --- | ---: | ---: | ---: | ---: |
+| `index.html` | 4 | 45.26 | 16.86 | — |
+| `salle-artefact.html` | 5 | 24.82 | 10.56 | -37.39 % |
+| `transmission.html` | 5 | 14.39 | 6.54 | -38.02 % |
+| `essentiel.html` | 1 | 4.63 | 2.20 | -66.42 % |
+
+</details>
+
+[`scripts/check-eroom.mjs`](scripts/check-eroom.mjs) chiffre le HTML et les ressources référencées dans le HTML généré, en gzip niveau 9, avec 1 Ko = 1 024 octets. Les modules différés du récif, du salon P2P et du QR se chargent à l’interaction.
+
+Dans la version locale photographiée, `#eroom-meter` affiche le poids encodé du chargement initial et un cumul de session fondé sur les octets réellement transférés (`transferSize`). Une ressource servie depuis le cache avec `transferSize = 0` n’augmente pas le cumul. Les ressources chargées à l’interaction peuvent l’augmenter. L’Essentiel affiche le cumul dans son en-tête et reprend les mesures de parcours de l’onglet lorsqu’elles sont disponibles, via `sessionStorage`.
+
+## Architecture
+
+Vite produit quatre entrées TypeScript sans framework front. WebGL et Web Audio animent le Hall. Le jumeau numérique utilise une simulation locale et du SVG. WebRTC s’appuie sur `RTCPeerConnection`, `RTCDataChannel` et deux serveurs STUN publics. Le relais Node.js maintient les salons en mémoire avec `ws` pour la négociation WebSocket.
+
+| Dossier | Rôle |
+| --- | --- |
+| [`src/hall/`](src/hall/) | Scrollytelling, sculpture et synthèse sonore |
+| [`src/artefact/`](src/artefact/) | Simulation et télémétrie récifale |
+| [`src/p2p/`](src/p2p/) | Salon WebRTC, SDP manuel et QR SVG |
+| [`src/shared/`](src/shared/) | Données, navigation et jauge EROOM |
+| [`server/`](server/) et [`deploy/`](deploy/) | Relais de signalisation et modèle Caddy |
+| [`scripts/`](scripts/) et [`docs/`](docs/) | Contrôles de build et de production, visuels de documentation |
+
+## Installation
+
+Prérequis de Vite 7 : Node.js 20.19+ ou 22.12+.
 
 ```bash
 npm install
-npm run dev          # Serveur de développement Vite (http://localhost:5173)
-npm run signal       # Relais WebSocket de signalisation P2P (ws://localhost:3001/signal)
-npx tsc --noEmit     # Vérification TypeScript stricte (0 erreur)
-npm run build        # Build production + audit EROOM automatique (-1/3 strict)
-npm run check:prod   # Vérification production (HTTP, compression, WebSocket)
+npm run dev          # http://localhost:5173
+npm run signal       # second terminal, ws://localhost:3001/signal
+npx tsc --noEmit
+npm run build        # génère dist/ et lance le contrôle EROOM
+npm run preview      # prévisualise dist/
+npm run check:prod   # contrôle HTTPS, compression et ouverture WebSocket
 ```
+
+Le contrôle de production a relevé `HTTP 200` en zstd sur les quatre pages et `HTTP 101` pour l’ouverture de `/signal`.
