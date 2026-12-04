@@ -3,11 +3,21 @@ import { acceptManualOffer, applyManualAnswer, createManualOffer } from './manua
 
 export type State = 'idle' | 'signaling' | 'connecting' | 'connected-p2p' | 'disconnected' | 'error';
 export type PeerMessage =
-  | (P2PMessage & { type: 'fragment' })
+  | (P2PMessage & { type: 'fragment'; id?: string })
   | { type: 'ping' | 'pong'; id: number }
-  | { type: 'pulse'; x: number; y: number };
+  | { type: 'pulse'; x: number; y: number }
+  | { type: 'typing'; active: boolean }
+  | { type: 'read'; id: string }
+  | { type: 'react'; id: string; emoji: string }
+  | { type: 'file-start'; id: string; sender: string; name: string; mime: string; size: number; total: number }
+  | { type: 'file-chunk'; id: string; i: number; data: string }
+  | { type: 'file-end'; id: string };
 
+const MAX_FILE_BYTES = 10 * 1024 * 1024;
+const MAX_CHUNKS = Math.ceil(MAX_FILE_BYTES / 16384) + 1;
+const EMOJIS = new Set(['❤️', '👍', '🔥', '✨']);
 const unit = (v: unknown) => typeof v === 'number' && v >= 0 && v <= 1;
+const isId = (v: unknown): v is string => typeof v === 'string' && v.length > 0 && v.length <= 40;
 
 type Signal =
   | { type: 'join'; room: string }
@@ -70,6 +80,7 @@ export class PeerLink {
       return;
     }
     this.dc = dc;
+    dc.bufferedAmountLowThreshold = 32 * 1024;
     dc.onopen = () => {
       if (this.dc !== dc) return;
       this.ws?.close(1000, 'P2P direct');
@@ -83,21 +94,38 @@ export class PeerLink {
       if (this.dc === dc) this.closeAll('error', 'Erreur du canal P2P.');
     };
     dc.onmessage = ({ data }) => {
-      if (this.dc !== dc || typeof data !== 'string' || data.length > 8192) return;
-      let message: PeerMessage;
+      if (this.dc !== dc || typeof data !== 'string' || data.length > 32768) return;
+      let m: PeerMessage;
       try {
-        message = JSON.parse(data);
+        m = JSON.parse(data);
       } catch {
         return;
       }
-      if (!message) return;
-      if ((message.type === 'ping' || message.type === 'pong') && Number.isFinite(message.id)) {
-        this.onMessage(message);
-      } else if (message.type === 'pulse' && unit(message.x) && unit(message.y)) {
-        this.onMessage(message);
-      } else if (message.type === 'fragment' && typeof message.sender === 'string' &&
-        typeof message.payload === 'string' && Number.isFinite(message.sentAt)) {
-        this.onMessage(message);
+      if (!m || typeof m !== 'object') return;
+      if ((m.type === 'ping' || m.type === 'pong') && Number.isFinite(m.id)) {
+        this.onMessage(m);
+      } else if (m.type === 'pulse' && unit(m.x) && unit(m.y)) {
+        this.onMessage(m);
+      } else if (m.type === 'typing' && typeof m.active === 'boolean') {
+        this.onMessage(m);
+      } else if (m.type === 'read' && isId(m.id)) {
+        this.onMessage(m);
+      } else if (m.type === 'react' && isId(m.id) && EMOJIS.has(m.emoji)) {
+        this.onMessage(m);
+      } else if (m.type === 'fragment' && typeof m.sender === 'string' &&
+        typeof m.payload === 'string' && Number.isFinite(m.sentAt) && (m.id === undefined || isId(m.id))) {
+        this.onMessage(m);
+      } else if (m.type === 'file-start' && isId(m.id) && typeof m.sender === 'string' &&
+        typeof m.name === 'string' && m.name.length <= 255 && typeof m.mime === 'string' &&
+        (m.mime.startsWith('image/') || m.mime.startsWith('video/')) &&
+        Number.isInteger(m.size) && m.size > 0 && m.size <= MAX_FILE_BYTES &&
+        Number.isInteger(m.total) && m.total > 0 && m.total <= MAX_CHUNKS) {
+        this.onMessage(m);
+      } else if (m.type === 'file-chunk' && isId(m.id) && Number.isInteger(m.i) &&
+        m.i >= 0 && m.i < MAX_CHUNKS && typeof m.data === 'string' && m.data.length <= 24000) {
+        this.onMessage(m);
+      } else if (m.type === 'file-end' && isId(m.id)) {
+        this.onMessage(m);
       }
     };
   }
@@ -105,6 +133,22 @@ export class PeerLink {
   send(message: PeerMessage): boolean {
     if (this.dc?.readyState !== 'open' || this.dc.bufferedAmount > 64 * 1024) return false;
     this.dc.send(JSON.stringify(message));
+    return true;
+  }
+
+  async sendSafe(message: PeerMessage): Promise<boolean> {
+    const dc = this.dc;
+    if (!dc || dc.readyState !== 'open') return false;
+    while (dc.bufferedAmount > 64 * 1024) {
+      if (this.dc !== dc || dc.readyState !== 'open') return false;
+      await new Promise<void>(resolve => {
+        const done = () => { clearTimeout(t); dc.removeEventListener('bufferedamountlow', done); resolve(); };
+        const t = setTimeout(done, 50);
+        dc.addEventListener('bufferedamountlow', done, { once: true });
+      });
+    }
+    if (this.dc !== dc || dc.readyState !== 'open') return false;
+    dc.send(JSON.stringify(message));
     return true;
   }
 
