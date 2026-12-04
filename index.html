@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Mémoire 2046 — Journal d’une archive, 2006 à 2046. Quarante ans d’IA et de société.">
+  <meta name="description" content="Mémoire 2046 — En 40 ans, l’IA a tout transformé, puis nous avons appris à la rendre sobre.">
   <meta name="theme-color" content="#000000">
-  <title>Mémoire 2046 — Journal d’une archive</title>
+  <title>Mémoire 2046 — Musée interactif</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./src/shared/base.css">
   <style>
@@ -175,93 +175,91 @@
         <canvas id="monolith" role="img" aria-label="Sculpture 3D évolutive de 2006 à 2046 : anneau pur, boîte noire IA, fracture thermique, capsule Corail-Pulse et deux anneaux face à face"></canvas>
         <p class="wm-year" id="wm-year" aria-hidden="true">2006</p>
 
-        <!-- Acte I : 2006 — L'Étincelle (0.00 -> 0.20) -->
+        <!-- Acte I : 2006 — Avant l'IA de masse (0.00 -> 0.20) -->
         <div class="act" data-a="0" data-b="0.20" style="opacity:1">
-          <span class="eyebrow">2006 · Journal d’une archive · L’Étincelle</span>
-          <h1 class="hero-title">Avant le bruit.</h1>
-          <p class="lead">Un carnet, une bouée en mer, quatre océanographes. La mémoire tenait dans quelques kilo-octets — <strong>et on savait encore ce qu’elle valait.</strong></p>
+          <span class="eyebrow">Musée interactif · Étape 1 sur 4 · 2006</span>
+          <h1 class="hero-title">Mémoire 2046.</h1>
+          <p class="lead">En 40 ans, l’IA a tout transformé — puis nous avons appris à la rendre sobre. <strong>Scrollez pour revivre cette histoire et faire vos choix.</strong></p>
+          <p class="choice-echo">2006 · Avant l’IA de masse : un web léger et des capteurs marins sans serveurs géants.</p>
         </div>
 
-        <!-- Acte II : 2026 — La Boîte Noire (0.20 -> 0.42) -->
+        <!-- Acte II : 2026 — L'explosion de l'IA (0.20 -> 0.42) -->
         <div class="act" data-a="0.20" data-b="0.42" data-interactive="1">
-          <span class="eyebrow">2026 · La Boîte Noire · Océans · Santé · Énergie · Société</span>
-          <h2 class="hero-title act-h">On a voulu tout prédire.</h2>
-          <p class="lead">L’IA a promis d’écrire nos textes, lire nos radios, modéliser chaque vague et piloter nos réseaux. Pour chaque réponse instantanée, un datacenter buvait les rivières.</p>
-          <div class="choices" role="group" aria-label="Choix 2026 : Santé et Société">
-            <button class="pick" type="button" data-q="c26" data-val="ai" aria-pressed="false">Laisser l’IA décider seule</button>
-            <button class="pick" type="button" data-q="c26" data-val="sober" aria-pressed="false">Garder le dernier mot humain</button>
+          <span class="eyebrow">2026 · L’explosion de l’IA · Santé, énergie et société</span>
+          <h2 class="hero-title act-h">L’IA partout.</h2>
+          <p class="lead">L’IA aide la santé, l’énergie et la société, mais chaque requête consomme de l’eau et de l’électricité dans d’immenses datacenters.</p>
+          <p class="choice-echo" style="color:#b4b4bc;margin-top:18px">Votre décision en 2026 :</p>
+          <div class="choices" style="margin-top:10px" role="group" aria-label="Votre décision en 2026">
+            <button class="pick" type="button" data-q="c26" data-val="ai" aria-pressed="false">Tout confier au cloud IA</button>
+            <button class="pick" type="button" data-q="c26" data-val="sober" aria-pressed="false">Garder le contrôle humain</button>
           </div>
           <p class="choice-echo" id="echo-c26" aria-live="polite"></p>
         </div>
 
-        <!-- Acte III : 2034 — La Surchauffe (0.42 -> 0.64) -->
+        <!-- Acte III : 2034 — Le trop-plein numérique (0.42 -> 0.64) -->
         <div class="act" data-a="0.42" data-b="0.64" data-interactive="1">
-          <span class="eyebrow">2034 · Le Point de Rupture · Énergie</span>
-          <h2 class="hero-title act-h copper">Le jour où le cloud a saturé.</h2>
-          <p class="lead">Les archives humaines se sont noyées sous des milliards de copies synthétiques. Plus personne ne savait distinguer un vrai témoignage d’un modèle.</p>
-          <div class="choices" role="group" aria-label="Choix 2034 : Énergie">
-            <button class="pick" type="button" data-q="c34" data-val="ai" aria-pressed="false">Construire un datacenter de plus</button>
-            <button class="pick" type="button" data-q="c34" data-val="sober" aria-pressed="false">Couper la surcouche cloud</button>
+          <span class="eyebrow">2034 · Le trop-plein numérique</span>
+          <h2 class="hero-title act-h copper">Le réseau sature.</h2>
+          <p class="lead">Le web sature sous des milliards de contenus générés automatiquement. L’empreinte énergétique explose : il faut choisir une autre voie.</p>
+          <p class="choice-echo" style="color:#b4b4bc;margin-top:18px">Votre décision en 2034 :</p>
+          <div class="choices" style="margin-top:10px" role="group" aria-label="Votre décision en 2034">
+            <button class="pick" type="button" data-q="c34" data-val="ai" aria-pressed="false">Ajouter des datacenters</button>
+            <button class="pick" type="button" data-q="c34" data-val="sober" aria-pressed="false">Couper l’IA cloud inutile</button>
           </div>
           <p class="choice-echo" id="echo-c34" aria-live="polite"></p>
         </div>
 
-        <!-- Acte IV : 2036 — La Bifurcation Corail-Pulse (0.64 -> 0.84) -->
+        <!-- Acte IV : 2036 — Le tournant sobre : Corail-Pulse (0.64 -> 0.84) -->
         <div class="act" data-a="0.64" data-b="0.84" data-interactive="1">
-          <span class="eyebrow">2036 · La Bifurcation · Océans</span>
-          <h2 class="hero-title act-h">On n’a pas cassé la machine. On l’a réduite.</h2>
-          <p class="lead">À Brest, une équipe débranche l’IA cloud de ses capteurs récifaux. Naît <strong>Corail-Pulse</strong> : 1 000 fois moins d’énergie, réparable, lisible par un humain.</p>
-          <div class="choices" role="group" aria-label="Choix 2036 : Océans et Société">
-            <button class="pick" type="button" data-q="c36" data-val="ai" aria-pressed="false">Tout centraliser</button>
-            <button class="pick" type="button" data-q="c36" data-val="sober" aria-pressed="false">Transmettre en pair-à-pair</button>
+          <span class="eyebrow">2036 · Le tournant sobre · Océans</span>
+          <h2 class="hero-title act-h">Corail-Pulse.</h2>
+          <p class="lead">Des chercheurs débranchent l’IA cloud de leurs bouées marines. Le même service fonctionne désormais en local avec <strong>1 000 fois moins d’énergie.</strong></p>
+          <p class="choice-echo" style="color:#b4b4bc;margin-top:18px">Votre décision en 2036 :</p>
+          <div class="choices" style="margin-top:10px" role="group" aria-label="Votre décision en 2036">
+            <button class="pick" type="button" data-q="c36" data-val="ai" aria-pressed="false">Tout stocker sur un serveur</button>
+            <button class="pick" type="button" data-q="c36" data-val="sober" aria-pressed="false">Échanger directement entre écrans</button>
           </div>
           <p class="choice-echo" id="echo-c36" aria-live="polite"></p>
         </div>
 
-        <!-- Acte V : 2046 — L'Écho Humain (0.84 -> 1.00) -->
+        <!-- Acte V : 2046 — Le web essentiel (0.84 -> 1.00) -->
         <div class="act" data-a="0.84" data-b="1.05" data-stay="1" data-interactive="1">
-          <span class="eyebrow">2046 · L’Écho Humain · Sans centre</span>
-          <h2 class="hero-title act-h">Aujourd’hui, on se parle sans intermédiaire.</h2>
-          <p class="lead">Quarante ans plus tard, voici ce qu’il reste quand on garde seulement l’essentiel : des outils sobres, et une ligne directe d’humain à humain.</p>
+          <span class="eyebrow">2046 · Le web essentiel</span>
+          <h2 class="hero-title act-h">L’IA utile, sans serveur central.</h2>
+          <p class="lead">On garde l’IA utile, on coupe le superflu, et on communique directement entre humains sans serveur central. À vous d’explorer les preuves.</p>
           <div class="epilogue" id="epilogue" aria-live="polite">
-            <strong>Votre chronique 2046</strong>
-            <p>Scrollez et répondez aux choix de 2026, 2034 et 2036 — ou ouvrez directement l’archive Corail-Pulse.</p>
+            <strong>Bilan de vos choix</strong>
+            <p>Cliquez sur les choix de 2026, 2034 et 2036, ou passez directement à l’exemple concret.</p>
           </div>
           <div class="actions act-ctrl">
-            <a class="btn btn-primary" href="./salle-artefact.html">Ouvrir l’archive Corail-Pulse 2036 →</a>
+            <a class="btn btn-primary" href="./salle-artefact.html">Étape 2 : Voir l’exemple concret (Corail-Pulse) →</a>
             <button class="btn btn-snd" id="snd" type="button" aria-pressed="false">Son : coupé</button>
           </div>
         </div>
 
-        <div class="cue" id="cue" aria-hidden="true"><span>Scroller</span><i></i></div>
+        <div class="cue" id="cue" aria-hidden="true"><span>Scrollez pour avancer dans le temps (2006 → 2046) ↓</span><i></i></div>
 
         <div class="rail" id="rail" aria-label="Repères chronologiques 2006 à 2046">
-          <button type="button" data-p="0.04" aria-label="2006 : Avant le bruit" aria-current="true"><span>2006</span></button>
-          <button type="button" data-p="0.31" aria-label="2026 : La boîte noire"><span>2026</span></button>
-          <button type="button" data-p="0.53" aria-label="2034 : La surchauffe"><span>2034</span></button>
+          <button type="button" data-p="0.04" aria-label="2006 : Avant l’IA de masse" aria-current="true"><span>2006</span></button>
+          <button type="button" data-p="0.31" aria-label="2026 : L’explosion de l’IA"><span>2026</span></button>
+          <button type="button" data-p="0.53" aria-label="2034 : Le trop-plein numérique"><span>2034</span></button>
           <button type="button" data-p="0.74" aria-label="2036 : Corail-Pulse"><span>2036</span></button>
-          <button type="button" data-p="0.96" aria-label="2046 : L’écho humain"><span>2046</span></button>
+          <button type="button" data-p="0.96" aria-label="2046 : Le web essentiel"><span>2046</span></button>
         </div>
       </div>
     </section>
 
     <section class="wrap below" aria-labelledby="bento-title">
       <div class="below-head">
-        <span class="eyebrow">Continuer la chronique</span>
-        <h2 class="sec-title" id="bento-title">Quatre axes. Trois salles.</h2>
+        <span class="eyebrow">Le parcours en 4 étapes</span>
+        <h2 class="sec-title" id="bento-title">Une histoire, trois preuves concrètes.</h2>
       </div>
 
       <div class="bento-4">
-        <button class="bento" type="button" data-jump="0.74"><span class="tile-k">Océans · 2036</span><h3 class="tile-t">Corail-Pulse</h3><p class="tile-d">Passer de 420 Wh dans le cloud à 0,4 Wh sur un capteur acoustique réparable à Brest.</p><span class="tile-go">Revoir 2036 ↑</span></button>
-        <button class="bento" type="button" data-jump="0.31"><span class="tile-k">Santé · 2026</span><h3 class="tile-t">Le dernier mot</h3><p class="tile-d">Des outils frugaux qui éclairent le diagnostic sans déposséder les soignants.</p><span class="tile-go">Revoir 2026 ↑</span></button>
-        <button class="bento" type="button" data-jump="0.53"><span class="tile-k">Énergie · 2034</span><h3 class="tile-t">Le point de rupture</h3><p class="tile-d">Quand chaque requête synthétique épuise l’eau et le réseau électrique.</p><span class="tile-go">Revoir 2034 ↑</span></button>
-        <button class="bento" type="button" data-jump="0.96"><span class="tile-k">Société · 2046</span><h3 class="tile-t">Sans serveur central</h3><p class="tile-d">Une mémoire qui circule directement d’un navigateur à l’autre, en pair-à-pair.</p><span class="tile-go">Revoir 2046 ↑</span></button>
-      </div>
-
-      <div class="bento-3">
-        <a class="bento" href="./salle-artefact.html"><span class="tile-k">Salle 02 · Hardware Cutaway</span><h3 class="tile-t">Corail-Pulse 2036</h3><p class="tile-d">Éteignez la surcouche IA en 3D et mesurez la chute énergétique en direct.</p><span class="tile-go">Ouvrir l’archive →</span></a>
-        <a class="bento" href="./transmission.html"><span class="tile-k">Salle 03 · AXOPEN P2P</span><h3 class="tile-t">Transmission directe</h3><p class="tile-d">Coupez le serveur et transmettez votre chronique 2046 à un autre humain.</p><span class="tile-go">Ouvrir la liaison →</span></a>
-        <a class="bento light" href="./essentiel.html"><span class="tile-k">Salle 04 · EROOM</span><h3 class="tile-t">L’Essentiel</h3><p class="tile-d">Un choc blanc pur. Une seule requête HTTP. Zéro script externe.</p><span class="tile-go">Lire le manifeste →</span></a>
+        <button class="bento" type="button" data-jump="0.04"><span class="tile-k">Étape 1 sur 4 · 2006–2046</span><h3 class="tile-t">Hall</h3><p class="tile-d">L’histoire interactive de l’IA et vos 3 choix.</p><span class="tile-go">Revenir en haut ↑</span></button>
+        <a class="bento" href="./salle-artefact.html"><span class="tile-k">Étape 2 sur 4 · Exemple concret</span><h3 class="tile-t">Artefact (2036)</h3><p class="tile-d">Retirez l’IA d’un objet réel et mesurez l’énergie gagnée.</p><span class="tile-go">Tester Corail-Pulse →</span></a>
+        <a class="bento" href="./transmission.html"><span class="tile-k">Étape 3 sur 4 · Zéro serveur</span><h3 class="tile-t">Transmission (P2P)</h3><p class="tile-d">Échangez entre deux écrans sans aucun serveur central.</p><span class="tile-go">Tester le P2P →</span></a>
+        <a class="bento light" href="./essentiel.html"><span class="tile-k">Étape 4 sur 4 · Moins de 2 Ko</span><h3 class="tile-t">L’Essentiel</h3><p class="tile-d">Une page ultra-légère, sans script, pour prouver la sobriété.</p><span class="tile-go">Ouvrir L’Essentiel →</span></a>
       </div>
     </section>
   </main>

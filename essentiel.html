@@ -35,22 +35,21 @@ footer a:hover{text-decoration:underline}
 <body>
 <header><nav aria-label="Navigation principale"><a href="./index.html">Hall</a><a href="./salle-artefact.html">Artefact</a><a href="./transmission.html">Transmission</a><a href="./essentiel.html" aria-current="page">Essentiel</a></nav></header>
 <main>
-<p class="k">Salle 04 · Mémoire 2046</p>
+<p class="k">Étape 4 sur 4 · Moins de 2 Ko · 1 requête</p>
 <h1>L’Essentiel.</h1>
-<p class="lead">Après le bruit des modèles, le silence du papier blanc. Tout ce qui mérite de traverser quarante ans tient ici.</p>
+<p class="lead">Après la 3D, l’objet connecté et le P2P, cette page prouve qu’un message clair tient dans moins de 2 kilo-octets et une seule requête. Elle n’utilise ni script externe, ni image, ni serveur d’IA. Voici ce que nous retenons de Mémoire 2046 :</p>
 <ol>
-<li><b>Mesurer avant d’automatiser.</b><span>Une intelligence se juge à l’énergie qu’elle évite autant qu’aux réponses qu’elle produit.</span></li>
-<li><b>Éteindre la surcouche, garder l’outil.</b><span>Corail-Pulse écoute le récif avec 0,4 Wh par jour. Le cloud en exigeait mille fois plus.</span></li>
-<li><b>Relier sans retenir.</b><span>Le serveur s’efface dès la connexion établie. La mémoire circule d’humain à humain.</span></li>
-<li><b>Tenir en une requête.</b><span>Aucun script externe, aucune police, aucune image. La sobriété est une esthétique.</span></li>
+<li><b>Garder l’IA utile, couper le reste.</b><span>Une IA locale sobre consomme 1 000 fois moins qu’un datacenter distant.</span></li>
+<li><b>Communiquer sans serveur central.</b><span>Deux écrans peuvent échanger directement entre eux, sans intermédiaire.</span></li>
+<li><b>Alléger le web pour tout le monde.</b><span>Une page simple charge vite, dure longtemps et consomme presque rien.</span></li>
 </ol>
-<table><caption>Poids transféré dans cet onglet (octets)</caption><tbody>
-<tr data-p="index.html"><th>01 · Hall</th><td>—</td></tr>
-<tr data-p="salle-artefact.html"><th>02 · Artefact</th><td>—</td></tr>
-<tr data-p="transmission.html"><th>03 · Transmission</th><td>—</td></tr>
-<tr data-p="essentiel.html"><th>04 · Essentiel</th><td>—</td></tr>
+<table><caption>Poids réel chargé sur chaque étape (en octets)</caption><tbody>
+<tr data-p="index.html"><th>1 · Hall (histoire 3D)</th><td>—</td></tr>
+<tr data-p="salle-artefact.html"><th>2 · Artefact (Corail-Pulse)</th><td>—</td></tr>
+<tr data-p="transmission.html"><th>3 · Transmission (P2P)</th><td>—</td></tr>
+<tr data-p="essentiel.html"><th>4 · L’Essentiel (cette page)</th><td>—</td></tr>
 </tbody></table>
-<footer><a href="./index.html">← Revenir au Hall</a><span>1 requête HTTP · 0 dépendance · 2046</span></footer>
+<footer><a href="./index.html">← Retour au début (Hall)</a><span>1 requête HTTP · 0 script externe · 2046</span></footer>
 </main>
 <script>
 addEventListener('load',()=>{for(const r of document.querySelectorAll('tr[data-p]'))try{const p=r.dataset.p,n=performance.getEntriesByType('navigation')[0],m=p=='essentiel.html'?{transferBytes:n.transferSize}:JSON.parse(sessionStorage.getItem('eroom:'+p));if(m&&m.transferBytes>0)r.cells[1].textContent=m.transferBytes.toLocaleString('fr-FR')}catch{}})

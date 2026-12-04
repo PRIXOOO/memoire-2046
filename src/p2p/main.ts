@@ -5,51 +5,52 @@ const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) 
 
 byId('p2p').insertAdjacentHTML('beforeend', `
   <form id="connexion" class="pair-form">
-    <label for="code-salon" class="code-lbl">Code de salon partagé</label>
+    <label for="code-salon" class="code-lbl">Code salon (identique sur les 2 écrans)</label>
     <input id="code-salon" value="2046" maxlength="64" pattern="[a-zA-Z0-9_\\-]+" autocomplete="off" required>
     <div class="actions">
-      <button class="btn-primary">Rejoindre</button>
-      <button type="button" id="deconnecter" disabled>Déconnecter</button>
+      <button class="btn-primary">Se connecter au salon</button>
+      <button type="button" id="deconnecter" disabled>Couper la liaison</button>
     </div>
   </form>
   <div id="direct" class="proof" hidden>
-    <span>WebSocket fermée · <strong>0 requête serveur</strong></span>
-    <span>Échanges P2P : <strong id="compteur">0</strong></span>
+    <span>Serveur coupé · <strong>0 requête envoyée au serveur</strong></span>
+    <span>Messages directs : <strong id="compteur">0</strong></span>
   </div>
-  <div class="radar" id="radar-box">
-    <canvas id="radar" role="button" tabindex="0" aria-label="Surface d’onde P2P : touchez pour envoyer une onde à l’autre pair"></canvas>
-    <span aria-hidden="true">Surface d’onde P2P · touchez pour émettre</span>
+  <p class="mt" style="font-size:13px;text-align:center;margin:16px 0 8px">Cliquez dans le cadre : une onde apparaît instantanément sur l’autre écran, sans serveur.</p>
+  <div class="radar" id="radar-box" style="margin-top:0">
+    <canvas id="radar" role="button" tabindex="0" aria-label="Cadre d’ondes P2P : cliquez pour envoyer une onde sur l’autre écran"></canvas>
+    <span aria-hidden="true">Cadre d’ondes directes</span>
     <output id="ondes">0 ↑ · 0 ↓</output>
   </div>
   <form id="fragment">
     <fieldset id="actions" class="fields" disabled>
-      <legend>Fragments de mémoire</legend>
+      <legend>Envoyer un message direct</legend>
       <div class="row2">
-        <input id="pseudo" maxlength="40" placeholder="Prénom (facultatif)" aria-label="Pseudo">
-        <input id="texte" maxlength="1000" placeholder="Écrire un fragment…" aria-label="Fragment" required>
+        <input id="pseudo" maxlength="40" placeholder="Votre prénom (facultatif)" aria-label="Pseudo">
+        <input id="texte" maxlength="1000" placeholder="Tapez un message direct…" aria-label="Message" required>
       </div>
       <div class="actions">
         <button class="btn-primary">Envoyer</button>
-        <button type="button" id="share-story">Transmettre ma chronique 2046</button>
-        <button type="button" id="ping">Ping P2P</button>
+        <button type="button" id="share-story">Envoyer le bilan de mes choix</button>
+        <button type="button" id="ping">Tester la vitesse (Ping P2P)</button>
         <output id="latence" aria-live="polite"></output>
       </div>
     </fieldset>
   </form>
   <ul id="messages" role="log" aria-live="polite"></ul>
   <details id="manuel">
-    <summary>Mode 0-serveur (Copier/Coller SDP)</summary>
-    <p class="mt" style="font-size:13px;margin:0 0 8px">Échangez l’offre puis la réponse sans aucun serveur de signalisation.</p>
-    <label for="sdp-distant">SDP reçu</label>
+    <summary>Mode secours 100 % hors-serveur (si le relais est éteint)</summary>
+    <p class="mt" style="font-size:13px;margin:0 0 8px">Copiez-collez ces deux codes entre les deux appareils pour vous relier sans aucun serveur.</p>
+    <label for="sdp-distant">Code reçu de l’autre écran</label>
     <textarea id="sdp-distant" rows="2" maxlength="100000"></textarea>
     <div class="actions">
-      <button type="button" id="offre">1. Créer offre</button>
-      <button type="button" id="reponse">2. Accepter offre</button>
-      <button type="button" id="finaliser">3. Appliquer réponse</button>
+      <button type="button" id="offre">1. Créer mon code</button>
+      <button type="button" id="reponse">2. Répondre au code reçu</button>
+      <button type="button" id="finaliser">3. Valider la réponse</button>
     </div>
-    <label for="sdp-local">SDP à transmettre</label>
+    <label for="sdp-local">Mon code à copier et envoyer</label>
     <textarea id="sdp-local" rows="2" readonly></textarea>
-    <button type="button" id="copier">Copier le SDP</button>
+    <button type="button" id="copier">Copier le code</button>
     <output id="aide" aria-live="polite"></output>
   </details>`);
 
@@ -64,12 +65,12 @@ const help = byId('aide');
 const local = byId<HTMLTextAreaElement>('sdp-local');
 const remote = byId<HTMLTextAreaElement>('sdp-distant');
 const labels: Record<State, string> = {
-  idle: 'En attente d’appairage',
-  signaling: 'Recherche du pair via /signal…',
-  connecting: 'Connexion WebRTC directe…',
+  idle: 'En attente de connexion',
+  signaling: 'En attente du second écran…',
+  connecting: 'Connexion directe en cours…',
   'connected-p2p': 'Serveur débranché — 100% P2P',
-  disconnected: 'Pair déconnecté',
-  error: 'Échec de connexion',
+  disconnected: 'L’autre écran s’est déconnecté',
+  error: 'Connexion impossible',
 };
 let exchanged = 0;
 let pendingPing: number | undefined;
@@ -207,8 +208,8 @@ byId('share-story').onclick = () => {
   const story = readStory();
   const sender = byId<HTMLInputElement>('pseudo').value.trim() || 'Moi';
   const payload = story
-    ? `Chronique 2046 · ${story.profile} — ${story.epilogue}`
-    : 'Chronique 2046 · Liaison humaine directe établie sans serveur central.';
+    ? `Mon bilan Mémoire 2046 (${story.profile}) : ${story.epilogue}`
+    : 'Message envoyé en direct sans serveur depuis Mémoire 2046.';
   if (send({ type: 'fragment', sender, payload, sentAt: Date.now() })) {
     record(sender, payload, true);
   }

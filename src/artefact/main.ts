@@ -60,8 +60,8 @@ function updateTelemetry(r: SensorReading): void {
   $('metric-recovery').textContent = `${r.reefRecoveryPct.toFixed(1)} %`;
   const alert = r.tempC > CRITICAL_TEMP_C;
   alertEl.dataset.state = alert ? 'alerte' : 'nominal';
-  alertTitle.textContent = alert ? `Alerte · ${r.tempC.toFixed(2)} °C` : 'État nominal';
-  alertDesc.textContent = alert ? 'Seuil dépassé · alerte radio 12 octets' : 'Calcul 100 % embarqué';
+  alertTitle.textContent = alert ? `Alerte chaleur · ${r.tempC.toFixed(2)} °C` : 'Eau stable';
+  alertDesc.textContent = alert ? 'Seuil dépassé · alerte envoyée sans cloud' : 'Analyse locale dans la bouée';
   btnHeat.setAttribute('aria-pressed', String(alert));
   btnReset.setAttribute('aria-pressed', String(!alert));
   if (chart) renderTempChart(chart, simulator.getHistory().map(i => i.tempC), CRITICAL_TEMP_C);
@@ -81,21 +81,21 @@ function syncState() {
   target.life = cloud ? 4 : (core ? 15 : 0) + (book ? 25 : 0);
   target.sov = any ? Math.max(0, Math.min(100, (core ? 50 : 0) + (book ? 50 : 0) - (cloud ? 40 : 0))) : 0;
 
-  kEnergySub.textContent = !cloud && core ? 'Énergie divisée par 1 050' : cloud ? '99,9 % absorbés par le cloud' : 'Capteur éteint';
-  kLifeSub.textContent = !cloud && core && book ? 'Réparable localement' : cloud ? 'Obsolescence liée au service' : 'Partielle';
-  kSovSub.textContent = !cloud && core && book ? 'Maîtrise intégrale sur place' : cloud ? 'Flux dépendant d’un tiers' : 'Incomplète';
+  kEnergySub.textContent = !cloud && core ? 'Énergie divisée par 1 050' : cloud ? '99,9 % consommés par l’IA cloud' : 'Capteur éteint';
+  kLifeSub.textContent = !cloud && core && book ? 'Réparable sur place, sans abonnement' : cloud ? 'Dépend d’un serveur externe' : 'Fonctionnement incomplet';
+  kSovSub.textContent = !cloud && core && book ? 'Les données restent sur place' : cloud ? 'Données envoyées dans un datacenter' : 'Contrôle partiel';
 
   if (!cloud && core && book) {
-    verdict.innerHTML = '<strong>Configuration 2046 atteinte.</strong> La surcouche cloud est coupée ; le récif reste écouté avec 0,4 Wh par jour.';
+    verdict.innerHTML = '<strong>Résultat : 1 000 fois moins d’énergie.</strong> Sans IA cloud, la bouée surveille toujours le récif avec 0,4 Wh par jour.';
     markStep('artefact');
   } else if (cloud) {
-    verdict.innerHTML = '<strong>Surcouche IA active.</strong> Coupez le cloud pour observer la chute énergétique immédiate.';
+    verdict.innerHTML = '<strong>L’IA cloud est encore active.</strong> Coupez le premier interrupteur pour voir la consommation chuter.';
   } else if (!any) {
-    verdict.innerHTML = '<strong>Balise éteinte.</strong> Plus aucune mesure, plus aucune mémoire.';
+    verdict.innerHTML = '<strong>Tout est éteint.</strong> Rallumez le capteur local et le carnet humain.';
   } else {
     verdict.innerHTML = core
-      ? '<strong>Sans carnet humain,</strong> les mesures perdent leur contexte.'
-      : '<strong>Sans capteur bio-frugal,</strong> le récif n’est plus écouté.';
+      ? '<strong>Il manque le carnet humain</strong> pour partager les relevés entre chercheurs.'
+      : '<strong>Il manque le capteur local</strong> pour mesurer l’eau en continu.';
   }
 
   if (core) {
@@ -103,8 +103,8 @@ function syncState() {
   } else {
     simulator.stop();
     alertEl.dataset.state = 'off';
-    alertTitle.textContent = 'Capteur coupé';
-    alertDesc.textContent = 'Réactivez la strate Bio-Frugal pour écouter le récif.';
+    alertTitle.textContent = 'Capteur éteint';
+    alertDesc.textContent = 'Rallumez « Capteur local sobre » pour relancer les mesures.';
   }
   btnHeat.disabled = btnReset.disabled = !core;
 
@@ -143,17 +143,17 @@ const story = readStory();
 const note = $('inherited');
 if (story?.c34 === 'sober' || (!story?.c34 && isCalm())) {
   note.textContent = story
-    ? `Suite de votre chronique 2036 (${story.profile}) — vous avez choisi de couper la surcouche cloud : nous l’avons déjà débranchée sur Corail-Pulse.`
-    : 'Suite de votre chronique 2036 — Mode Calme actif : la surcouche IA Cloud est débranchée sur Corail-Pulse.';
+    ? `Suite de vos choix (${story.profile}) : nous avons déjà coupé l’IA cloud sur cette bouée.`
+    : 'Suite de votre visite : l’IA cloud est déjà coupée sur cette bouée.';
   setTimeout(() => {
     swCloud.checked = false;
     note.classList.add('show');
     syncState();
   }, reduced ? 0 : 600);
 } else if (story?.c34 === 'ai') {
-  note.textContent = `Suite de votre chronique 2036 (${story.profile}) — vous avez gardé le cloud actif : testez l’interrupteur ci-dessous pour mesurer la différence.`;
+  note.textContent = `Suite de vos choix (${story.profile}) : l’IA cloud est active. Coupez le 1er interrupteur pour voir l’économie.`;
   note.classList.add('show');
 } else if (story) {
-  note.textContent = `Suite de votre chronique 2036 (${story.profile}) — débranchez la surcouche cloud pour passer en 2046.`;
+  note.textContent = `Suite de vos choix (${story.profile}) : testez les interrupteurs pour comparer avec et sans IA cloud.`;
   note.classList.add('show');
 }

@@ -416,16 +416,16 @@ const activeCanvas = $<HTMLCanvasElement>('monolith');
 /* ---------- Narration : 3 micro-choix, profil localStorage (m2046_story) & épilogue ---------- */
 const ECHO_COPY: Record<'c26' | 'c34' | 'c36', Record<ChoiceVal, string>> = {
   c26: {
-    ai: 'Enregistré — les décisions médicales et éditoriales basculent vers l’automatisation intégrale.',
-    sober: 'Enregistré — l’algorithme éclaire, mais l’humain conserve la responsabilité finale.',
+    ai: 'Choix enregistré : les décisions partent vers le cloud et la consommation augmente.',
+    sober: 'Choix enregistré : l’IA assiste, mais l’humain garde la décision finale.',
   },
   c34: {
-    ai: 'Enregistré — un nouveau datacenter s’allume. La température du cœur grimpe.',
-    sober: 'Enregistré — la surcouche cloud est coupée. Le système commence à refroidir.',
+    ai: 'Choix enregistré : le cloud reste actif sur la bouée à l’étape 2.',
+    sober: 'Choix enregistré : l’IA cloud sera coupée automatiquement sur la bouée à l’étape 2.',
   },
   c36: {
-    ai: 'Enregistré — toutes les mesures remontent vers une plateforme unique.',
-    sober: 'Enregistré — les archives circulent désormais directement d’un pair à l’autre.',
+    ai: 'Choix enregistré : toutes les données dépendent d’un serveur unique.',
+    sober: 'Choix enregistré : les écrans communiquent en direct, sans serveur central.',
   },
 };
 
@@ -444,28 +444,28 @@ function buildStoryState(): StoryState {
   if (vals.length === 0) {
     return {
       ...story,
-      profile: 'Archiviste en chemin',
-      epilogue: 'Répondez aux jalons 2026, 2034 ou 2036 — ou ouvrez directement Corail-Pulse pour tester la coupure cloud.',
+      profile: 'Visiteur',
+      epilogue: 'Vous n’avez pas encore voté : passez à l’étape 2 pour tester la coupure IA en direct.',
     };
   }
   if (aiCount === 0 && soberCount >= 2) {
     return {
       ...story,
-      profile: 'Archiviste Sobre',
-      epilogue: 'Vous avez gardé le dernier mot humain, coupé la surcouche cloud et choisi le lien direct. En 2046, la mémoire tient dans la main.',
+      profile: 'Choix sobre',
+      epilogue: `Vous avez choisi la sobriété (${soberCount}/3) : l’IA cloud sera déjà coupée sur Corail-Pulse à l’étape 2.`,
     };
   }
   if (aiCount >= 2) {
     return {
       ...story,
-      profile: 'Technophile 2034',
-      epilogue: 'Vous avez misé sur la puissance des modèles jusqu’au point de rupture. Corail-Pulse vous attend en Salle 02 pour mesurer le coût du cloud.',
+      profile: 'Tout-IA',
+      epilogue: `Vous avez gardé l’IA cloud (${aiCount}/3) : testez son vrai coût énergétique sur Corail-Pulse à l’étape 2.`,
     };
   }
   return {
     ...story,
-    profile: 'Réformateur Pragmatique',
-    epilogue: 'Vous avez dosé l’IA sans lui céder le centre. Reste à inspecter Corail-Pulse pour voir ce qui survit quand le cloud s’éteint.',
+    profile: 'Équilibré',
+    epilogue: 'Vous avez mixé IA et sobriété : vérifiez la différence d’énergie sur Corail-Pulse à l’étape 2.',
   };
 }
 
@@ -483,7 +483,7 @@ function syncStoryUI(persist = false) {
   epilogueEl.innerHTML = `<strong>Profil · ${st.profile}</strong><p>${st.epilogue}</p>`;
   if (persist) {
     saveStory(st);
-    setCalm(story.c34 === 'sober' || (story.c34 !== 'ai' && st.profile === 'Archiviste Sobre'));
+    setCalm(story.c34 === 'sober' || (story.c34 !== 'ai' && st.profile === 'Choix sobre'));
   }
 }
 

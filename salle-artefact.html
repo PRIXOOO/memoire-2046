@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Corail-Pulse 2036 — L’anatomie d’une IA qu’on a choisie d’éteindre.">
+  <meta name="description" content="Corail-Pulse 2036 — Coupez l’IA cloud d’une bouée marine et mesurez immédiatement l’énergie économisée.">
   <meta name="theme-color" content="#000000">
-  <title>Corail-Pulse 2036 — Mémoire 2046</title>
+  <title>Corail-Pulse 2036 — Étape 2 · Mémoire 2046</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./src/shared/base.css">
   <style>
@@ -131,9 +131,9 @@
 
   <main id="main" class="wrap" tabindex="-1">
     <header class="head">
-      <span class="eyebrow">Salle 02 · Hardware Cutaway</span>
+      <span class="eyebrow">Étape 2 sur 4 · Exemple concret</span>
       <h1 class="hero-title">Corail-Pulse 2036.</h1>
-      <p class="lead">L’anatomie d’une IA qu’on a choisie d’éteindre. <strong>Débranchez chaque strate</strong> et mesurez ce qui reste.</p>
+      <p class="lead">Voici une bouée qui surveille la santé des océans. <strong>Utilisez les interrupteurs pour couper son IA cloud</strong> et voir immédiatement l’énergie économisée.</p>
       <p class="inherited" id="inherited" aria-live="polite"></p>
     </header>
 
@@ -154,31 +154,31 @@
               <circle cx="50" cy="50" r="36" opacity=".4"/>
               <path d="M38 50h5l3-7 4 14 3-7h9M50 14V8M50 92v-6"/>
             </svg>
-            <span>02 · Capteur bio-frugal</span>
+            <span>02 · Capteur local sobre</span>
           </div>
           <div class="strate s1">
             <svg viewBox="0 0 100 100" aria-hidden="true">
               <rect x="20" y="20" width="60" height="60" rx="8"/>
               <path d="M32 34h36M32 45h36M32 56h36M32 67h22M36 12v8M50 12v8M64 12v8M36 80v8M50 80v8M64 80v8"/>
             </svg>
-            <span>01 · Surcouche IA cloud</span>
+            <span>01 · IA Cloud distante</span>
           </div>
         </div>
-        <span class="vp-hint" aria-hidden="true">Déplacez la souris ou scrollez pour séparer les strates</span>
+        <span class="vp-hint" aria-hidden="true">Bougez la souris pour incliner la bouée · cliquez les interrupteurs à droite</span>
       </div>
 
       <div class="bento controls">
         <div class="sw-list">
           <label class="sw" style="--sw-on:var(--co)">
-            <span><strong>Surcouche IA Cloud</strong><small>420 Wh / jour · calcul distant, datacenters</small></span>
+            <span><strong>IA Cloud distante</strong><small>420 Wh / jour · calcul énergivore dans un datacenter</small></span>
             <input type="checkbox" id="sw-cloud" checked><i></i>
           </label>
           <label class="sw">
-            <span><strong>Capteur Bio-Frugal</strong><small>0,4 Wh / jour · détection acoustique locale</small></span>
+            <span><strong>Capteur local sobre</strong><small>0,4 Wh / jour · analyse simple directement dans la bouée</small></span>
             <input type="checkbox" id="sw-core" checked><i></i>
           </label>
           <label class="sw">
-            <span><strong>Carnet Humain</strong><small>0 Wh · transmission directe entre biologistes</small></span>
+            <span><strong>Carnet humain</strong><small>0 Wh · observations partagées entre chercheurs</small></span>
             <input type="checkbox" id="sw-book" checked><i></i>
           </label>
         </div>
@@ -188,52 +188,52 @@
 
     <section class="kpi-grid" aria-label="Métriques d’impact">
       <div class="bento kpi">
-        <span class="kpi-label">Énergie quotidienne</span>
+        <span class="kpi-label">Énergie par jour</span>
         <strong class="kpi-val" id="k-energy">420,4 Wh</strong>
-        <span class="kpi-sub" id="k-energy-sub">Cloud actif</span>
+        <span class="kpi-sub" id="k-energy-sub">IA Cloud allumée</span>
       </div>
       <div class="bento kpi">
-        <span class="kpi-label">Autonomie matérielle</span>
+        <span class="kpi-label">Durée de vie</span>
         <strong class="kpi-val" id="k-life">4 ans</strong>
-        <span class="kpi-sub" id="k-life-sub">Dépendante d’une API distante</span>
+        <span class="kpi-sub" id="k-life-sub">Dépend d’un serveur externe</span>
       </div>
       <div class="bento kpi">
-        <span class="kpi-label">Souveraineté locale</span>
+        <span class="kpi-label">Contrôle local</span>
         <strong class="kpi-val" id="k-sov">60 %</strong>
-        <span class="kpi-sub" id="k-sov-sub">Données captées hors site</span>
+        <span class="kpi-sub" id="k-sov-sub">Données envoyées dans le cloud</span>
       </div>
     </section>
 
     <section class="bento tele" aria-labelledby="tele-title">
       <div class="tele-top">
         <div>
-          <span class="eyebrow" style="margin-bottom:4px">Télémétrie acoustique embarquée</span>
-          <h2 id="tele-title" style="margin:0;font-size:clamp(1.3rem,2.6vw,1.8rem);letter-spacing:-.03em">Récif en temps réel</h2>
+          <span class="eyebrow" style="margin-bottom:4px">Mesures directes de la bouée</span>
+          <h2 id="tele-title" style="margin:0;font-size:clamp(1.3rem,2.6vw,1.8rem);letter-spacing:-.03em">Santé du récif en direct</h2>
         </div>
         <p class="tele-status" id="alert-banner" role="status" data-state="nominal" style="margin:0">
-          <strong id="alert-title">État nominal</strong> · <span id="alert-desc">Calcul 100 % local</span>
+          <strong id="alert-title">Tout va bien</strong> · <span id="alert-desc">Calcul local dans la bouée</span>
         </p>
       </div>
       <div class="tele-nums">
-        <div><span>Température</span><strong id="metric-temp">-- °C</strong></div>
+        <div><span>Température de l’eau</span><strong id="metric-temp">-- °C</strong></div>
         <div><span>Acidité (pH)</span><strong id="metric-ph">--</strong></div>
-        <div><span>Régénération</span><strong id="metric-recovery">-- %</strong></div>
+        <div><span>Santé du corail</span><strong id="metric-recovery">-- %</strong></div>
       </div>
       <svg id="temp-chart" role="img" aria-label="Courbe des 30 dernières températures et seuil critique à 29,5 °C"></svg>
       <div class="actions" style="margin-top:20px">
-        <button id="btn-heatwave" type="button" class="btn danger" aria-pressed="false">Simuler une canicule</button>
-        <button id="btn-reset" type="button" class="btn" aria-pressed="true">Stabiliser le récif</button>
+        <button id="btn-heatwave" type="button" class="btn danger" aria-pressed="false">Tester une vague de chaleur</button>
+        <button id="btn-reset" type="button" class="btn" aria-pressed="true">Revenir à la normale</button>
       </div>
     </section>
 
     <div class="cta-row">
-      <a class="btn btn-primary" href="./transmission.html">Passer en transmission directe →</a>
+      <a class="btn btn-primary" href="./transmission.html">Étape 3 : Tester la transmission sans serveur →</a>
     </div>
   </main>
 
   <footer class="footer">
-    <span>Salle 02 · Corail-Pulse 2036</span>
-    <span>Simulation 100 % locale · aucune requête externe</span>
+    <span>Étape 2 sur 4 · Corail-Pulse 2036</span>
+    <span>Tout est calculé dans votre navigateur, sans serveur externe.</span>
   </footer>
 
   <script type="module" src="./src/artefact/main.ts"></script>
