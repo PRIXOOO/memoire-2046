@@ -183,3 +183,13 @@ npm run check:prod   # contrôle HTTPS, compression et ouverture WebSocket
 Validation locale dans Chromium à 375 et 1 440 px : parcours dans les deux sens, cache HTTP et retour par l’historique, télémétrie myDiL en mouvement réduit, salon avec fermeture WebSocket 1000 et échanges après arrêt du relais, puis SDP manuel sans tentative WebSocket.
 
 Le contrôle de production a relevé `HTTP 200` en zstd sur les quatre pages et `HTTP 101` pour l’ouverture de `/signal`.
+
+## Équipe · NightFish Soup
+
+| Participant | GitHub |
+| --- | --- |
+| WALID KEBBACHE | @pseudo1 |
+| SARAH YAHOU | @pseudo2 |
+| ANIS BOUDJADJA | @pseudo3 |
+| MOUSTAPHA MAKANERA | @pseudo4 |
+| GABRIEL FONTAINE | @pseudo5 |
