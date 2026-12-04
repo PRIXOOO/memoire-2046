@@ -10,7 +10,7 @@ export type PeerMessage =
   | { type: 'draw-clear' }
   | { type: 'typing'; active: boolean }
   | { type: 'read'; id: string }
-  | { type: 'react'; id: string; emoji: string }
+  | { type: 'react'; id: string; emoji: string; active?: boolean }
   | { type: 'file-start'; id: string; sender: string; name: string; mime: string; size: number; total: number; ephemeral?: number; duration?: number }
   | { type: 'file-chunk'; id: string; i: number; data: string }
   | { type: 'file-end'; id: string };
@@ -139,7 +139,7 @@ export class PeerLink {
       else if (m.type === 'draw-clear') valid = true;
       else if (m.type === 'typing' && typeof m.active === 'boolean') valid = true;
       else if (m.type === 'read' && isId(m.id)) valid = true;
-      else if (m.type === 'react' && isId(m.id) && EMOJIS.has(m.emoji)) valid = true;
+      else if (m.type === 'react' && isId(m.id) && EMOJIS.has(m.emoji) && (m.active === undefined || typeof m.active === 'boolean')) valid = true;
       else if (m.type === 'fragment' && typeof m.sender === 'string' &&
         typeof m.payload === 'string' && Number.isFinite(m.sentAt) &&
         (m.id === undefined || isId(m.id)) && isEph(m.ephemeral)) valid = true;

@@ -89,7 +89,8 @@ img.bub-media{cursor:zoom-in}
 .prog-lbl{font:500 11px var(--mono);opacity:.78}
 .bub-foot{display:flex;align-items:center;gap:8px;min-height:16px;padding:0 4px}
 .rx-row{display:flex;flex-wrap:wrap;gap:4px}
-.rx{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:99px;background:var(--sf2);border:1px solid var(--line);font-size:11.5px;color:var(--fg)}
+.rx{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:99px;background:var(--sf2);border:1px solid var(--line);font-size:11.5px;color:var(--fg);cursor:pointer;transition:background .15s,border-color .15s}
+.rx.mine{border-color:rgba(48,209,88,.5);background:rgba(48,209,88,.14)}
 .st{font-size:11px;color:var(--mt)}
 .st.lu{color:var(--ok);font-weight:600}
 .eph-tag{font:600 11px var(--mono);color:var(--co);font-variant-numeric:tabular-nums}
@@ -97,8 +98,9 @@ img.bub-media{cursor:zoom-in}
 .react-bar{position:absolute;top:-34px;left:0;z-index:5;display:flex;gap:2px;padding:3px 6px;border-radius:99px;background:rgba(22,22,27,.95);border:1px solid var(--line2);box-shadow:0 8px 24px rgba(0,0,0,.6);opacity:0;pointer-events:none;transform:translateY(4px);transition:opacity .16s,transform .16s}
 .msg-item.me .react-bar{left:auto;right:0}
 .msg-item:hover .react-bar,.msg-item:focus-within .react-bar,.msg-item.pick-open .react-bar{opacity:1;pointer-events:auto;transform:none}
-.react-bar button{padding:3px 6px;border:0;background:transparent;border-radius:99px;font-size:14px;line-height:1;cursor:pointer;transition:transform .12s}
+.react-bar button{padding:3px 6px;border:0;background:transparent;border-radius:99px;font-size:14px;line-height:1;cursor:pointer;transition:transform .12s,background .12s}
 .react-bar button:hover{transform:scale(1.22);background:rgba(255,255,255,.1)}
+.react-bar button[aria-pressed="true"]{background:rgba(48,209,88,.24)}
 .typing{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;padding:8px 13px;border-radius:16px 16px 16px 5px;background:var(--sf2);border:1px solid var(--line);color:var(--mt);font-size:12.5px}
 .typing[hidden]{display:none}
 .dots{display:inline-flex;gap:3px}
@@ -406,6 +408,7 @@ interface BubbleRef {
   bub: HTMLDivElement;
   stEl: HTMLSpanElement | null;
   rxEl: HTMLDivElement;
+  rxBtns: Map<string, HTMLButtonElement>;
   ephEl: HTMLSpanElement | null;
   ephemeral?: number;
   countdownTimer?: number;
@@ -463,24 +466,38 @@ function startEphemeralCountdown(ref: BubbleRef) {
   }, 1000);
 }
 
+function toggleMyReaction(id: string, emoji: string) {
+  const ref = bubbles.get(id);
+  if (!ref) return;
+  const active = !ref.localRx.has(emoji);
+  setReaction(id, emoji, true, active);
+  peer.send({ type: 'react', id, emoji, active });
+  syncProof();
+}
+
 function renderReactions(ref: BubbleRef) {
   ref.rxEl.replaceChildren();
   for (const emoji of EMOJIS) {
-    const n = (ref.localRx.has(emoji) ? 1 : 0) + (ref.remoteRx.has(emoji) ? 1 : 0);
+    const mine = ref.localRx.has(emoji);
+    ref.rxBtns.get(emoji)?.setAttribute('aria-pressed', String(mine));
+    const n = (mine ? 1 : 0) + (ref.remoteRx.has(emoji) ? 1 : 0);
     if (!n) continue;
-    const badge = document.createElement('span');
-    badge.className = 'rx';
+    const badge = document.createElement('button');
+    badge.type = 'button';
+    badge.className = mine ? 'rx mine' : 'rx';
     badge.textContent = n > 1 ? `${emoji} ${n}` : emoji;
+    badge.title = mine ? 'Cliquer pour retirer votre réaction' : 'Cliquer pour réagir aussi';
+    badge.onclick = e => { e.stopPropagation(); toggleMyReaction(ref.id, emoji); };
     ref.rxEl.append(badge);
   }
 }
 
-function applyReaction(id: string, emoji: string, fromMe: boolean) {
+function setReaction(id: string, emoji: string, fromMe: boolean, active: boolean) {
   const ref = bubbles.get(id);
   if (!ref) return;
   const set = fromMe ? ref.localRx : ref.remoteRx;
-  if (set.has(emoji)) return;
-  set.add(emoji);
+  if (active) set.add(emoji);
+  else set.delete(emoji);
   renderReactions(ref);
 }
 
@@ -493,20 +510,19 @@ function createBubble(id: string, sender: string, mine: boolean, text?: string, 
   bar.className = 'react-bar';
   bar.setAttribute('role', 'group');
   bar.setAttribute('aria-label', 'Réagir au message');
+  const rxBtns = new Map<string, HTMLButtonElement>();
   for (const emoji of EMOJIS) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.textContent = emoji;
+    btn.setAttribute('aria-pressed', 'false');
     btn.setAttribute('aria-label', `Réagir ${emoji}`);
     btn.onclick = e => {
       e.stopPropagation();
       li.classList.remove('pick-open');
-      if (!bubbles.get(id)?.localRx.has(emoji)) {
-        applyReaction(id, emoji, true);
-        peer.send({ type: 'react', id, emoji });
-        syncProof();
-      }
+      toggleMyReaction(id, emoji);
     };
+    rxBtns.set(emoji, btn);
     bar.append(btn);
   }
 
@@ -555,7 +571,7 @@ function createBubble(id: string, sender: string, mine: boolean, text?: string, 
   log.append(li);
   scrollFeed();
 
-  const ref: BubbleRef = { id, li, bub, stEl, rxEl, ephEl, ephemeral, localRx: new Set(), remoteRx: new Set() };
+  const ref: BubbleRef = { id, li, bub, stEl, rxEl, rxBtns, ephEl, ephemeral, localRx: new Set(), remoteRx: new Set() };
   bubbles.set(id, ref);
   return ref;
 }
@@ -1146,7 +1162,7 @@ const peer = new PeerLink((status, detail) => {
     return;
   }
   if (message.type === 'react') {
-    applyReaction(message.id, message.emoji, false);
+    setReaction(message.id, message.emoji, false, message.active ?? true);
     return;
   }
   if (message.type === 'draw') {
