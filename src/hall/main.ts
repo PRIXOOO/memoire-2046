@@ -17,7 +17,8 @@ const acts = Array.from(document.querySelectorAll<HTMLElement>('.act')).map(el =
 }));
 const railBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('#rail button'));
 const pickBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('.pick'));
-const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+const reduced = motion.matches;
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const smoothstep = (e0: number, e1: number, x: number) => {
   const t = clamp((x - e0) / (e1 - e0), 0, 1);
@@ -417,16 +418,16 @@ const activeCanvas = $<HTMLCanvasElement>('monolith');
 /* ---------- Narration : 3 micro-choix, profil localStorage (m2046_story) & épilogue ---------- */
 const ECHO_COPY: Record<'c26' | 'c34' | 'c36', Record<ChoiceVal, string>> = {
   c26: {
-    ai: 'Choix enregistré : les décisions partent vers le cloud et la consommation augmente.',
-    sober: 'Choix enregistré : l’IA assiste, mais l’humain garde la décision finale.',
+    ai: 'En 2046, les décisions sont confiées au cloud et les datacenters consomment davantage.',
+    sober: 'En 2046, l’IA aide au diagnostic et les soignants gardent le dernier mot.',
   },
   c34: {
-    ai: 'Choix enregistré : le cloud reste actif sur la bouée à l’étape 2.',
-    sober: 'Choix enregistré : l’IA cloud sera coupée automatiquement sur la bouée à l’étape 2.',
+    ai: 'Dans la salle Artefact, Corail-Pulse démarrera avec l’IA cloud active.',
+    sober: 'Dans la salle Artefact, l’IA cloud de Corail-Pulse sera déjà coupée.',
   },
   c36: {
-    ai: 'Choix enregistré : la bouée dépend d’un datacenter énergivore.',
-    sober: 'Choix enregistré : la bouée devient autonome et 1 000× plus sobre.',
+    ai: 'En 2046, la surveillance du récif dépend encore d’un datacenter.',
+    sober: 'En 2046, la bouée surveille le récif en autonomie avec 1 000 fois moins d’énergie.',
   },
 };
 
@@ -478,7 +479,11 @@ function syncStoryUI(persist = false) {
   });
   (['c26', 'c34', 'c36'] as const).forEach(q => {
     const v = story[q];
-    $(`echo-${q}`).textContent = v ? ECHO_COPY[q][v] : '';
+    const echo = $(`echo-${q}`);
+    const copy = v ? ECHO_COPY[q][v] : '';
+    if (echo.textContent === copy) return;
+    echo.textContent = copy;
+    if (!motion.matches) echo.animate([{ opacity: 0.4 }, { opacity: 1 }], 200);
   });
   const st = buildStoryState();
   epilogueEl.innerHTML = `<strong>Profil · ${st.profile}</strong><p>${st.epilogue}</p>`;
@@ -488,13 +493,33 @@ function syncStoryUI(persist = false) {
   }
 }
 
-/* ---------- Paysage sonore génératif Web Audio (opt-in, coupé par défaut) ---------- */
-const sound = new HallAudio();
-sndBtn.onclick = async () => {
-  const on = await sound.toggle();
+/* ---------- Préférence sonore et reprise à la première interaction ---------- */
+const audioKey = 'm2046_sound';
+let soundEnabled = true;
+try { soundEnabled = localStorage.getItem(audioKey) !== 'off'; } catch { /* Stockage indisponible. */ }
+const sound = new HallAudio(soundEnabled);
+function syncSoundUI() {
+  const on = sound.enabled;
+  const label = on ? 'Couper l’ambiance sonore' : 'Activer l’ambiance sonore';
   sndBtn.setAttribute('aria-pressed', String(on));
-  sndBtn.textContent = on ? '🔊 Son actif' : '🔇 Son coupé';
+  sndBtn.setAttribute('aria-label', label);
+  sndBtn.title = label;
+  sndBtn.textContent = on ? '🔊' : '🔇';
+}
+sndBtn.onclick = () => {
+  sound.toggle();
+  syncSoundUI();
+  try { localStorage.setItem(audioKey, sound.enabled ? 'on' : 'off'); } catch { /* Stockage indisponible. */ }
 };
+for (const type of ['pointerdown', 'click', 'keydown', 'touchstart']) {
+  document.addEventListener(type, e => {
+    if (!e.isTrusted) return;
+    if (e.target === sndBtn && (!(e instanceof KeyboardEvent) || e.key === 'Enter' || e.key === ' ')) return;
+    sound.start();
+  }, { capture: true, passive: true });
+}
+syncSoundUI();
+sound.start();
 
 /* ---------- Réaction 3D + sonore aux micro-choix ---------- */
 let pulseI = 0, pulsePol = 1;
@@ -503,7 +528,7 @@ pickBtns.forEach(btn => {
     const q = btn.dataset.q as 'c26' | 'c34' | 'c36';
     const val = btn.dataset.val as ChoiceVal;
     story[q] = val;
-    pulseI = 1;
+    pulseI = motion.matches ? 0 : 0.4;
     pulsePol = val === 'sober' ? 1 : -1;
     syncStoryUI(true);
     sound.playChoice(val);
@@ -566,11 +591,34 @@ function updateActs(s: number) {
 
 function jumpTo(p: number) {
   const span = Math.max(1, scrolly.offsetHeight - window.innerHeight);
-  window.scrollTo({ top: scrolly.offsetTop + p * span, behavior: reduced ? 'auto' : 'smooth' });
+  window.scrollTo({ top: scrolly.offsetTop + p * span, behavior: motion.matches ? 'instant' : 'smooth' });
 }
 railBtns.forEach(b => { b.onclick = () => jumpTo(+(b.dataset.p ?? 0)); });
 document.querySelectorAll<HTMLElement>('[data-jump]').forEach(b => {
   b.onclick = () => jumpTo(+(b.dataset.jump ?? 0));
+});
+
+let nextActJump = 0;
+document.addEventListener('keydown', e => {
+  if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+  if (e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
+  const field = e.target;
+  if (field instanceof HTMLElement && (field.isContentEditable || field.matches('input, textarea, select'))) return;
+
+  const rect = scrolly.getBoundingClientRect();
+  if (rect.top >= innerHeight || rect.bottom < innerHeight) return;
+  const now = performance.now();
+  if (e.repeat || now < nextActJump) {
+    e.preventDefault();
+    return;
+  }
+  measureScroll();
+  const current = acts.findIndex(act => targetScroll < act.b);
+  const next = railBtns[current + (e.key === 'ArrowDown' ? 1 : -1)];
+  if (!next) return;
+  e.preventDefault();
+  nextActJump = now + (motion.matches ? 240 : 600);
+  jumpTo(+(next.dataset.p ?? 0));
 });
 
 /* ---------- Interactions pointeur (glisser + parallaxe douce) ---------- */

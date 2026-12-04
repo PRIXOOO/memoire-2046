@@ -1,4 +1,4 @@
-// Paysage sonore génératif 100 % Web Audio API — coupé par défaut, volume ≤ 0.14.
+// Paysage sonore génératif 100 % Web Audio API.
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const smooth = (a: number, b: number, x: number) => {
   const t = clamp((x - a) / (b - a), 0, 1);
@@ -15,15 +15,14 @@ export class HallAudio {
   private droneGain: GainNode | null = null;
   private droneFilter: BiquadFilterNode | null = null;
   private lfo: OscillatorNode | null = null;
-  private active = false;
+  private playing = false;
   private progress = 0;
   private lastApplied = -1;
 
-  constructor() {
+  constructor(private active: boolean) {
     document.addEventListener('visibilitychange', () => {
-      if (!this.active || !this.ctx || !this.master) return;
-      if (document.hidden) this.fadeSuspend();
-      else void this.resumeFade();
+      if (document.hidden) this.silence();
+      else this.start();
     });
   }
 
@@ -31,22 +30,26 @@ export class HallAudio {
     return this.active;
   }
 
-  async toggle(): Promise<boolean> {
-    if (this.active) {
-      this.active = false;
-      this.fadeSuspend();
-      return false;
-    }
-    this.active = true;
+  toggle(): void {
+    this.active = !this.active;
+    if (this.active) this.start();
+    else this.silence();
+  }
+
+  start(): void {
+    if (!this.active || document.hidden || typeof AudioContext === 'undefined') return;
     if (!this.ctx) this.buildGraph();
-    await this.resumeFade();
-    this.update(this.progress);
-    return true;
+    const ctx = this.ctx;
+    if (!ctx || (this.playing && ctx.state === 'running')) return;
+    // Un premier resume() peut rester en attente jusqu’au geste utilisateur.
+    void ctx.resume().catch(() => {});
+    this.syncPlayback();
   }
 
   private buildGraph(): void {
     const ctx = new AudioContext();
     this.ctx = ctx;
+    ctx.addEventListener('statechange', () => this.syncPlayback());
 
     const master = ctx.createGain();
     master.gain.value = 0;
@@ -117,18 +120,26 @@ export class HallAudio {
     param.linearRampToValueAtTime(value, now + sec);
   }
 
-  private async resumeFade(): Promise<void> {
+  private syncPlayback(): void {
     if (!this.ctx || !this.master) return;
-    if (this.ctx.state === 'suspended') await this.ctx.resume();
+    if (this.ctx.state !== 'running') {
+      this.playing = false;
+      return;
+    }
+    if (!this.active || document.hidden || this.playing) return;
+    this.playing = true;
     this.lastApplied = -1;
+    this.update(this.progress);
     this.ramp(this.master.gain, 0.12, 0.25);
   }
 
-  private fadeSuspend(): void {
+  private silence(): void {
     if (!this.ctx || !this.master) return;
-    this.ramp(this.master.gain, 0, 0.18);
-    const c = this.ctx;
-    window.setTimeout(() => { if (!this.active || document.hidden) void c.suspend(); }, 210);
+    this.playing = false;
+    const now = this.ctx.currentTime;
+    this.master.gain.cancelScheduledValues(now);
+    this.master.gain.setValueAtTime(0, now);
+    void this.ctx.suspend().catch(() => {});
   }
 
   update(scrollProgress: number): void {
@@ -162,8 +173,14 @@ export class HallAudio {
   }
 
   playChoice(val: 'ai' | 'sober'): void {
-    if (!this.active || !this.ctx || this.ctx.state !== 'running') return;
+    if (!this.active || !this.ctx || !this.master || document.hidden) return;
     const ctx = this.ctx;
+    if (ctx.state !== 'running') {
+      void ctx.resume().then(() => {
+        if (ctx.state === 'running') this.playChoice(val);
+      }).catch(() => {});
+      return;
+    }
     const now = ctx.currentTime;
 
     if (val === 'ai') {
@@ -177,9 +194,9 @@ export class HallAudio {
       flt.type = 'lowpass';
       flt.frequency.value = 380;
       g.gain.setValueAtTime(0.0001, now);
-      g.gain.linearRampToValueAtTime(0.11, now + 0.014);
+      g.gain.linearRampToValueAtTime(0.25, now + 0.014);
       g.gain.linearRampToValueAtTime(0.0001, now + 0.115);
-      osc.connect(flt).connect(g).connect(ctx.destination);
+      osc.connect(flt).connect(g).connect(this.master);
       osc.start(now);
       osc.stop(now + 0.13);
       return;
@@ -193,9 +210,9 @@ export class HallAudio {
       osc.type = 'sine';
       osc.frequency.setValueAtTime(freq, t0);
       g.gain.setValueAtTime(0.0001, t0);
-      g.gain.linearRampToValueAtTime(0.065, t0 + 0.012);
+      g.gain.linearRampToValueAtTime(0.17, t0 + 0.012);
       g.gain.linearRampToValueAtTime(0.0001, t0 + 0.14);
-      osc.connect(g).connect(ctx.destination);
+      osc.connect(g).connect(this.master);
       osc.start(t0);
       osc.stop(t0 + 0.15);
     }
