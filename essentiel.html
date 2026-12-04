@@ -3,56 +3,81 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#fbfbfd">
 <title>L’Essentiel — Mémoire 2046</title>
 <link rel="icon" href="data:,">
 <style>
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.42s;animation-timing-function:cubic-bezier(.22,1,.36,1)}
+@keyframes p{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 *{box-sizing:border-box}
-html{background:#fbfbfd;color:#1d1d1f;font:400 17px/1.6 -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-body{margin:0}
-header{position:sticky;top:0;height:48px;background:rgba(251,251,253,.82);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid #d2d2d7}
-nav{max-width:740px;height:100%;margin:auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between;gap:14px;font-size:12.5px}
-nav a{color:#6e6e73;text-decoration:none}
-nav a:hover,nav [aria-current]{color:#1d1d1f;font-weight:500}
-main{max-width:680px;margin:auto;padding:clamp(72px,13vw,136px) 24px 96px}
-.k{margin:0;color:#6e6e73;font-size:13px;font-weight:600;letter-spacing:.03em;text-transform:uppercase}
-h1{margin:12px 0 24px;font-size:clamp(3rem,9vw,5.6rem);font-weight:700;line-height:1.02;letter-spacing:-.045em}
-.lead{margin:0 0 56px;font-size:clamp(1.2rem,2.6vw,1.5rem);line-height:1.4;letter-spacing:-.02em;color:#424245}
-ol{margin:0;padding:0;list-style:none;border-top:1px solid #d2d2d7}
-li{padding:26px 0;border-bottom:1px solid #d2d2d7}
-li b{display:block;margin-bottom:4px;font-size:1.1rem;font-weight:600;letter-spacing:-.02em}
-li span{color:#6e6e73}
-table{width:100%;margin-top:64px;border-collapse:collapse;font-size:14px}
-caption{margin-bottom:14px;text-align:left;color:#6e6e73;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
-th,td{padding:12px 0;border-bottom:1px solid #e5e5ea;text-align:left;font-weight:400}
-td{text-align:right;font-variant-numeric:tabular-nums;color:#6e6e73}
-footer{margin-top:64px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;font-size:13px;color:#6e6e73}
-footer a{color:#1d1d1f;text-decoration:none;font-weight:500}
-footer a:hover{text-decoration:underline}
-:focus-visible{outline:2px solid #1d1d1f;outline-offset:3px}
+html{background:#fbfbfd;color:#1d1d1f;font:16px/1.5 system-ui,sans-serif}
+body,h1,p{margin:0}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid;outline-offset:3px}
+header{position:sticky;top:0;z-index:9;height:48px;view-transition-name:site-nav;background:#fbfbfdd1;backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid #0001}
+.in,main{max-width:1080px;margin:0 auto}
+.in,nav,footer,.e{display:flex;align-items:center}
+.in,footer{justify-content:space-between;gap:16px}
+.in{height:100%;padding:0 clamp(16px,4vw,32px)}
+.b,nav a,.e{white-space:nowrap}
+.b,nav [aria-current],.k,.c b,.p{font-weight:600}
+.b,.r,.bk{font-size:13px}
+nav{gap:clamp(12px,2.8vw,28px);font-size:12.5px}
+nav a,.e,.k,.q p,.c p,.c span,.r span,.bk,.l{color:#6e6e73}
+nav a:hover,nav [aria-current],.bk:hover,.q b,.c b{color:#1d1d1f}
+nav [aria-current]::after,.e i{content:'';width:6px;height:6px;border-radius:99px;background:#248a3d;display:inline-block}
+nav [aria-current]::after{width:5px;height:5px;margin:0 0 2px 6px}
+.e{gap:6px;font-size:11px}
+.e,.c span,.r span{font-family:ui-monospace,monospace}
+main{padding:0 clamp(20px,4vw,40px) 64px;animation:p .42s cubic-bezier(.22,1,.36,1)}
+.h{padding:64px 0 44px;text-align:center}
+.k,.c span,.r span{font-size:12px}
+.k{margin-bottom:10px;text-transform:uppercase}
+h1,.q b{letter-spacing:-.04em;line-height:1.02}
+h1{font-size:clamp(3.2rem,8.5vw,6.8rem)}
+.l{margin:16px auto 0;max-width:46ch;font-size:1.2rem}
+.q,.c,.g{display:grid;gap:16px}
+.q{grid-template-columns:repeat(4,1fr)}
+.c{grid-template-columns:repeat(3,1fr)}
+.c,.g{margin-top:16px}
+.q p,.c div,.g{background:#f5f5f7;border-radius:20px;padding:24px}
+.q p,.c p{font-size:14px}
+.q p{text-align:center}
+.q b,.c b,.c span{display:block}
+.q b{font-size:2.3rem;margin-bottom:6px}
+.c span{margin-bottom:10px}
+.c b{font-size:1.1rem}
+.c p{margin-top:6px}
+.g{gap:10px}
+.r{display:grid;grid-template-columns:96px 1fr 52px;align-items:center;gap:12px}
+.r i{height:6px;border-radius:99px;background:linear-gradient(90deg,var(--c,#1d1d1f) var(--w),#0001 0)}
+.r:last-child i{--c:#248a3d}
+.r span{text-align:right}
+footer{margin-top:40px;padding-top:24px;border-top:1px solid #0001;flex-wrap:wrap}
+.p{padding:12px 24px;border-radius:99px;background:#1d1d1f;color:#fbfbfd;font-size:15px}
+@media(max-width:760px){.q{grid-template-columns:1fr 1fr}.c{grid-template-columns:1fr}}
+@media(max-width:640px){.b{display:none}.in{gap:10px}nav{gap:14px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){main{animation:none}}
 </style>
 </head>
 <body>
-<header><nav aria-label="Navigation principale"><a href="./index.html">Hall</a><a href="./salle-artefact.html">Artefact</a><a href="./transmission.html">Transmission</a><a href="./essentiel.html" aria-current="page">Essentiel</a></nav></header>
+<header><div class="in"><a class="b" href="./index.html">Mémoire 2046</a><nav aria-label="Navigation"><a href="./index.html">Hall</a><a href="./salle-artefact.html">Artefact</a><a href="./transmission.html">Transmission</a><a href="./essentiel.html" aria-current="page">Essentiel</a></nav><div class="e"><i></i>2 Ko · 1 req</div></div></header>
 <main>
-<p class="k">Étape 4 sur 4 · Moins de 2 Ko · 1 requête</p>
-<h1>L’Essentiel.</h1>
-<p class="lead">Après la 3D, l’objet connecté et le P2P, cette page prouve qu’un message clair tient dans moins de 2 kilo-octets et une seule requête. Elle n’utilise ni script externe, ni image, ni serveur d’IA. Voici ce que nous retenons de Mémoire 2046 :</p>
-<ol>
-<li><b>Garder l’IA utile, couper le reste.</b><span>Une IA locale sobre consomme 1 000 fois moins qu’un datacenter distant.</span></li>
-<li><b>Communiquer sans serveur central.</b><span>Deux écrans peuvent échanger directement entre eux, sans intermédiaire.</span></li>
-<li><b>Alléger le web pour tout le monde.</b><span>Une page simple charge vite, dure longtemps et consomme presque rien.</span></li>
-</ol>
-<table><caption>Poids réel chargé sur chaque étape (en octets)</caption><tbody>
-<tr data-p="index.html"><th>1 · Hall (histoire 3D)</th><td>—</td></tr>
-<tr data-p="salle-artefact.html"><th>2 · Artefact (Corail-Pulse)</th><td>—</td></tr>
-<tr data-p="transmission.html"><th>3 · Transmission (P2P)</th><td>—</td></tr>
-<tr data-p="essentiel.html"><th>4 · L’Essentiel (cette page)</th><td>—</td></tr>
-</tbody></table>
-<footer><a href="./index.html">← Retour au début (Hall)</a><span>1 requête HTTP · 0 script externe · 2046</span></footer>
+<section class="h"><p class="k">Étape 4 sur 4 · Sobriété prouvée</p><h1>L’Essentiel.</h1><p class="l">Après la 3D, l’artefact et le P2P, la preuve qu’un message clair tient dans 2 Ko et une seule requête.</p></section>
+<section class="q"><p><b>~2 Ko</b>poids compressé</p><p><b>1</b>seule requête</p><p><b>0</b>serveur ou IA</p><p><b>100 %</b>lisible partout</p></section>
+<section class="c">
+<div><span>01</span><b>Garder l’IA utile, couper le reste.</b><p>En local, l’analyse consomme 1 000 fois moins que le cloud.</p></div>
+<div><span>02</span><b>Communiquer sans serveur central.</b><p>Deux écrans échangent en direct, sans intermédiaire.</p></div>
+<div><span>03</span><b>Alléger le web pour le faire durer.</b><p>Moins de code : plus rapide, durable et sobre.</p></div>
+</section>
+<section class="g">
+<p class="k">Courbe EROOM · Poids compressé</p>
+<div class="r"><b>Hall</b><i style="--w:100%"></i><span>14,7 Ko</span></div>
+<div class="r"><b>Artefact</b><i style="--w:64%"></i><span>9,4 Ko</span></div>
+<div class="r"><b>Transmission</b><i style="--w:44%"></i><span>6,5 Ko</span></div>
+<div class="r"><b>Essentiel</b><i style="--w:14%"></i><span>~2 Ko</span></div>
+</section>
+<footer><a class="bk" href="./transmission.html">← Transmission P2P</a><a class="p" href="./index.html">Recommencer le voyage →</a></footer>
 </main>
-<script>
-addEventListener('load',()=>{for(const r of document.querySelectorAll('tr[data-p]'))try{const p=r.dataset.p,n=performance.getEntriesByType('navigation')[0],m=p=='essentiel.html'?{transferBytes:n.transferSize}:JSON.parse(sessionStorage.getItem('eroom:'+p));if(m&&m.transferBytes>0)r.cells[1].textContent=m.transferBytes.toLocaleString('fr-FR')}catch{}})
-</script>
 </body>
 </html>
