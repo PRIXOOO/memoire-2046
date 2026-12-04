@@ -1,12 +1,20 @@
 <div align="center">
   <img src="docs/assets/banner.svg" width="100%" alt="Mémoire 2046 — Musée des réussites de l’Humanité, La Nuit de l’Info 2026">
 
+  <h2><a href="https://nightfishsoup.tech/">Visiter le site Mémoire 2046 ↗</a></h2>
   <p>
-    <a href="https://nightfishsoup.tech"><img alt="Démo live sur nightfishsoup.tech" src="https://img.shields.io/badge/D%C3%A9mo_Live-nightfishsoup.tech-248a3d?style=for-the-badge"></a>
-    <a href="#sujet-national"><img alt="Nuit de l’Info 2026" src="https://img.shields.io/badge/Nuit_de_l%E2%80%99Info-2026-111114?style=for-the-badge"></a>
-    <a href="#mydil--ctrlaltlab"><img alt="myDiL · Jumeau IoT" src="https://img.shields.io/badge/myDiL-Jumeau_IoT-c96a35?style=for-the-badge"></a>
-    <a href="#axopen--débranchez-le-serveur"><img alt="AXOPEN · 100 % P2P" src="https://img.shields.io/badge/AXOPEN-100%25_P2P-248a3d?style=for-the-badge&amp;logo=webrtc&amp;logoColor=white"></a>
-    <a href="#eroom"><img alt="EROOM sur main · moins de 2,20 Ko avant arrondi" src="https://img.shields.io/badge/EROOM_%C2%B7_main-%3C_2.20_Ko-248a3d?style=for-the-badge"></a>
+    <strong>Accès direct aux salles du site</strong><br>
+    <a href="https://nightfishsoup.tech/">Hall</a> ·
+    <a href="https://nightfishsoup.tech/salle-artefact.html">Artefact</a> ·
+    <a href="https://nightfishsoup.tech/transmission.html">Transmission</a> ·
+    <a href="https://nightfishsoup.tech/essentiel.html">L’Essentiel</a>
+  </p>
+
+  <p>
+    <a href="#sujet-national"><img alt="Nuit de l’Info 2026" src="https://img.shields.io/badge/Nuit_de_l%E2%80%99Info-2026-111114?style=for-the-badge&amp;labelColor=111114"></a>
+    <a href="#mydil--ctrlaltlab"><img alt="myDiL · Jumeau IoT" src="https://img.shields.io/badge/myDiL-Jumeau_IoT-c96a35?style=for-the-badge&amp;labelColor=111114"></a>
+    <a href="#axopen--débranchez-le-serveur"><img alt="AXOPEN · 100 % P2P" src="https://img.shields.io/badge/AXOPEN-100%25_P2P-248a3d?style=for-the-badge&amp;labelColor=111114&amp;logo=webrtc&amp;logoColor=white"></a>
+    <a href="#eroom"><img alt="EROOM sur le build local · moins de 2,20 Ko avant arrondi" src="https://img.shields.io/badge/EROOM-%3C_2.20_Ko-248a3d?style=for-the-badge&amp;labelColor=111114"></a>
   </p>
   <p>
     <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-111114?style=for-the-badge&amp;logo=typescript&amp;logoColor=30d158">
@@ -17,9 +25,9 @@
     <img alt="Node.js" src="https://img.shields.io/badge/Node.js-111114?style=for-the-badge&amp;logo=nodedotjs&amp;logoColor=30d158">
   </p>
 
-  <p><a href="https://nightfishsoup.tech/">Hall</a> · <a href="https://nightfishsoup.tech/salle-artefact.html">Artefact</a> · <a href="https://nightfishsoup.tech/transmission.html">Transmission</a> · <a href="https://nightfishsoup.tech/essentiel.html">L’Essentiel</a></p>
-  <p><a href="#aperçu">Aperçu</a> · <a href="#parcours">Parcours</a> · <a href="#guides-jury">Guides jury</a> · <a href="#eroom">EROOM</a> · <a href="#installation">Installation</a></p>
 </div>
+
+**Sommaire du README** · [Aperçu](#aperçu) · [Parcours](#parcours) · [Guides jury](#guides-jury) · [EROOM](#eroom) · [Installation](#installation)
 
 ## Aperçu
 
@@ -29,21 +37,21 @@ De retour d’un voyage en 2046 déclenché par le prompt d’une obscure IA, re
   <tr>
     <td width="50%" valign="top">
       <a href="https://nightfishsoup.tech/"><img src="docs/screenshots/hall.png" width="720" alt="Hall du musée avec son anneau 3D et sa frise 2006–2046"></a><br>
-      <strong>01 · Hall</strong> · 17.24 Ko gzip · <a href="https://nightfishsoup.tech/">Visiter</a>
+      <strong>01 · Hall</strong> · 17.25 Ko gzip · <a href="https://nightfishsoup.tech/">Visiter</a>
     </td>
     <td width="50%" valign="top">
       <a href="https://nightfishsoup.tech/salle-artefact.html"><img src="docs/screenshots/artefact.png" width="720" alt="Télémétrie de Corail-Pulse pendant une vague de chaleur et blanchissement du récif"></a><br>
-      <strong>02 · Corail-Pulse</strong> · 10.93 Ko gzip · <a href="https://nightfishsoup.tech/salle-artefact.html">Tester la bouée</a>
+      <strong>02 · Corail-Pulse</strong> · 10.92 Ko gzip · <a href="https://nightfishsoup.tech/salle-artefact.html">Tester la bouée</a>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
       <a href="https://nightfishsoup.tech/transmission.html"><img src="docs/screenshots/transmission.png" width="720" alt="Console AXOPEN connectée en mode SDP, volet de preuve et dessin partagé"></a><br>
-      <strong>03 · Transmission</strong> · 6.92 Ko gzip · <a href="https://nightfishsoup.tech/transmission.html">Ouvrir le salon</a>
+      <strong>03 · Transmission</strong> · 6.91 Ko gzip · <a href="https://nightfishsoup.tech/transmission.html">Ouvrir le salon</a>
     </td>
     <td width="50%" valign="top">
       <a href="https://nightfishsoup.tech/essentiel.html"><img src="docs/screenshots/essentiel.png" width="720" alt="L’Essentiel avec son en-tête et la courbe EROOM des quatre étapes"></a><br>
-      <strong>04 · L’Essentiel</strong> · 2.35 Ko gzip · <a href="https://nightfishsoup.tech/essentiel.html">Lire la synthèse</a>
+      <strong>04 · L’Essentiel</strong> · 2.20 Ko gzip · <a href="https://nightfishsoup.tech/essentiel.html">Lire la synthèse</a>
     </td>
   </tr>
 </table>
@@ -56,9 +64,9 @@ Le Hall raconte cinq moments de 2006 à 2046. Corail-Pulse met en scène un arbi
 
 ```mermaid
 flowchart LR
-    H["Hall · 17.24 Ko"] -->|"−36.62 %"| A["Artefact · 10.93 Ko"]
-    A -->|"−36.71 %"| T["Transmission · 6.92 Ko"]
-    T -->|"−65.96 %"| E["L’Essentiel · 2.35 Ko"]
+    H["Hall · 17.25 Ko"] -->|"−36.66 %"| A["Artefact · 10.92 Ko"]
+    A -->|"−36.70 %"| T["Transmission · 6.91 Ko"]
+    T -->|"−68.21 %"| E["L’Essentiel · 2.20 Ko"]
     T -.-> S["WebSocket /signal · négociation"]
     S --> O["Ouverture du RTCDataChannel"]
     O --> C["ws.close(1000)"]
@@ -106,29 +114,17 @@ Ouvrir L’Essentiel en gardant **Réseau** ouvert pour compter la requête du d
 
 | Étape / Page | Requêtes | Brut (Ko) | Gzip (Ko) | Réduction |
 | --- | ---: | ---: | ---: | ---: |
-| 1 · `index.html` | 4 | 46.33 | **17.24** | — |
-| 2 · `salle-artefact.html` | 5 | 25.82 | **10.93** | -36.62 % |
-| 3 · `transmission.html` | 5 | 15.43 | **6.92** | -36.71 % |
-| 4 · `essentiel.html` | 1 | 4.89 | **2.35** | -65.96 % |
+| 1 · `index.html` | 4 | 46.32 | **17.25** | — |
+| 2 · `salle-artefact.html` | 5 | 25.81 | **10.92** | -36.66 % |
+| 3 · `transmission.html` | 5 | 15.42 | **6.91** | -36.70 % |
+| 4 · `essentiel.html` | 1 | 4.56 | **2.20** | -68.21 % |
 
 > [!IMPORTANT]
-> Cette table est celle du build local avec les modifications applicatives en cours. Les trois baisses dépassent un tiers, mais l’audit sort avec le code **1** parce que L’Essentiel pèse **2 411 octets gzip**. Dans la copie propre de `main` au commit `1b08aae`, le même audit passe avec **2 250 octets** pour L’Essentiel, affichés **2.20 Ko** après arrondi, et une seule requête.
-
-<details>
-<summary>Table de référence · build propre de main (1b08aae)</summary>
-
-| Page | Requêtes | Brut (Ko) | Gzip (Ko) | Réduction |
-| --- | ---: | ---: | ---: | ---: |
-| `index.html` | 4 | 45.26 | 16.86 | — |
-| `salle-artefact.html` | 5 | 24.82 | 10.56 | -37.39 % |
-| `transmission.html` | 5 | 14.39 | 6.54 | -38.02 % |
-| `essentiel.html` | 1 | 4.63 | 2.20 | -66.42 % |
-
-</details>
+> L’audit du build local passe. Chaque étape réduit le poids d’au moins un tiers. L’Essentiel pèse exactement **2 251 octets gzip**, affichés **2.20 Ko** après arrondi, et charge en **une seule requête**.
 
 [`scripts/check-eroom.mjs`](scripts/check-eroom.mjs) chiffre le HTML et les ressources référencées dans le HTML généré, en gzip niveau 9, avec 1 Ko = 1 024 octets. Les modules différés du récif, du salon P2P et du QR se chargent à l’interaction.
 
-Dans la version locale photographiée, `#eroom-meter` affiche le poids encodé du chargement initial et un cumul de session fondé sur les octets réellement transférés (`transferSize`). Une ressource servie depuis le cache avec `transferSize = 0` n’augmente pas le cumul. Les ressources chargées à l’interaction peuvent l’augmenter. L’Essentiel affiche le cumul dans son en-tête et reprend les mesures de parcours de l’onglet lorsqu’elles sont disponibles, via `sessionStorage`.
+Dans la version photographiée, `#eroom-meter` affiche le poids encodé du chargement initial et un cumul de session fondé sur les octets réellement transférés (`transferSize`). Une ressource servie depuis le cache avec `transferSize = 0` n’augmente pas le cumul. Les ressources chargées à l’interaction peuvent l’augmenter. L’Essentiel affiche le cumul dans son en-tête et reprend les mesures de parcours de l’onglet lorsqu’elles sont disponibles, via `sessionStorage`.
 
 ## Architecture
 
