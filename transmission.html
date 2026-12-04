@@ -1,152 +1,101 @@
 <!doctype html>
 <html lang="fr">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Transmission directe — Échangez des messages et des ondes entre deux écrans sans aucun serveur central.">
-  <meta name="theme-color" content="#000000">
-  <title>Transmission directe — Étape 3 · Mémoire 2046</title>
-  <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="/src/shared/base.css">
-  <style>
-    .pair-head { padding: clamp(56px, 9vw, 112px) 0 36px; text-align: center; }
-    .pair-head .lead { margin-inline: auto; }
-
-    /* Pilule sculpturale de statut */
-    .status-wrap { margin: 28px 0 0; }
-    #etat-p2p {
-      display: inline-flex; align-items: center; gap: 10px;
-      padding: 9px 18px; border-radius: 980px; border: 1px solid var(--line);
-      background: rgba(255, 255, 255, .04); color: var(--mt);
-      font-size: 13px; font-weight: 500; letter-spacing: -.01em;
-      transition: background-color .35s, border-color .35s, color .35s, box-shadow .35s;
-    }
-    #etat-p2p[data-state="connected-p2p"] {
-      color: #d7ffe2; border-color: rgba(48, 209, 88, .55);
-      background: rgba(48, 209, 88, .12);
-      box-shadow: 0 0 36px -10px rgba(48, 209, 88, .65);
-    }
-    #etat-p2p[data-state="connected-p2p"]::before {
-      content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--ok);
-      box-shadow: 0 0 12px var(--ok);
-    }
-    #etat-p2p[data-state="error"] { color: var(--co); border-color: rgba(232, 131, 74, .45); }
-
-    /* Carte d'appairage centrée façon AirDrop */
-    .studio { max-width: 720px; margin: 0 auto; }
-    #p2p > summary {
-      list-style: none; display: flex; align-items: center; justify-content: center; gap: 10px;
-      padding: 18px 28px; border-radius: 980px; background: var(--fg); color: #000;
-      font-size: 15px; font-weight: 600; cursor: pointer;
-      transition: transform .2s ease, background-color .2s ease;
-    }
-    #p2p > summary::-webkit-details-marker { display: none; }
-    #p2p > summary:hover { background: #fff; }
-    #p2p[open] > summary { background: var(--sf2); color: var(--mt); font-weight: 500; margin-bottom: 24px; }
-
-    .pair-form { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 8px 0 24px; border-bottom: 1px solid var(--line); }
-    .code-lbl { color: var(--mt); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
-    #code-salon {
-      width: min(100%, 240px); padding: 12px 16px; text-align: center;
-      border: 1px solid var(--line2); border-radius: 18px; background: #000; color: var(--fg);
-      font: 600 2rem/1 var(--sans); letter-spacing: .16em;
-    }
-
-    .proof { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 20px; padding: 18px 0; color: var(--mt); font-size: 13px; font-variant-numeric: tabular-nums; }
-    .proof strong { color: var(--fg); font-weight: 500; }
-
-    /* Surface d'onde P2P minimaliste */
-    .radar {
-      position: relative; height: 168px; margin: 16px 0 24px; overflow: hidden;
-      border-radius: 22px; border: 1px solid var(--line);
-      background: repeating-radial-gradient(circle, transparent 0 38px, rgba(255, 255, 255, .045) 39px 40px), #000;
-    }
-    .radar canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; touch-action: manipulation; }
-    .radar :is(span, output) { position: absolute; top: 12px; font-size: 11px; color: var(--mt); pointer-events: none; }
-    .radar span { left: 16px; }
-    .radar output { right: 16px; font-family: var(--mono); font-variant-numeric: tabular-nums; color: var(--ti); }
-
-    /* Flux iMessage sobre */
-    .fields { margin: 0; padding: 0; border: 0; display: grid; gap: 12px; }
-    .fields legend { padding: 0; margin-bottom: 6px; font-size: 14px; font-weight: 600; color: var(--fg); }
-    .row2 { display: grid; grid-template-columns: minmax(0, .42fr) minmax(0, 1fr); gap: 10px; }
-    #p2p :is(input:not(#code-salon), textarea) {
-      width: 100%; padding: 12px 15px; border: 1px solid var(--line); border-radius: 14px;
-      background: #000; color: var(--fg); font-size: 14px;
-    }
-    #p2p textarea { resize: vertical; font: 12px/1.5 var(--mono); margin: 6px 0 12px; }
-    #latence:not(:empty) { color: var(--ti); font: 500 13px var(--mono); font-variant-numeric: tabular-nums; }
-    #messages { list-style: none; margin: 18px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-    #messages li {
-      align-self: flex-start; max-width: 82%; padding: 10px 15px;
-      border-radius: 18px 18px 18px 6px; background: var(--sf2); color: var(--fg); font-size: 14px;
-      overflow-wrap: anywhere;
-    }
-    #messages li.me { align-self: flex-end; border-radius: 18px 18px 6px 18px; background: var(--fg); color: #000; }
-
-    /* Tiroir discret Mode 0-serveur */
-    #manuel { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
-    #manuel summary { color: var(--mt); font-size: 13px; cursor: pointer; }
-    #manuel summary:hover { color: var(--fg); }
-    #manuel[open] summary { margin-bottom: 14px; color: var(--fg); }
-    #manuel label { display: block; color: var(--mt); font-size: 12px; margin-top: 10px; }
-    #aide { display: block; margin-top: 10px; color: var(--ti); font-size: 13px; }
-    .cta-row { margin-top: 48px; text-align: center; }
-
-    @media (max-width: 560px) { .row2 { grid-template-columns: 1fr; } }
-  </style>
-  <script type="module">
-    import { initEroomMeter } from '/src/shared/eroom-meter';
-
-    initEroomMeter('#eroom-meter', 10 * 1024);
-    document.querySelector('#p2p').ontoggle = ({ target }) => {
-      if (target.open) import('/src/p2p/main.ts').then(() => {
-        target.querySelectorAll('button').forEach(b => b.classList.add('btn'));
-      }).catch(() => {
-        document.querySelector('#etat-p2p').textContent = 'Chargement impossible. Réessayez.';
-      });
-    };
-  </script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Transmission directe — Échangez des messages et des ondes entre deux écrans sans aucun serveur central.">
+<meta name="theme-color" content="#000">
+<title>Transmission directe — Étape 3 · Mémoire 2046</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/src/shared/base.css">
+<style>
+.pair-head{padding:clamp(52px,8vw,100px) 0 32px;text-align:center}
+.pair-head .lead{margin-inline:auto}
+.status-wrap{margin:24px 0 0}
+#etat-p2p{display:inline-flex;align-items:center;gap:9px;padding:9px 18px;border-radius:980px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--mt);font-size:13px;font-weight:500;transition:all .35s}
+#etat-p2p::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--mt);opacity:.5;transition:background-color .35s,box-shadow .35s}
+#etat-p2p[data-state="signaling"],#etat-p2p[data-state="connecting"]{color:#ffd9bf;border-color:rgba(232,131,74,.45);background:rgba(232,131,74,.1)}
+#etat-p2p[data-state="signaling"]::before,#etat-p2p[data-state="connecting"]::before{background:var(--co);opacity:1;animation:pulse 1.5s ease-out infinite}
+#etat-p2p[data-state="connected-p2p"]{color:#e3ffeb;border-color:rgba(48,209,88,.65);background:rgba(48,209,88,.16);box-shadow:0 0 36px -8px rgba(48,209,88,.7)}
+#etat-p2p[data-state="connected-p2p"]::before{background:var(--ok);opacity:1;box-shadow:0 0 12px var(--ok)}
+#etat-p2p[data-state="error"]{color:var(--co);border-color:rgba(232,131,74,.5)}
+#etat-p2p[data-state="error"]::before{background:var(--co);opacity:1}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(232,131,74,.7)}70%,100%{box-shadow:0 0 0 9px transparent}}
+@keyframes breathe{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.studio{position:relative;max-width:720px;margin:0 auto;border:1px solid var(--line);transition:border-color .45s,box-shadow .45s}
+.studio::before{content:'';position:absolute;inset:-44px -16px auto;height:210px;z-index:-1;border-radius:50%;filter:blur(42px);pointer-events:none;background:radial-gradient(ellipse at 50% 30%,rgba(223,231,238,.18),transparent 72%);transition:background .5s,opacity .5s}
+.studio[data-state="searching"]{border-color:rgba(232,131,74,.32)}
+.studio[data-state="searching"]::before{background:radial-gradient(ellipse at 50% 30%,rgba(232,131,74,.32),transparent 72%);animation:breathe 2.6s ease-in-out infinite}
+.studio[data-state="connected"]{border-color:rgba(48,209,88,.48);box-shadow:0 0 54px -22px rgba(48,209,88,.45)}
+.studio[data-state="connected"]::before{background:radial-gradient(ellipse at 50% 30%,rgba(48,209,88,.34),transparent 72%)}
+#p2p>summary{list-style:none;display:flex;align-items:center;justify-content:center;padding:17px 28px;border-radius:980px;background:var(--fg);color:#000;font-size:15px;font-weight:600;cursor:pointer;transition:transform .2s,background-color .2s}
+#p2p>summary::-webkit-details-marker{display:none}
+#p2p>summary:hover{background:#fff;transform:translateY(-1px)}
+#p2p[open]>summary{display:none}
+#p2p[open]>:not(summary){animation:pop .32s cubic-bezier(.22,1,.36,1)}
+.pair-form{display:flex;flex-direction:column;align-items:center;gap:14px;padding:4px 0 22px;border-bottom:1px solid var(--line)}
+.code-lbl{color:var(--mt);font-size:12px;letter-spacing:.05em;text-transform:uppercase}
+#code-salon{width:min(100%,256px);padding:13px 16px;text-align:center;border:1px solid var(--line2);border-radius:18px;background:#000;color:var(--fg);font:700 2rem/1 var(--mono);letter-spacing:.25em;transition:border-color .2s,box-shadow .2s}
+#code-salon:focus{outline:none;border-color:var(--ti);box-shadow:0 0 0 4px rgba(223,231,238,.12)}
+.tab-link{color:var(--ti);font-size:13px;text-decoration:none;opacity:.82;transition:opacity .2s}
+.tab-link:hover{opacity:1;text-decoration:underline}
+.proof{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 20px;padding:16px 0 6px;color:var(--mt);font-size:13px;font-variant-numeric:tabular-nums}
+.proof strong{color:var(--ok);font-weight:600}
+.radar-hint{margin:16px 0 8px;text-align:center;color:var(--mt);font-size:13px}
+.radar{position:relative;height:172px;margin:0 0 22px;overflow:hidden;border-radius:22px;border:1px solid var(--line);background:repeating-radial-gradient(circle,transparent 0 38px,rgba(255,255,255,.045) 39px 40px),#000;transition:border-color .4s}
+.studio[data-state="connected"] .radar{border-color:rgba(48,209,88,.35)}
+.radar canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:manipulation}
+.radar :is(span,output){position:absolute;top:11px;font-size:11px;color:var(--mt);pointer-events:none}
+.radar span{left:15px}
+.radar output{right:15px;font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--ti)}
+.fields{margin:0;padding:0;border:0;display:grid;gap:12px}
+.fields legend{padding:0;margin-bottom:6px;font-size:14px;font-weight:600}
+.row2{display:grid;grid-template-columns:minmax(0,.42fr) minmax(0,1fr);gap:10px}
+#p2p :is(input:not(#code-salon),textarea){width:100%;padding:12px 15px;border:1px solid var(--line);border-radius:14px;background:#000;color:var(--fg);font-size:14px}
+#p2p textarea{resize:vertical;font:12px/1.5 var(--mono);margin:6px 0 12px}
+#latence:not(:empty){color:var(--ok);font:600 13px var(--mono);font-variant-numeric:tabular-nums}
+#messages{list-style:none;margin:18px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+#messages li{align-self:flex-start;max-width:82%;padding:10px 15px;border-radius:18px 18px 18px 6px;background:var(--sf2);border:1px solid var(--line);color:var(--fg);font-size:14px;overflow-wrap:anywhere;animation:pop .24s ease}
+#messages li.me{align-self:flex-end;border-radius:18px 18px 6px 18px;background:var(--fg);border-color:transparent;color:#000}
+#manuel{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+#manuel summary{color:var(--mt);font-size:13px;cursor:pointer}
+#manuel summary:hover,#manuel[open] summary{color:var(--fg)}
+#manuel[open] summary{margin-bottom:14px}
+#manuel label{display:block;color:var(--mt);font-size:12px;margin-top:10px}
+#aide{display:block;margin-top:10px;color:var(--ti);font-size:13px}
+.cta-row{margin-top:44px;text-align:center}
+@media(max-width:560px){.row2{grid-template-columns:1fr}}
+</style>
+<script type="module">
+import { initEroomMeter } from '/src/shared/eroom-meter';
+initEroomMeter('#eroom-meter', 10 * 1024);
+const box = document.querySelector('#p2p');
+box.ontoggle = ({ target }) => {
+  if (target.open) import('/src/p2p/main.ts').then(() => {
+    target.querySelectorAll('button').forEach(b => b.classList.add('btn'));
+  }).catch(() => {
+    document.querySelector('#etat-p2p').textContent = 'Chargement impossible. Réessayez.';
+  });
+};
+if (new URLSearchParams(location.search).get('room')) box.open = true;
+</script>
 </head>
 <body>
-  <a class="skip" href="#contenu">Aller au contenu</a>
-  <header class="site-nav">
-    <div class="nav-in">
-      <a class="brand" href="./index.html">Mémoire 2046</a>
-      <nav aria-label="Navigation principale">
-        <ul class="steps">
-          <li><a href="./index.html">Hall</a></li>
-          <li><a href="./salle-artefact.html">Artefact</a></li>
-          <li><a href="./transmission.html" aria-current="page">Transmission</a></li>
-          <li><a href="./essentiel.html">Essentiel</a></li>
-        </ul>
-      </nav>
-      <div id="eroom-meter"></div>
-    </div>
-  </header>
-
-  <main id="contenu" class="wrap" tabindex="-1">
-    <header class="pair-head">
-      <span class="eyebrow">Étape 3 sur 4 · Zéro serveur, zéro IA</span>
-      <h1 class="hero-title">Transmission directe.</h1>
-      <p class="lead">Ouvrez cette page sur deux onglets (ou deux appareils) avec le même code salon. <strong>Une fois reliés, le serveur se coupe : vos messages passent directement d’un écran à l’autre.</strong></p>
-      <p class="status-wrap" role="status"><strong id="etat-p2p">En attente de connexion</strong></p>
-    </header>
-
-    <section class="bento studio" aria-label="Connexion directe pair-à-pair">
-      <details id="p2p">
-        <summary>Ouvrir la connexion directe (P2P)</summary>
-      </details>
-    </section>
-
-    <div class="cta-row">
-      <a class="btn" href="./essentiel.html">Étape 4 : Aller à L’Essentiel (&lt; 2 Ko) →</a>
-    </div>
-  </main>
-
-  <footer class="footer">
-    <span>Étape 3 sur 4 · Connexion directe entre navigateurs</span>
-    <span>Dès que le voyant passe au vert, le serveur est complètement coupé.</span>
-  </footer>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<header class="site-nav"><div class="nav-in"><a class="brand" href="./index.html">Mémoire 2046</a><nav aria-label="Navigation principale"><ul class="steps"><li><a href="./index.html">Hall</a></li><li><a href="./salle-artefact.html">Artefact</a></li><li><a href="./transmission.html" aria-current="page">Transmission</a></li><li><a href="./essentiel.html">Essentiel</a></li></ul></nav><div id="eroom-meter"></div></div></header>
+<main id="contenu" class="wrap" tabindex="-1">
+<header class="pair-head">
+<span class="eyebrow">Étape 3 sur 4 · Zéro serveur, zéro IA</span>
+<h1 class="hero-title">Transmission directe.</h1>
+<p class="lead">Ouvrez cette page sur deux onglets (ou deux appareils) avec le même code salon. <strong>Une fois reliés, le serveur se coupe : vos messages passent directement d’un écran à l’autre.</strong></p>
+<p class="status-wrap" role="status"><strong id="etat-p2p">En attente de connexion</strong></p>
+</header>
+<section class="bento studio" id="studio" data-state="idle" aria-label="Connexion directe pair-à-pair">
+<details id="p2p"><summary>Ouvrir la connexion directe (P2P)</summary></details>
+</section>
+<div class="cta-row"><a class="btn" href="./essentiel.html">Étape 4 : Aller à L’Essentiel (&lt; 2 Ko) →</a></div>
+</main>
+<footer class="footer"><span>Étape 3 sur 4 · Connexion directe entre navigateurs</span><span>Dès que le voyant passe au vert, le serveur est complètement coupé.</span></footer>
 </body>
 </html>

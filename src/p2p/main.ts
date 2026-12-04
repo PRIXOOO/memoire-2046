@@ -2,24 +2,26 @@ import { PeerLink, type PeerMessage, type State } from './webrtc';
 import { markStep, readStory } from '../shared/eroom-meter';
 
 const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+const urlRoom = (new URLSearchParams(location.search).get('room') || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64);
 
 byId('p2p').insertAdjacentHTML('beforeend', `
   <form id="connexion" class="pair-form">
     <label for="code-salon" class="code-lbl">Code salon (identique sur les 2 écrans)</label>
-    <input id="code-salon" value="2046" maxlength="64" pattern="[a-zA-Z0-9_\\-]+" autocomplete="off" required>
+    <input id="code-salon" value="${urlRoom || '2046'}" maxlength="64" pattern="[a-zA-Z0-9_\\-]+" autocomplete="off" required>
     <div class="actions">
       <button class="btn-primary">Se connecter au salon</button>
       <button type="button" id="deconnecter" disabled>Couper la liaison</button>
     </div>
+    <a id="second-tab" class="tab-link" target="_blank" rel="noopener">Ouvrir un 2e écran avec ce code ↗</a>
   </form>
   <div id="direct" class="proof" hidden>
     <span>Serveur coupé · <strong>0 requête envoyée au serveur</strong></span>
     <span>Messages directs : <strong id="compteur">0</strong></span>
   </div>
-  <p class="mt" style="font-size:13px;text-align:center;margin:16px 0 8px">Cliquez dans le cadre : une onde apparaît instantanément sur l’autre écran, sans serveur.</p>
-  <div class="radar" id="radar-box" style="margin-top:0">
+  <p class="radar-hint" id="radar-hint">Cliquez dans le cadre : une onde apparaît instantanément sur l’autre écran, sans serveur.</p>
+  <div class="radar" id="radar-box">
     <canvas id="radar" role="button" tabindex="0" aria-label="Cadre d’ondes P2P : cliquez pour envoyer une onde sur l’autre écran"></canvas>
-    <span aria-hidden="true">Cadre d’ondes directes</span>
+    <span id="radar-lbl" aria-hidden="true">Cadre d’ondes directes</span>
     <output id="ondes">0 ↑ · 0 ↓</output>
   </div>
   <form id="fragment">
@@ -54,16 +56,21 @@ byId('p2p').insertAdjacentHTML('beforeend', `
     <output id="aide" aria-live="polite"></output>
   </details>`);
 
+const studio = byId('studio');
 const state = byId('etat-p2p');
+const roomInput = byId<HTMLInputElement>('code-salon');
+const secondTab = byId<HTMLAnchorElement>('second-tab');
 const actions = byId<HTMLFieldSetElement>('actions');
 const disconnect = byId<HTMLButtonElement>('deconnecter');
 const log = byId('messages');
 const latency = byId('latence');
 const count = byId('compteur');
 const direct = byId('direct');
+const radarLbl = byId('radar-lbl');
 const help = byId('aide');
 const local = byId<HTMLTextAreaElement>('sdp-local');
 const remote = byId<HTMLTextAreaElement>('sdp-distant');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const labels: Record<State, string> = {
   idle: 'En attente de connexion',
   signaling: 'En attente du second écran…',
@@ -74,6 +81,14 @@ const labels: Record<State, string> = {
 };
 let exchanged = 0;
 let pendingPing: number | undefined;
+let curStatus: State = 'idle';
+
+function syncTabLink() {
+  const code = roomInput.value.trim() || '2046';
+  secondTab.href = `./transmission.html?room=${encodeURIComponent(code)}`;
+}
+roomInput.oninput = syncTabLink;
+syncTabLink();
 
 function messagesExchanged() {
   count.textContent = String(++exchanged);
@@ -93,46 +108,87 @@ function send(message: PeerMessage) {
   return true;
 }
 
-// Surface d'onde P2P : micro-paquet { type: 'pulse', x, y } sur RTCDataChannel uniquement.
+// Radar d'ondes vivant : sonar AirDrop en attente, onde de choc émeraude à la connexion,
+// ondes locales argentées avant connexion, émeraude/cuivre en P2P direct (RTCDataChannel).
 const radar = byId<HTMLCanvasElement>('radar');
 const rctx = radar.getContext('2d')!;
-const waves: { x: number; y: number; t: number; c: string }[] = [];
+type Wave = { x: number; y: number; t: number; c: string; dur: number; maxR: number; glow?: boolean };
+const waves: Wave[] = [];
 let sent = 0;
 let received = 0;
+let raf = 0;
+let lastSonar = 0;
+
+function pushWave(x: number, y: number, c: string, dur = 1450, maxR = 145, glow = false) {
+  if (waves.length > 42) waves.shift();
+  waves.push({ x, y, t: performance.now(), c, dur, maxR, glow });
+  if (!raf) raf = requestAnimationFrame(drawWaves);
+}
 
 function drawWaves(now: number) {
   const w = radar.clientWidth, h = radar.clientHeight, d = Math.min(devicePixelRatio || 1, 2);
-  if (radar.width !== Math.round(w * d)) { radar.width = Math.round(w * d); radar.height = Math.round(h * d); }
+  if (w > 0 && radar.width !== Math.round(w * d)) { radar.width = Math.round(w * d); radar.height = Math.round(h * d); }
   rctx.setTransform(d, 0, 0, d, 0, 0);
   rctx.clearRect(0, 0, w, h);
+
+  const sonarMode = !reduced && (curStatus === 'signaling' || curStatus === 'connecting' || curStatus === 'idle');
+  const period = curStatus === 'idle' ? 2400 : 1200;
+  if (sonarMode && now - lastSonar >= period) {
+    lastSonar = now;
+    waves.push({
+      x: 0.5,
+      y: 0.5,
+      t: now,
+      c: curStatus === 'idle' ? '223,231,238' : '232,131,74',
+      dur: curStatus === 'idle' ? 2600 : 1900,
+      maxR: Math.max(w, h) * 0.42,
+    });
+  }
+
   for (let i = waves.length; i--;) {
-    const v = waves[i], k = (now - v.t) / 1450;
+    const v = waves[i], k = (now - v.t) / v.dur;
     if (k >= 1) { waves.splice(i, 1); continue; }
-    const alpha = (1 - k) * (1 - k);
-    rctx.strokeStyle = rctx.fillStyle = `rgba(${v.c},${alpha.toFixed(3)})`;
-    rctx.lineWidth = 1.6;
-    for (const r of [k, k * 0.55]) {
+    const a = (1 - k) * (1 - k);
+    const cx = v.x * w, cy = v.y * h;
+    if (v.glow) {
+      const g = rctx.createRadialGradient(cx, cy, 0, cx, cy, 18 + k * v.maxR * 0.7);
+      g.addColorStop(0, `rgba(${v.c},${(a * 0.34).toFixed(3)})`);
+      g.addColorStop(1, `rgba(${v.c},0)`);
+      rctx.fillStyle = g;
       rctx.beginPath();
-      rctx.arc(v.x * w, v.y * h, 4 + r * 140, 0, Math.PI * 2);
+      rctx.arc(cx, cy, 18 + k * v.maxR * 0.7, 0, Math.PI * 2);
+      rctx.fill();
+    }
+    rctx.strokeStyle = `rgba(${v.c},${(a * (v.glow ? 0.95 : 0.42)).toFixed(3)})`;
+    rctx.lineWidth = v.glow ? 1.8 : 1.1;
+    for (const r of v.glow ? [k, k * 0.58] : [k]) {
+      rctx.beginPath();
+      rctx.arc(cx, cy, 4 + r * v.maxR, 0, Math.PI * 2);
       rctx.stroke();
     }
-    rctx.beginPath();
-    rctx.arc(v.x * w, v.y * h, 2.5, 0, Math.PI * 2);
-    rctx.fill();
+    if (v.glow) {
+      rctx.fillStyle = `rgba(${v.c},${a.toFixed(3)})`;
+      rctx.beginPath();
+      rctx.arc(cx, cy, 2.8, 0, Math.PI * 2);
+      rctx.fill();
+    }
   }
-  if (waves.length) requestAnimationFrame(drawWaves);
+  raf = (waves.length || sonarMode) ? requestAnimationFrame(drawWaves) : 0;
 }
 
-function wave(x: number, y: number, color: string) {
-  if (waves.length > 40) waves.shift();
-  waves.push({ x, y, t: performance.now(), c: color });
-  if (waves.length === 1) requestAnimationFrame(drawWaves);
+function updateCounter() {
   byId('ondes').textContent = `${sent} ↑ · ${received} ↓`;
 }
 
 function emit(x: number, y: number) {
-  if (send({ type: 'pulse', x, y })) sent++;
-  wave(x, y, '223,231,238');
+  if (send({ type: 'pulse', x, y })) {
+    sent++;
+    updateCounter();
+    pushWave(x, y, '48,209,88', 1450, 155, true);
+  } else {
+    pushWave(x, y, '223,231,238', 1350, 130, true);
+    radarLbl.textContent = 'Onde locale — reliez un 2e écran pour la transmettre';
+  }
 }
 radar.onpointerdown = event => {
   const r = radar.getBoundingClientRect();
@@ -145,11 +201,23 @@ radar.onkeydown = event => {
 };
 
 const peer = new PeerLink((status, detail) => {
+  const wasConnected = curStatus === 'connected-p2p';
+  curStatus = status;
   const connected = status === 'connected-p2p';
   state.textContent = detail ? `${labels[status]} · ${detail}` : labels[status];
   state.dataset.state = status;
+  studio.dataset.state = connected ? 'connected' : (status === 'signaling' || status === 'connecting') ? 'searching' : status === 'error' ? 'error' : 'idle';
   actions.disabled = direct.hidden = !connected;
-  if (connected) markStep('p2p');
+  if (connected) {
+    markStep('p2p');
+    radarLbl.textContent = 'Onde directe P2P · vert = vous · cuivre = autre écran';
+    if (!wasConnected) pushWave(0.5, 0.5, '48,209,88', 1300, Math.max(radar.clientWidth, 420) * 0.75, true);
+  } else if (status === 'signaling' || status === 'connecting') {
+    radarLbl.textContent = 'Recherche du 2e écran…';
+  } else {
+    radarLbl.textContent = 'Cadre d’ondes directes';
+  }
+  if (!raf && !reduced) raf = requestAnimationFrame(drawWaves);
   disconnect.disabled = status === 'idle' || status === 'error';
   if (!connected) {
     pendingPing = undefined;
@@ -160,7 +228,8 @@ const peer = new PeerLink((status, detail) => {
   if (message.type === 'fragment') record(message.sender, message.payload, false);
   if (message.type === 'pulse') {
     received++;
-    wave(message.x, message.y, '232,131,74');
+    updateCounter();
+    pushWave(message.x, message.y, '232,131,74', 1500, 160, true);
   }
   if (message.type === 'ping') send({ type: 'pong', id: message.id });
   if (message.type === 'pong' && message.id === pendingPing) {
@@ -181,7 +250,7 @@ byId<HTMLFormElement>('connexion').onsubmit = event => {
   event.preventDefault();
   resetExchange();
   try {
-    peer.join(byId<HTMLInputElement>('code-salon').value);
+    peer.join(roomInput.value);
   } catch {
     peer.closeAll('error', 'Impossible d’ouvrir la connexion.');
   }

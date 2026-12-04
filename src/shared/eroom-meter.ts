@@ -30,7 +30,9 @@ export function measureEroom(budgetBytes = DEFAULT_BUDGET): EroomStats {
     if (navSize > 0) total = navSize;
     if (nav && nav.decodedBodySize > 0) decoded = nav.decodedBodySize;
 
+    const cutoff = nav && nav.loadEventEnd > 0 ? nav.loadEventEnd + 80 : Infinity;
     for (const r of performance.getEntriesByType('resource') as PerformanceResourceTiming[]) {
+      if (r.startTime > cutoff) continue;
       total += r.encodedBodySize || r.transferSize || 0;
       decoded += r.decodedBodySize || 0;
     }
