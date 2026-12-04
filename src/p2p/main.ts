@@ -1,5 +1,5 @@
 import { PeerLink, type PeerMessage, type State } from './webrtc';
-import { markStep } from '../shared/eroom-meter';
+import { markStep, readStory } from '../shared/eroom-meter';
 
 const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -30,6 +30,7 @@ byId('p2p').insertAdjacentHTML('beforeend', `
       </div>
       <div class="actions">
         <button class="btn-primary">Envoyer</button>
+        <button type="button" id="share-story">Transmettre ma chronique 2046</button>
         <button type="button" id="ping">Ping P2P</button>
         <output id="latence" aria-live="polite"></output>
       </div>
@@ -199,6 +200,17 @@ byId<HTMLFormElement>('fragment').onsubmit = event => {
   if (payload && send({ type: 'fragment', sender, payload, sentAt: Date.now() })) {
     record(sender, payload, true);
     text.value = '';
+  }
+};
+
+byId('share-story').onclick = () => {
+  const story = readStory();
+  const sender = byId<HTMLInputElement>('pseudo').value.trim() || 'Moi';
+  const payload = story
+    ? `Chronique 2046 · ${story.profile} — ${story.epilogue}`
+    : 'Chronique 2046 · Liaison humaine directe établie sans serveur central.';
+  if (send({ type: 'fragment', sender, payload, sentAt: Date.now() })) {
+    record(sender, payload, true);
   }
 };
 

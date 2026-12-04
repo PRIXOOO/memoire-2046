@@ -54,12 +54,35 @@ export function markStep(step: StepId): void {
   syncSteps();
 }
 
+export type ChoiceVal = 'ai' | 'sober';
+export interface StoryState {
+  c26?: ChoiceVal;
+  c34?: ChoiceVal;
+  c36?: ChoiceVal;
+  profile: string;
+  epilogue: string;
+}
+
 export function setCalm(calm: boolean): void {
   try { localStorage.setItem('m2046_calm', calm ? '1' : '0'); } catch { /* noop */ }
 }
 
 export function isCalm(): boolean {
   try { return localStorage.getItem('m2046_calm') === '1'; } catch { return false; }
+}
+
+export function saveStory(story: StoryState): void {
+  try { localStorage.setItem('m2046_story', JSON.stringify(story)); } catch { /* noop */ }
+}
+
+export function readStory(): StoryState | null {
+  try {
+    const raw = localStorage.getItem('m2046_story');
+    if (!raw) return null;
+    const data = JSON.parse(raw) as Partial<StoryState>;
+    if (typeof data?.profile !== 'string' || typeof data?.epilogue !== 'string') return null;
+    return data as StoryState;
+  } catch { return null; }
 }
 
 export function initEroomMeter(

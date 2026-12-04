@@ -1,5 +1,5 @@
 import type { SensorReading } from '../shared/types';
-import { initEroomMeter, isCalm, markStep } from '../shared/eroom-meter';
+import { initEroomMeter, isCalm, markStep, readStory } from '../shared/eroom-meter';
 import { renderTempChart } from './chart-svg';
 import { CoralPulseSimulator, CRITICAL_TEMP_C } from './simulator';
 
@@ -138,13 +138,22 @@ if (!reduced) {
 initEroomMeter(12 * 1024);
 syncState();
 
-/* ---------- Continuité dynamique depuis le Hall (m2046_calm) ---------- */
-if (isCalm()) {
-  const note = $('inherited');
-  note.textContent = 'Mode Calme hérité du Hall — déconnexion automatique de la surcouche IA Cloud.';
+/* ---------- Continuité narrative depuis le Hall (m2046_story & m2046_calm) ---------- */
+const story = readStory();
+const note = $('inherited');
+if (story?.c34 === 'sober' || (!story?.c34 && isCalm())) {
+  note.textContent = story
+    ? `Suite de votre chronique 2036 (${story.profile}) — vous avez choisi de couper la surcouche cloud : nous l’avons déjà débranchée sur Corail-Pulse.`
+    : 'Suite de votre chronique 2036 — Mode Calme actif : la surcouche IA Cloud est débranchée sur Corail-Pulse.';
   setTimeout(() => {
     swCloud.checked = false;
     note.classList.add('show');
     syncState();
-  }, reduced ? 0 : 650);
+  }, reduced ? 0 : 600);
+} else if (story?.c34 === 'ai') {
+  note.textContent = `Suite de votre chronique 2036 (${story.profile}) — vous avez gardé le cloud actif : testez l’interrupteur ci-dessous pour mesurer la différence.`;
+  note.classList.add('show');
+} else if (story) {
+  note.textContent = `Suite de votre chronique 2036 (${story.profile}) — débranchez la surcouche cloud pour passer en 2046.`;
+  note.classList.add('show');
 }

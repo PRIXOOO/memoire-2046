@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Mémoire 2046 — Quarante ans d’intelligence artificielle. Débranchez en scrollant.">
+  <meta name="description" content="Mémoire 2046 — Journal d’une archive, 2006 à 2046. Quarante ans d’IA et de société.">
   <meta name="theme-color" content="#000000">
-  <title>Mémoire 2046 — Le Monolithe</title>
+  <title>Mémoire 2046 — Journal d’une archive</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./src/shared/base.css">
   <style>
-    .scrolly { position: relative; height: 540vh; }
+    .scrolly { position: relative; height: 560vh; }
     .stage {
       position: sticky; top: 0; width: 100%; height: 100vh; height: 100svh;
       overflow: hidden; background: #000;
@@ -20,89 +20,113 @@
     }
     #monolith:active { cursor: grabbing; }
 
-    /* Actes typographiques plein écran pilotés par le scroll */
+    /* Année géante discrète en filigrane (2006 → 2046) */
+    .wm-year {
+      position: absolute; top: 50%; left: 50%; translate: -50% -50%;
+      margin: 0; pointer-events: none; user-select: none;
+      font-size: clamp(7.5rem, 26vw, 22rem); font-weight: 700;
+      line-height: 1; letter-spacing: -.06em; font-variant-numeric: tabular-nums;
+      color: rgba(245, 245, 247, .048);
+      transition: color .5s ease;
+    }
+    .wm-year.hot { color: rgba(232, 131, 74, .085); }
+
+    /* Actes narratifs plein écran pilotés par le scroll */
     .act {
       position: absolute; inset: 0;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      padding: 72px clamp(20px, 5vw, 48px) 56px;
+      padding: 72px clamp(20px, 6vw, 88px) 56px;
       text-align: center; pointer-events: none; opacity: 0;
       will-change: opacity, transform;
     }
-    .act.live { pointer-events: auto; }
     .act .eyebrow { color: #b4b4bc; text-shadow: 0 2px 20px rgba(0, 0, 0, .95); }
-    .act .lead { margin-inline: auto; color: #b4b4bc; text-shadow: 0 2px 28px rgba(0, 0, 0, .98), 0 0 42px rgba(0, 0, 0, .85); }
+    .act .lead { margin-inline: auto; color: #c4c4cc; max-width: 48ch; text-shadow: 0 2px 28px rgba(0, 0, 0, .98), 0 0 42px rgba(0, 0, 0, .88); }
     .act h1, .act h2 { text-shadow: 0 4px 48px rgba(0, 0, 0, .95); }
-    .stat-num {
-      margin: 0; font-size: clamp(3.8rem, 12vw, 9.6rem); font-weight: 700;
-      line-height: .95; letter-spacing: -.05em; font-variant-numeric: tabular-nums;
-      background: linear-gradient(180deg, #ffd7bc, var(--co) 72%);
+    .act h2.act-h { font-size: clamp(2.4rem, 6.8vw, 5.8rem); }
+    .act .copper {
+      background: linear-gradient(180deg, #ffd8be, var(--co) 74%);
       -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
     }
-    .stat-cap {
-      margin: 18px 0 0; max-width: 24ch;
-      font-size: clamp(1.35rem, 3.2vw, 2.5rem); font-weight: 600;
-      line-height: 1.14; letter-spacing: -.03em; color: var(--fg);
-      text-shadow: 0 4px 36px rgba(0, 0, 0, .95);
+
+    /* Micro-choix binaires ultra-épurés (pilules Apple) */
+    .choices {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
+      margin-top: 26px; pointer-events: none;
+    }
+    .act.live .choices, .act.live .act-ctrl { pointer-events: auto; }
+    .pick {
+      padding: 11px 20px; border-radius: 980px;
+      border: 1px solid var(--line2); background: rgba(13, 13, 16, .74);
+      -webkit-backdrop-filter: saturate(160%) blur(18px);
+      backdrop-filter: saturate(160%) blur(18px);
+      color: var(--fg); font-size: 14px; font-weight: 500; letter-spacing: -.01em;
+      cursor: pointer; transition: background-color .22s, border-color .22s, color .22s, transform .2s;
+    }
+    .pick:hover { background: rgba(255, 255, 255, .14); border-color: rgba(255, 255, 255, .3); }
+    .pick:active { transform: scale(.98); }
+    .pick[aria-pressed="true"][data-val="sober"] {
+      background: var(--fg); border-color: var(--fg); color: #000; font-weight: 600;
+    }
+    .pick[aria-pressed="true"][data-val="ai"] {
+      background: var(--co); border-color: var(--co); color: #000; font-weight: 600;
+    }
+    .choice-echo {
+      min-height: 1.4em; margin: 14px 0 0; font-size: 13px; color: var(--ti);
+      text-shadow: 0 2px 18px rgba(0, 0, 0, .98);
     }
 
-    /* Acte III — contraste Promesse vs Choix 2046 */
-    .duel {
-      display: grid; gap: 10px; margin-top: 24px; max-width: 52ch;
-      text-shadow: 0 2px 24px rgba(0, 0, 0, .95);
+    /* Épilogue personnalisé 2046 */
+    .epilogue {
+      margin-top: 24px; max-width: 44ch; padding: 16px 22px; border-radius: 20px;
+      background: rgba(13, 13, 16, .72);
+      -webkit-backdrop-filter: saturate(160%) blur(20px);
+      backdrop-filter: saturate(160%) blur(20px);
+      border: 1px solid var(--line);
     }
-    .duel p { margin: 0; font-size: clamp(1rem, 1.8vw, 1.24rem); line-height: 1.42; letter-spacing: -.01em; }
-    .duel .old { color: var(--mt); }
-    .duel .now { color: var(--fg); font-weight: 500; }
+    .epilogue strong { display: block; font-size: 13px; font-weight: 600; letter-spacing: .03em; text-transform: uppercase; color: var(--ti); margin-bottom: 6px; }
+    .epilogue p { margin: 0; font-size: 14.5px; line-height: 1.48; color: #c4c4cc; }
+    .act-ctrl { margin-top: 22px; justify-content: center; pointer-events: none; }
+    .btn-snd { padding: 12px 18px; font-size: 14px; }
+    .btn-snd[aria-pressed="true"] { border-color: var(--ti); color: var(--ti); }
 
     /* Repère de scroll animé */
     .cue {
-      position: absolute; bottom: 28px; left: 50%; translate: -50% 0;
+      position: absolute; bottom: 26px; left: 50%; translate: -50% 0;
       display: flex; flex-direction: column; align-items: center; gap: 10px;
-      color: var(--mt); font-size: 11px; letter-spacing: .12em; text-transform: uppercase;
+      color: #a8a8b0; font-size: 11px; letter-spacing: .12em; text-transform: uppercase;
       transition: opacity .35s ease;
     }
-    .cue i {
-      width: 1px; height: 34px; background: rgba(255, 255, 255, .14); overflow: hidden; position: relative;
-    }
+    .cue i { width: 1px; height: 32px; background: rgba(255, 255, 255, .14); overflow: hidden; position: relative; }
     .cue i::after {
-      content: ''; position: absolute; inset: 0 0 auto; height: 16px; background: var(--ti);
+      content: ''; position: absolute; inset: 0 0 auto; height: 15px; background: var(--ti);
       animation: drop 1.8s cubic-bezier(.4, 0, .2, 1) infinite;
     }
     @keyframes drop { 0% { transform: translateY(-16px); opacity: 0; } 35% { opacity: 1; } 100% { transform: translateY(36px); opacity: 0; } }
 
-    /* Rail vertical minimaliste des 4 actes */
+    /* Horloge temporelle verticale style Apple Watch Ultra / Keynote */
     .rail {
-      position: absolute; right: clamp(14px, 2.5vw, 28px); top: 50%; translate: 0 -50%;
-      z-index: 5; display: flex; flex-direction: column; gap: 12px;
+      position: absolute; right: clamp(14px, 2.6vw, 32px); top: 50%; translate: 0 -50%;
+      z-index: 6; display: flex; flex-direction: column; align-items: flex-end; gap: 16px;
+      padding: 6px 0;
+    }
+    .rail::before {
+      content: ''; position: absolute; right: 3px; top: 10px; bottom: 10px; width: 1px;
+      background: rgba(255, 255, 255, .14); pointer-events: none;
     }
     .rail button {
-      width: 6px; height: 6px; padding: 0; border: 0; border-radius: 50%;
-      background: rgba(255, 255, 255, .24); cursor: pointer;
-      transition: transform .25s ease, background-color .25s ease;
+      position: relative; display: inline-flex; align-items: center; gap: 10px;
+      padding: 0; border: 0; background: transparent; cursor: pointer;
+      color: var(--mt); font: 500 11px/1 var(--mono); font-variant-numeric: tabular-nums;
+      transition: color .25s ease;
     }
-    .rail button[aria-current="true"] { background: var(--fg); transform: scale(1.7); }
-
-    /* Acte IV — Contrôle manuel Surcharge ↔ Calme */
-    .calm-bar {
-      margin-top: 28px; width: min(100%, 340px);
-      padding: 18px 22px; border-radius: 22px;
-      background: rgba(13, 13, 16, .74);
-      -webkit-backdrop-filter: saturate(160%) blur(22px);
-      backdrop-filter: saturate(160%) blur(22px);
-      border: 1px solid var(--line);
+    .rail button::after {
+      content: ''; width: 7px; height: 7px; border-radius: 50%;
+      background: #2c2c32; border: 1px solid rgba(255, 255, 255, .3);
+      transition: transform .25s ease, background-color .25s ease, border-color .25s ease;
     }
-    .calm-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--mt); margin-bottom: 10px; }
-    .calm-row output { color: var(--fg); font: 500 12px var(--mono); font-variant-numeric: tabular-nums; }
-    #dial {
-      -webkit-appearance: none; appearance: none; width: 100%; height: 24px; background: transparent; cursor: pointer;
-    }
-    #dial::-webkit-slider-runnable-track { height: 4px; border-radius: 99px; background: linear-gradient(90deg, var(--ti), var(--co)); }
-    #dial::-moz-range-track { height: 4px; border-radius: 99px; background: linear-gradient(90deg, var(--ti), var(--co)); }
-    #dial::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -7px; border-radius: 50%; background: var(--fg); box-shadow: 0 2px 12px rgba(0, 0, 0, .6); }
-    #dial::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: 50%; background: var(--fg); box-shadow: 0 2px 12px rgba(0, 0, 0, .6); }
-    .act4-actions { margin-top: 22px; justify-content: center; }
-    .btn-snd { padding: 12px 18px; font-size: 14px; }
-    .btn-snd[aria-pressed="true"] { border-color: var(--ti); color: var(--ti); }
+    .rail button:hover { color: var(--fg); }
+    .rail button[aria-current="true"] { color: var(--fg); font-weight: 600; }
+    .rail button[aria-current="true"]::after { background: var(--fg); border-color: var(--fg); transform: scale(1.45); }
 
     /* Bento studio sous le scrollytelling */
     .below { padding-top: clamp(72px, 10vw, 130px); }
@@ -120,7 +144,11 @@
 
     @media (max-width: 780px) {
       .bento-4, .bento-3 { grid-template-columns: 1fr; }
-      .rail { right: 10px; }
+    }
+    @media (max-width: 680px) {
+      .rail { right: 10px; gap: 14px; }
+      .rail button span { display: none; }
+      .act { padding-inline: 20px 30px; }
     }
   </style>
 </head>
@@ -142,111 +170,97 @@
   </header>
 
   <main id="main">
-    <section class="scrolly" id="scrolly" aria-label="Scrollytelling Monolithe 2046">
+    <section class="scrolly" id="scrolly" aria-label="Chronique 2006–2046">
       <div class="stage">
-        <canvas id="monolith" role="img" aria-label="Sculpture 3D interactive du Cœur IA 2046 en titane brossé et verre noir"></canvas>
+        <canvas id="monolith" role="img" aria-label="Sculpture 3D évolutive de 2006 à 2046 : anneau pur, boîte noire IA, fracture thermique, capsule Corail-Pulse et deux anneaux face à face"></canvas>
+        <p class="wm-year" id="wm-year" aria-hidden="true">2006</p>
 
-        <!-- Acte I : 0.00 -> 0.22 -->
-        <div class="act" data-a="0" data-b="0.21" style="opacity:1">
-          <span class="eyebrow">Observatoire 2006 — 2046</span>
-          <h1 class="hero-title">Mémoire 2046.</h1>
-          <p class="lead">Quarante ans d’intelligence artificielle. <strong>Débranchez en scrollant.</strong></p>
+        <!-- Acte I : 2006 — L'Étincelle (0.00 -> 0.20) -->
+        <div class="act" data-a="0" data-b="0.20" style="opacity:1">
+          <span class="eyebrow">2006 · Journal d’une archive · L’Étincelle</span>
+          <h1 class="hero-title">Avant le bruit.</h1>
+          <p class="lead">Un carnet, une bouée en mer, quatre océanographes. La mémoire tenait dans quelques kilo-octets — <strong>et on savait encore ce qu’elle valait.</strong></p>
         </div>
 
-        <!-- Acte IIa : 0.21 -> 0.35 -->
-        <div class="act" data-a="0.21" data-b="0.35">
-          <p class="stat-num">2031.</p>
-          <p class="stat-cap">Des modèles toujours plus lourds.</p>
-        </div>
-
-        <!-- Acte IIb : 0.35 -> 0.48 -->
-        <div class="act" data-a="0.35" data-b="0.48">
-          <p class="stat-num">420 Wh</p>
-          <p class="stat-cap">Chaque requête brûle l’eau et l’électricité.</p>
-        </div>
-
-        <!-- Acte III : 4 thèmes de société (0.48 -> 0.80) -->
-        <div class="act" data-a="0.48" data-b="0.56">
-          <span class="eyebrow">01 / 04 · Océans</span>
-          <h2 class="hero-title">Océans.</h2>
-          <div class="duel">
-            <p class="old">2031 — Des milliers de balises streament vers le cloud sans interruption.</p>
-            <p class="now">2036 — Corail-Pulse écoute le récif sur puce locale avec 0,4 Wh par jour.</p>
+        <!-- Acte II : 2026 — La Boîte Noire (0.20 -> 0.42) -->
+        <div class="act" data-a="0.20" data-b="0.42" data-interactive="1">
+          <span class="eyebrow">2026 · La Boîte Noire · Océans · Santé · Énergie · Société</span>
+          <h2 class="hero-title act-h">On a voulu tout prédire.</h2>
+          <p class="lead">L’IA a promis d’écrire nos textes, lire nos radios, modéliser chaque vague et piloter nos réseaux. Pour chaque réponse instantanée, un datacenter buvait les rivières.</p>
+          <div class="choices" role="group" aria-label="Choix 2026 : Santé et Société">
+            <button class="pick" type="button" data-q="c26" data-val="ai" aria-pressed="false">Laisser l’IA décider seule</button>
+            <button class="pick" type="button" data-q="c26" data-val="sober" aria-pressed="false">Garder le dernier mot humain</button>
           </div>
+          <p class="choice-echo" id="echo-c26" aria-live="polite"></p>
         </div>
 
-        <div class="act" data-a="0.56" data-b="0.64">
-          <span class="eyebrow">02 / 04 · Santé</span>
-          <h2 class="hero-title">Santé.</h2>
-          <div class="duel">
-            <p class="old">2029 — Des modèles opaques centralisent les dossiers loin des soignants.</p>
-            <p class="now">2041 — Des outils frugaux embarqués : la machine éclaire, l’humain décide.</p>
+        <!-- Acte III : 2034 — La Surchauffe (0.42 -> 0.64) -->
+        <div class="act" data-a="0.42" data-b="0.64" data-interactive="1">
+          <span class="eyebrow">2034 · Le Point de Rupture · Énergie</span>
+          <h2 class="hero-title act-h copper">Le jour où le cloud a saturé.</h2>
+          <p class="lead">Les archives humaines se sont noyées sous des milliards de copies synthétiques. Plus personne ne savait distinguer un vrai témoignage d’un modèle.</p>
+          <div class="choices" role="group" aria-label="Choix 2034 : Énergie">
+            <button class="pick" type="button" data-q="c34" data-val="ai" aria-pressed="false">Construire un datacenter de plus</button>
+            <button class="pick" type="button" data-q="c34" data-val="sober" aria-pressed="false">Couper la surcouche cloud</button>
           </div>
+          <p class="choice-echo" id="echo-c34" aria-live="polite"></p>
         </div>
 
-        <div class="act" data-a="0.64" data-b="0.72">
-          <span class="eyebrow">03 / 04 · Énergie</span>
-          <h2 class="hero-title">Énergie.</h2>
-          <div class="duel">
-            <p class="old">2030 — Les datacenters consomment autant que des pays entiers.</p>
-            <p class="now">2044 — Le calcul suit le soleil : chaque watt est mesuré avant d’être automatisé.</p>
+        <!-- Acte IV : 2036 — La Bifurcation Corail-Pulse (0.64 -> 0.84) -->
+        <div class="act" data-a="0.64" data-b="0.84" data-interactive="1">
+          <span class="eyebrow">2036 · La Bifurcation · Océans</span>
+          <h2 class="hero-title act-h">On n’a pas cassé la machine. On l’a réduite.</h2>
+          <p class="lead">À Brest, une équipe débranche l’IA cloud de ses capteurs récifaux. Naît <strong>Corail-Pulse</strong> : 1 000 fois moins d’énergie, réparable, lisible par un humain.</p>
+          <div class="choices" role="group" aria-label="Choix 2036 : Océans et Société">
+            <button class="pick" type="button" data-q="c36" data-val="ai" aria-pressed="false">Tout centraliser</button>
+            <button class="pick" type="button" data-q="c36" data-val="sober" aria-pressed="false">Transmettre en pair-à-pair</button>
           </div>
+          <p class="choice-echo" id="echo-c36" aria-live="polite"></p>
         </div>
 
-        <div class="act" data-a="0.72" data-b="0.80">
-          <span class="eyebrow">04 / 04 · Société</span>
-          <h2 class="hero-title">Société.</h2>
-          <div class="duel">
-            <p class="old">2033 — La mémoire collective est captée par quelques plateformes fermées.</p>
-            <p class="now">2042 — Les archives circulent directement d’un navigateur à l’autre, sans serveur.</p>
+        <!-- Acte V : 2046 — L'Écho Humain (0.84 -> 1.00) -->
+        <div class="act" data-a="0.84" data-b="1.05" data-stay="1" data-interactive="1">
+          <span class="eyebrow">2046 · L’Écho Humain · Sans centre</span>
+          <h2 class="hero-title act-h">Aujourd’hui, on se parle sans intermédiaire.</h2>
+          <p class="lead">Quarante ans plus tard, voici ce qu’il reste quand on garde seulement l’essentiel : des outils sobres, et une ligne directe d’humain à humain.</p>
+          <div class="epilogue" id="epilogue" aria-live="polite">
+            <strong>Votre chronique 2046</strong>
+            <p>Scrollez et répondez aux choix de 2026, 2034 et 2036 — ou ouvrez directement l’archive Corail-Pulse.</p>
           </div>
-        </div>
-
-        <!-- Acte IV : 0.80 -> 1.00 -->
-        <div class="act" data-a="0.80" data-b="1.05" data-stay="1">
-          <span class="eyebrow">Acte IV · Déconnexion atteinte</span>
-          <h2 class="hero-title">Le calme.</h2>
-          <p class="lead">L’intelligence qui compte n’a pas besoin de surchauffer.</p>
-          <div class="calm-bar">
-            <div class="calm-row">
-              <label for="dial">Calme ↔ Surcharge IA</label>
-              <output id="dial-out" for="dial">Calme · 0 %</output>
-            </div>
-            <input id="dial" type="range" min="0" max="100" value="0" aria-label="Dosage entre calme et surcharge IA">
-          </div>
-          <div class="actions act4-actions">
-            <a class="btn btn-primary" href="./salle-artefact.html">Inspecter l’artefact →</a>
+          <div class="actions act-ctrl">
+            <a class="btn btn-primary" href="./salle-artefact.html">Ouvrir l’archive Corail-Pulse 2036 →</a>
             <button class="btn btn-snd" id="snd" type="button" aria-pressed="false">Son : coupé</button>
           </div>
         </div>
 
         <div class="cue" id="cue" aria-hidden="true"><span>Scroller</span><i></i></div>
 
-        <div class="rail" id="rail" aria-label="Accès rapide aux actes">
-          <button type="button" data-p="0" aria-label="Acte I : Apparition" aria-current="true"></button>
-          <button type="button" data-p="0.28" aria-label="Acte II : Emballement IA"></button>
-          <button type="button" data-p="0.52" aria-label="Acte III : Quatre choix de société"></button>
-          <button type="button" data-p="0.95" aria-label="Acte IV : Le calme 2046"></button>
+        <div class="rail" id="rail" aria-label="Repères chronologiques 2006 à 2046">
+          <button type="button" data-p="0.04" aria-label="2006 : Avant le bruit" aria-current="true"><span>2006</span></button>
+          <button type="button" data-p="0.31" aria-label="2026 : La boîte noire"><span>2026</span></button>
+          <button type="button" data-p="0.53" aria-label="2034 : La surchauffe"><span>2034</span></button>
+          <button type="button" data-p="0.74" aria-label="2036 : Corail-Pulse"><span>2036</span></button>
+          <button type="button" data-p="0.96" aria-label="2046 : L’écho humain"><span>2046</span></button>
         </div>
       </div>
     </section>
 
     <section class="wrap below" aria-labelledby="bento-title">
       <div class="below-head">
-        <span class="eyebrow">Explorer l’observatoire</span>
-        <h2 class="sec-title" id="bento-title">Quatre choix. Quatre salles.</h2>
+        <span class="eyebrow">Continuer la chronique</span>
+        <h2 class="sec-title" id="bento-title">Quatre axes. Trois salles.</h2>
       </div>
 
       <div class="bento-4">
-        <button class="bento" type="button" data-jump="0.52"><span class="tile-k">Chapitre 01 · 2036</span><h3 class="tile-t">Océans</h3><p class="tile-d">Passer de 420 Wh dans le cloud à 0,4 Wh sur un capteur acoustique autonome.</p><span class="tile-go">Revoir dans le monolithe ↑</span></button>
-        <button class="bento" type="button" data-jump="0.60"><span class="tile-k">Chapitre 02 · 2041</span><h3 class="tile-t">Santé</h3><p class="tile-d">Des outils lisibles et frugaux qui augmentent le soin sans déposséder les soignants.</p><span class="tile-go">Revoir dans le monolithe ↑</span></button>
-        <button class="bento" type="button" data-jump="0.68"><span class="tile-k">Chapitre 03 · 2044</span><h3 class="tile-t">Énergie</h3><p class="tile-d">Aligner l’intensité de calcul sur les limites physiques de la planète.</p><span class="tile-go">Revoir dans le monolithe ↑</span></button>
-        <button class="bento" type="button" data-jump="0.76"><span class="tile-k">Chapitre 04 · 2042</span><h3 class="tile-t">Société</h3><p class="tile-d">Transmettre des fragments d’archives de pair à pair, sans intermédiaire central.</p><span class="tile-go">Revoir dans le monolithe ↑</span></button>
+        <button class="bento" type="button" data-jump="0.74"><span class="tile-k">Océans · 2036</span><h3 class="tile-t">Corail-Pulse</h3><p class="tile-d">Passer de 420 Wh dans le cloud à 0,4 Wh sur un capteur acoustique réparable à Brest.</p><span class="tile-go">Revoir 2036 ↑</span></button>
+        <button class="bento" type="button" data-jump="0.31"><span class="tile-k">Santé · 2026</span><h3 class="tile-t">Le dernier mot</h3><p class="tile-d">Des outils frugaux qui éclairent le diagnostic sans déposséder les soignants.</p><span class="tile-go">Revoir 2026 ↑</span></button>
+        <button class="bento" type="button" data-jump="0.53"><span class="tile-k">Énergie · 2034</span><h3 class="tile-t">Le point de rupture</h3><p class="tile-d">Quand chaque requête synthétique épuise l’eau et le réseau électrique.</p><span class="tile-go">Revoir 2034 ↑</span></button>
+        <button class="bento" type="button" data-jump="0.96"><span class="tile-k">Société · 2046</span><h3 class="tile-t">Sans serveur central</h3><p class="tile-d">Une mémoire qui circule directement d’un navigateur à l’autre, en pair-à-pair.</p><span class="tile-go">Revoir 2046 ↑</span></button>
       </div>
 
       <div class="bento-3">
-        <a class="bento" href="./salle-artefact.html"><span class="tile-k">Salle 02 · Hardware Cutaway</span><h3 class="tile-t">Corail-Pulse 2036</h3><p class="tile-d">Éteignez les strates de la balise en 3D et observez l’énergie chuter d’un facteur 1000.</p><span class="tile-go">Inspecter l’artefact →</span></a>
-        <a class="bento" href="./transmission.html"><span class="tile-k">Salle 03 · AXOPEN P2P</span><h3 class="tile-t">Transmission directe</h3><p class="tile-d">Appairez deux navigateurs, coupez le serveur et échangez ondes et fragments.</p><span class="tile-go">Ouvrir la liaison →</span></a>
+        <a class="bento" href="./salle-artefact.html"><span class="tile-k">Salle 02 · Hardware Cutaway</span><h3 class="tile-t">Corail-Pulse 2036</h3><p class="tile-d">Éteignez la surcouche IA en 3D et mesurez la chute énergétique en direct.</p><span class="tile-go">Ouvrir l’archive →</span></a>
+        <a class="bento" href="./transmission.html"><span class="tile-k">Salle 03 · AXOPEN P2P</span><h3 class="tile-t">Transmission directe</h3><p class="tile-d">Coupez le serveur et transmettez votre chronique 2046 à un autre humain.</p><span class="tile-go">Ouvrir la liaison →</span></a>
         <a class="bento light" href="./essentiel.html"><span class="tile-k">Salle 04 · EROOM</span><h3 class="tile-t">L’Essentiel</h3><p class="tile-d">Un choc blanc pur. Une seule requête HTTP. Zéro script externe.</p><span class="tile-go">Lire le manifeste →</span></a>
       </div>
     </section>

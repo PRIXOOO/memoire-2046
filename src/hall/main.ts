@@ -1,19 +1,21 @@
-import { initEroomMeter, markStep, setCalm } from '../shared/eroom-meter';
+import { initEroomMeter, markStep, readStory, saveStory, setCalm, type ChoiceVal, type StoryState } from '../shared/eroom-meter';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const scrolly = $('scrolly');
 const canvas = $<HTMLCanvasElement>('monolith');
+const wmYear = $('wm-year');
 const cue = $('cue');
-const dial = $<HTMLInputElement>('dial');
-const dialOut = $('dial-out');
+const epilogueEl = $('epilogue');
 const sndBtn = $<HTMLButtonElement>('snd');
 const acts = Array.from(document.querySelectorAll<HTMLElement>('.act')).map(el => ({
   el,
   a: +(el.dataset.a ?? 0),
   b: +(el.dataset.b ?? 1),
   stay: el.dataset.stay === '1',
+  interactive: el.dataset.interactive === '1',
 }));
 const railBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('#rail button'));
+const pickBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('.pick'));
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const smoothstep = (e0: number, e1: number, x: number) => {
@@ -21,7 +23,7 @@ const smoothstep = (e0: number, e1: number, x: number) => {
   return t * t * (3 - 2 * t);
 };
 
-/* ---------- Moteur 3D WebGL Natif : SDF Raymarching Studio (Titane brossé & Verre noir) ---------- */
+/* ---------- Moteur 3D WebGL Natif : Morphing continu en 5 formes symboliques ---------- */
 const VS = `attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}`;
 const FS = `
 #ifdef GL_FRAGMENT_PRECISION_HIGH
@@ -32,53 +34,100 @@ precision mediump float;
 uniform vec2 uRes;
 uniform float uTime;
 uniform float uScroll;
-uniform float uHeat;
 uniform vec2 uRot;
+uniform vec2 uPulse; // x: intensite 0..1, y: -1 cuivre / +1 emeraude-argent
 
 mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
 float sdTorus(vec3 p,vec2 t){return length(vec2(length(p.xz)-t.x,p.y))-t.y;}
+float sdRoundBox(vec3 p,vec3 b,float r){vec3 q=abs(p)-b;return length(max(q,0.0))+min(max(q.x,max(q.y,q.z)),0.0)-r;}
+float sdCapsule(vec3 p,vec3 a,vec3 b,float r){vec3 pa=p-a,ba=b-a;float h=clamp(dot(pa,ba)/dot(ba,ba),0.0,1.0);return length(pa-ba*h)-r;}
+float smin(float a,float b,float k){float h=clamp(0.5+0.5*(b-a)/k,0.0,1.0);return mix(b,a,h)-k*h*(1.0-h);}
 
-float coreDisp(vec3 p){
-  float t=uTime*(0.7+uHeat*1.5);
-  float w=sin(p.x*4.8+t)*sin(p.y*4.8-t*0.8)*sin(p.z*4.8+t*0.6);
-  float w2=sin(p.x*10.5-t*1.6)*cos(p.y*10.5+t*1.2);
-  float breathe=sin(p.y*2.4+uTime*0.9)*0.016*(1.0-uHeat);
-  return (w*0.145+w2*0.042)*uHeat+breathe;
+float crackField(vec3 p){
+  float t=uTime*1.55;
+  float w=sin(p.x*5.2+t)*sin(p.y*5.2-t*0.8)*sin(p.z*5.2+t*0.6);
+  float w2=sin(p.x*11.0-t*1.7)*cos(p.y*11.0+t*1.1);
+  return w*0.14+w2*0.045;
 }
 
 vec2 map(vec3 p){
-  float open=smoothstep(0.45,0.82,uScroll);
-  float calm=smoothstep(0.80,0.98,uScroll);
-  float rad=mix(1.02,0.68,open)-calm*0.14+uHeat*0.08;
-  float disp=coreDisp(p);
-  float dCore=length(p)-rad+disp;
-  vec2 res=vec2(dCore,0.0);
+  // Poids continus entre les 5 formes (2006 -> 2026 -> 2034 -> 2036 -> 2046)
+  float t01=smoothstep(0.16,0.26,uScroll);
+  float t12=smoothstep(0.38,0.48,uScroll);
+  float t23=smoothstep(0.60,0.70,uScroll);
+  float t34=smoothstep(0.80,0.90,uScroll);
 
-  float ringVis=smoothstep(0.16,0.34,uScroll);
-  if(ringVis>0.01 && length(p)<2.55){
-    float align=calm*(1.0-uHeat*0.7);
-    float spin=uTime*(0.28+uHeat*0.95)*(1.0-align*0.75);
-    float thick=mix(0.002,0.022,ringVis);
+  float d=10.0;
+  float mat=0.0;
 
-    vec3 q1=p;
-    q1.xy*=rot(mix(0.65+sin(spin)*0.35,0.22,align));
-    q1.yz*=rot(mix(0.55+spin*0.4,0.0,align));
-    float r1=sdTorus(q1,vec2(mix(1.22,1.26,open),thick));
-
-    vec3 q2=p;
-    q2.xy*=rot(mix(-0.85-cos(spin*0.8)*0.4,0.22,align));
-    q2.xz*=rot(mix(0.9-spin*0.55,0.0,align));
-    float r2=sdTorus(q2,vec2(mix(1.48,1.54,open),thick*0.85));
-
-    vec3 q3=p;
-    q3.yz*=rot(mix(1.1+spin*0.35,0.22,align));
-    q3.xy*=rot(mix(0.35-spin*0.4,0.0,align));
-    float r3=sdTorus(q3,vec2(mix(1.74,1.82,open),thick*0.72));
-
-    float dR=min(r1,min(r2,r3));
-    if(dR<res.x) res=vec2(dR,1.0);
+  // 1) 2006 : Anneau fin en titane argente
+  if(t01<0.999){
+    vec3 q=p;
+    q.yz*=rot(0.38+sin(uTime*0.5)*0.12);
+    q.xy*=rot(0.18);
+    d=sdTorus(q,vec2(1.06,0.072));
   }
-  return res;
+
+  // 2) 2026 : Monolithe cubique arrondi (boite noire IA)
+  if(t01>0.001 && t12<0.999){
+    float d1=sdRoundBox(p,vec3(0.66,0.88,0.66),0.14);
+    d=t01<0.999 ? mix(d,d1,t01) : d1;
+  }
+
+  // 3) 2034 : Monolithe tordu et fracture + eclats orbitaux rapides
+  float hotW=t12*(1.0-t23);
+  if(t12>0.001 && t23<0.999){
+    vec3 q=p;
+    q.xz*=rot(p.y*1.25*sin(uTime*0.85));
+    float d2=sdRoundBox(q,vec3(0.62,0.86,0.62),0.10)+crackField(q)*hotW;
+    d=t12<0.999 ? mix(d,d2,t12) : d2;
+  }
+
+  // 4) 2036 : Capsule organique corallienne (Corail-Pulse)
+  if(t23>0.001 && t34<0.999){
+    float body=sdCapsule(p,vec3(0.0,-0.56,0.0),vec3(0.0,0.56,0.0),0.34);
+    float b1=sdCapsule(p,vec3(0.0,0.18,0.0),vec3(0.56,0.64,0.22),0.11);
+    float b2=sdCapsule(p,vec3(0.0,0.08,0.0),vec3(-0.54,0.58,-0.25),0.10);
+    float b3=sdCapsule(p,vec3(0.0,-0.12,0.0),vec3(0.18,0.34,-0.58),0.095);
+    float coral=smin(body,min(b1,min(b2,b3)),0.22);
+    vec3 qr=p; qr.yz*=rot(0.25);
+    float ring=sdTorus(qr,vec2(0.76,0.032));
+    float d3=min(coral,ring);
+    d=t23<0.999 ? mix(d,d3,t23) : d3;
+  }
+
+  // 5) 2046 : Deux anneaux face a face avec du VIDE au centre (sans serveur)
+  if(t34>0.001){
+    float sway=sin(uTime*0.75)*0.24;
+    vec3 pa=p-vec3(-0.78,0.0,0.0);
+    pa.xy*=rot(1.5708);
+    pa.xz*=rot(0.3+sway);
+    float ra=sdTorus(pa,vec2(0.62,0.056));
+
+    vec3 pb=p-vec3(0.78,0.0,0.0);
+    pb.xy*=rot(1.5708);
+    pb.xz*=rot(-0.3-sway);
+    float rb=sdTorus(pb,vec2(0.62,0.056));
+
+    float d4=min(ra,rb);
+    d=t34<0.999 ? mix(d,d4,t34) : d4;
+  }
+
+  // Eclats orbitaux rapides pendant 2034 (surchauffe)
+  if(hotW>0.04 && length(p)<2.5){
+    float sh=10.0;
+    for(int k=0;k<4;k++){
+      float fk=float(k);
+      float ang=uTime*(1.4+fk*0.35)+fk*1.5708;
+      vec3 o=vec3(cos(ang)*1.42,sin(ang*1.3+fk)*0.68,sin(ang)*1.42);
+      vec3 sp=p-o;
+      sp.xy*=rot(uTime*1.8+fk);
+      sh=min(sh,sdRoundBox(sp,vec3(0.11,0.06,0.09)*hotW,0.02));
+    }
+    if(sh<d){d=sh;mat=1.0;}
+  }
+
+  return vec2(d,mat);
 }
 
 vec3 calcNormal(vec3 p){
@@ -91,36 +140,52 @@ vec3 calcNormal(vec3 p){
 
 void main(){
   vec2 uv=(gl_FragCoord.xy-0.5*uRes)/min(uRes.x,uRes.y);
-  float dive=sin(smoothstep(0.18,0.52,uScroll)*3.14159)*0.55;
-  vec3 ro=vec3(0.0,0.0,4.15-dive);
-  vec3 rd=normalize(vec3(uv,-1.65));
+  float w26=smoothstep(0.16,0.28,uScroll)*(1.0-smoothstep(0.38,0.48,uScroll));
+  float w34=smoothstep(0.38,0.48,uScroll)*(1.0-smoothstep(0.60,0.70,uScroll));
+  float w36=smoothstep(0.60,0.70,uScroll)*(1.0-smoothstep(0.80,0.90,uScroll));
+  float w46=smoothstep(0.80,0.90,uScroll);
 
-  // Rotation interactive (glisser + parallaxe souris + dérive calme)
-  float rx=uRot.x;
-  float ry=uRot.y;
-  ro.yz*=rot(rx); rd.yz*=rot(rx);
-  ro.xz*=rot(ry); rd.xz*=rot(ry);
+  float dive=w34*0.58;
+  vec3 ro=vec3(0.0,0.0,4.2-dive);
+  vec3 rd=normalize(vec3(uv,-1.68));
+  ro.yz*=rot(uRot.x); rd.yz*=rot(uRot.x);
+  ro.xz*=rot(uRot.y); rd.xz*=rot(uRot.y);
 
-  // Halo atmosphérique ultra-subtil dans le noir pur
-  float bgR=length(uv);
   vec3 silver=vec3(0.875,0.906,0.933);
   vec3 copper=vec3(0.910,0.514,0.290);
-  vec3 tint=mix(silver,copper,uHeat);
-  vec3 col=tint*exp(-bgR*3.4)*(0.065+uHeat*0.095);
+  vec3 emerald=vec3(0.188,0.820,0.345);
+  vec3 pulseTint=uPulse.y<0.0 ? copper : mix(silver,emerald,0.55);
 
-  // Test rapide de sphère englobante (zéro coût sur les pixels de fond)
+  float heat=clamp(w34+max(0.0,-uPulse.y)*uPulse.x*0.9,0.0,1.0);
+  vec3 accent=mix(silver,copper,heat);
+  accent=mix(accent,emerald,w36*0.48+max(0.0,uPulse.y)*uPulse.x*0.5);
+
+  // Halo atmospherique + impulsion radiale lors d'un micro-choix
+  float bgR=length(uv);
+  vec3 col=accent*exp(-bgR*3.2)*(0.06+heat*0.1+w36*0.04);
+  if(uPulse.x>0.01){
+    float ring=exp(-abs(bgR-(1.0-uPulse.x)*1.15)*16.0)*uPulse.x;
+    col+=pulseTint*ring*0.45;
+  }
+
+  // Onde subtile entre les deux anneaux a 2046 (vide au centre)
+  if(w46>0.05){
+    float wave=exp(-abs(uv.y)*18.0)*smoothstep(0.34,0.0,abs(uv.x))*0.5*(0.5+0.5*sin(abs(uv.x)*28.0-uTime*3.6));
+    col+=silver*wave*w46*0.22;
+  }
+
   float b=dot(ro,rd);
-  float c=dot(ro,ro)-5.76;
+  float c=dot(ro,ro)-6.25;
   float h=b*b-c;
   if(h>0.0){
     float t=max(0.0,-b-sqrt(h));
     float tMax=-b+sqrt(h);
     float mat=-1.0;
-    for(int i=0;i<54;i++){
+    for(int i=0;i<56;i++){
       vec3 p=ro+rd*t;
-      vec2 d=map(p);
-      if(d.x<0.0016){mat=d.y;break;}
-      t+=d.x*0.86;
+      vec2 res=map(p);
+      if(res.x<0.0018){mat=res.y;break;}
+      t+=res.x*0.84;
       if(t>tMax) break;
     }
 
@@ -129,9 +194,8 @@ void main(){
       vec3 n=calcNormal(p);
       vec3 v=-rd;
       float ndv=max(dot(n,v),0.0);
-      float fres=pow(1.0-ndv,3.2);
+      float fres=pow(1.0-ndv,3.1);
 
-      // Éclairage studio 3 points
       vec3 lKey=normalize(vec3(-0.65,0.82,0.85));
       vec3 lFill=normalize(vec3(0.85,-0.45,0.40));
       vec3 lRim=normalize(vec3(0.15,0.75,-0.85));
@@ -141,32 +205,44 @@ void main(){
       float specKey=pow(max(dot(n,normalize(lKey+v)),0.0),56.0);
       float specFill=pow(max(dot(n,normalize(lFill+v)),0.0),24.0);
 
-      if(mat<0.5){
-        // Monolithe : titane noir brossé + fissures cuivre incandescentes si uHeat > 0
-        float brush=0.92+0.08*sin(p.y*64.0);
-        vec3 base=vec3(0.045,0.048,0.056)*brush;
-        vec3 lit=base*(0.35+dKey*1.35+dFill*0.35);
-        lit+=mix(silver,vec3(1.0,0.86,0.76),uHeat)*specKey*0.95;
-        lit+=silver*specFill*0.18;
-        lit+=tint*fres*(0.62+dRim*0.55);
-        float disp=coreDisp(p);
-        float fissure=smoothstep(0.015,-0.12,disp)*uHeat;
-        lit+=copper*fissure*2.35;
-        col=lit;
-      } else {
-        // Anneaux : titane brossé clair
-        vec3 base=mix(vec3(0.26,0.28,0.31),vec3(0.38,0.22,0.14),uHeat*0.65);
-        vec3 lit=base*(0.4+dKey*1.2+dFill*0.45);
-        lit+=mix(silver,vec3(1.0,0.8,0.65),uHeat)*specKey*1.15;
-        lit+=tint*fres*0.85;
-        col=lit;
+      // Titane plus clair sur les anneaux (2006 / 2046), obsidienne profonde sur 2026 / 2034
+      float metalLight=clamp(1.0-w26*0.78-w34*0.8-w36*0.45,0.18,0.95);
+      float brush=0.93+0.07*sin(p.y*60.0);
+      vec3 base=mix(vec3(0.045,0.048,0.056),vec3(0.27,0.29,0.33),metalLight)*brush;
+      if(mat>0.5) base=vec3(0.32,0.18,0.12);
+
+      vec3 lit=base*(0.38+dKey*1.3+dFill*0.38);
+      lit+=mix(silver,vec3(1.0,0.85,0.74),heat)*specKey*(0.9+metalLight*0.3);
+      lit+=silver*specFill*0.18;
+      lit+=accent*fres*(0.65+dRim*0.5);
+
+      // 2026 : pulsations lumineuses regulieres de serveur sur la boite noire
+      if(w26>0.02){
+        float scan=pow(0.5+0.5*sin(p.y*16.0-uTime*3.0),10.0)*w26;
+        lit+=silver*scan*0.42;
       }
-      // Fondu atmosphérique doux sur les bords lointains
-      col=mix(col,vec3(0.0),smoothstep(4.2,6.4,t)*0.45);
+
+      // 2034 : fissures cuivre incandescentes
+      if(w34>0.02){
+        float fis=smoothstep(0.02,-0.12,crackField(p))*w34;
+        lit+=copper*fis*2.55;
+      }
+
+      // 2036 : pulsation douce argente/emeraude sur Corail-Pulse
+      if(w36>0.02){
+        float bio=0.5+0.5*sin(uTime*2.1-length(p)*4.0);
+        lit+=emerald*fres*bio*w36*0.55;
+      }
+
+      // Flash subtil de choix utilisateur
+      if(uPulse.x>0.01){
+        lit+=pulseTint*fres*uPulse.x*1.2;
+      }
+
+      col=mix(lit,vec3(0.0),smoothstep(4.4,6.6,t)*0.42);
     }
   }
 
-  // Tone mapping filmique doux + gamma
   col=col/(col+vec3(0.68));
   col=pow(max(col,0.0),vec3(0.4545));
   gl_FragColor=vec4(col,1.0);
@@ -175,7 +251,7 @@ void main(){
 
 interface Renderer {
   resize(w: number, h: number): void;
-  draw(time: number, scroll: number, heat: number, rx: number, ry: number): void;
+  draw(time: number, scroll: number, rx: number, ry: number, pulseI: number, pulsePol: number): void;
 }
 
 function createWebGL(el: HTMLCanvasElement): Renderer | null {
@@ -222,8 +298,8 @@ function createWebGL(el: HTMLCanvasElement): Renderer | null {
   const uRes = gl.getUniformLocation(prog, 'uRes');
   const uTime = gl.getUniformLocation(prog, 'uTime');
   const uScroll = gl.getUniformLocation(prog, 'uScroll');
-  const uHeat = gl.getUniformLocation(prog, 'uHeat');
   const uRot = gl.getUniformLocation(prog, 'uRot');
+  const uPulse = gl.getUniformLocation(prog, 'uPulse');
 
   let pw = 1, ph = 1;
   return {
@@ -235,20 +311,19 @@ function createWebGL(el: HTMLCanvasElement): Renderer | null {
       el.height = ph;
       gl!.viewport(0, 0, pw, ph);
     },
-    draw(time, scroll, heat, rx, ry) {
+    draw(time, scroll, rx, ry, pulseI, pulsePol) {
       gl!.uniform2f(uRes, pw, ph);
       gl!.uniform1f(uTime, time);
       gl!.uniform1f(uScroll, scroll);
-      gl!.uniform1f(uHeat, heat);
       gl!.uniform2f(uRot, rx, ry);
+      gl!.uniform2f(uPulse, pulseI, pulsePol);
       gl!.drawArrays(gl!.TRIANGLES, 0, 3);
     },
   };
 }
 
-/* ---------- Fallback Canvas 2D haute précision si WebGL indisponible ---------- */
+/* ---------- Fallback Canvas 2D haute précision : les 5 silhouettes symboliques ---------- */
 function createFallback2D(oldCanvas: HTMLCanvasElement): Renderer {
-  // Remplace le canvas pour obtenir un contexte 2D propre même après échec WebGL
   const el = oldCanvas.cloneNode(false) as HTMLCanvasElement;
   oldCanvas.replaceWith(el);
   const ctx = el.getContext('2d')!;
@@ -263,64 +338,74 @@ function createFallback2D(oldCanvas: HTMLCanvasElement): Renderer {
       el.height = Math.round(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     },
-    draw(time, scroll, heat, rx, ry) {
+    draw(time, scroll, rx, ry, pulseI, pulsePol) {
       ctx.fillStyle = '#000';
       ctx.fillRect(0, 0, W, H);
       const cx = W * 0.5, cy = H * 0.5;
-      const baseR = Math.min(W, H) * 0.24;
-      const open = smoothstep(0.45, 0.82, scroll);
-      const calm = smoothstep(0.80, 0.98, scroll);
-      const r = baseR * (1.02 - open * 0.34 - calm * 0.14 + heat * 0.08);
-      const rgb = heat > 0.01
-        ? `${Math.round(223 + 9 * heat)},${Math.round(231 - 100 * heat)},${Math.round(238 - 164 * heat)}`
-        : '223,231,238';
+      const R = Math.min(W, H) * 0.24;
+      const stage = scroll < 0.20 ? 0 : scroll < 0.42 ? 1 : scroll < 0.64 ? 2 : scroll < 0.84 ? 3 : 4;
+      const rgb = stage === 2 ? '232,131,74' : stage === 3 ? '48,209,88' : '223,231,238';
 
-      // Halo ambiant
-      const halo = ctx.createRadialGradient(cx, cy, r * 0.2, cx, cy, baseR * 2.4);
-      halo.addColorStop(0, `rgba(${rgb},${0.16 + heat * 0.16})`);
+      const halo = ctx.createRadialGradient(cx, cy, R * 0.15, cx, cy, R * 2.2);
+      halo.addColorStop(0, `rgba(${rgb},${stage === 2 ? 0.24 : 0.14})`);
       halo.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = halo;
       ctx.fillRect(0, 0, W, H);
 
-      // Sphère monolithique titane noir
-      const sx = cx - r * 0.32 + Math.sin(ry) * r * 0.18;
-      const sy = cy - r * 0.36 + Math.sin(rx) * r * 0.18;
-      const grad = ctx.createRadialGradient(sx, sy, r * 0.08, cx, cy, r);
-      grad.addColorStop(0, heat > 0.3 ? '#4c3429' : '#3a3e46');
-      grad.addColorStop(0.55, '#111216');
-      grad.addColorStop(1, '#020203');
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.fill();
+      if (pulseI > 0.02) {
+        ctx.strokeStyle = `rgba(${pulsePol < 0 ? '232,131,74' : '48,209,88'},${(pulseI * 0.65).toFixed(3)})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, R * (0.4 + (1 - pulseI) * 2.1), 0, Math.PI * 2);
+        ctx.stroke();
+      }
 
-      // Rim Fresnel
-      ctx.strokeStyle = `rgba(${rgb},${0.52 + heat * 0.3})`;
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.stroke();
-
-      // Anneaux titane concentriques
-      const ringVis = smoothstep(0.16, 0.34, scroll);
-      if (ringVis > 0.01) {
-        const align = calm * (1 - heat * 0.7);
-        for (let i = 0; i < 3; i++) {
-          const rad = baseR * (1.25 + i * 0.28);
-          const tilt = (1 - align) * (0.55 + i * 0.42) + align * 0.14;
-          const rotA = (1 - align) * (ry * 0.5 + time * (0.25 + i * 0.15) * (1 + heat) + i * 1.1) + align * 0.18;
-          ctx.save();
-          ctx.translate(cx, cy);
-          ctx.rotate(rotA);
-          ctx.scale(1, Math.max(0.22, Math.abs(Math.cos(tilt + rx * 0.35))));
-          ctx.strokeStyle = `rgba(${rgb},${ringVis * (0.55 - i * 0.12)})`;
-          ctx.lineWidth = 2.2 - i * 0.4;
+      ctx.save();
+      ctx.translate(cx, cy);
+      if (stage === 0) {
+        // 2006 : anneau fin titane
+        ctx.rotate(ry * 0.2);
+        ctx.scale(1, 0.58 + Math.sin(time * 0.6) * 0.06);
+        ctx.strokeStyle = 'rgba(223,231,238,0.88)';
+        ctx.lineWidth = Math.max(8, R * 0.12);
+        ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.stroke();
+      } else if (stage === 1 || stage === 2) {
+        // 2026 : boîte noire / 2034 : fracture cuivre + éclats
+        const w = R * 1.15, h = R * 1.5;
+        ctx.rotate(stage === 2 ? Math.sin(time * 1.3) * 0.12 + ry * 0.12 : ry * 0.08);
+        ctx.fillStyle = '#0e0f14';
+        ctx.strokeStyle = stage === 2 ? '#e8834a' : 'rgba(223,231,238,0.55)';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, 20); ctx.fill(); ctx.stroke();
+        const py = ((time * 50) % h) - h / 2;
+        ctx.strokeStyle = stage === 2 ? 'rgba(232,131,74,0.85)' : 'rgba(223,231,238,0.35)';
+        ctx.beginPath(); ctx.moveTo(-w * 0.42, py); ctx.lineTo(w * 0.42, py); ctx.stroke();
+        if (stage === 2) {
+          for (let k = 0; k < 4; k++) {
+            const a = time * (1.4 + k * 0.3) + k * 1.57;
+            ctx.fillStyle = '#e8834a';
+            ctx.fillRect(Math.cos(a) * R * 1.35 - 7, Math.sin(a * 1.3) * R * 0.7 - 4, 14, 8);
+          }
+        }
+      } else if (stage === 3) {
+        // 2036 : capsule organique Corail-Pulse
+        ctx.strokeStyle = 'rgba(48,209,88,0.7)';
+        ctx.fillStyle = '#111618';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(-R * 0.38, -R * 0.85, R * 0.76, R * 1.7, R * 0.38); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = 'rgba(223,231,238,0.6)';
+        ctx.beginPath(); ctx.ellipse(0, 0, R * 0.9, R * 0.28, rx * 0.3, 0, Math.PI * 2); ctx.stroke();
+      } else {
+        // 2046 : deux anneaux face à face avec du vide au centre
+        ctx.strokeStyle = 'rgba(223,231,238,0.85)';
+        ctx.lineWidth = Math.max(6, R * 0.08);
+        for (const s of [-1, 1]) {
           ctx.beginPath();
-          ctx.arc(0, 0, rad, 0, Math.PI * 2);
+          ctx.ellipse(s * R * 0.88, 0, R * 0.36, R * 0.68, s * Math.sin(time * 0.7) * 0.14, 0, Math.PI * 2);
           ctx.stroke();
-          ctx.restore();
         }
       }
+      ctx.restore();
     },
   };
 }
@@ -328,17 +413,83 @@ function createFallback2D(oldCanvas: HTMLCanvasElement): Renderer {
 const renderer = createWebGL(canvas) ?? createFallback2D(canvas);
 const activeCanvas = $<HTMLCanvasElement>('monolith');
 
-/* ---------- Scrollytelling + Inertie + Son synthétique Web Audio ---------- */
-let targetScroll = 0, curScroll = 0;
-let manualHeat: number | null = null;
-let curHeat = 0;
-let rotX = 0.18, rotY = 0, velX = 0, velY = 0, parX = 0, parY = 0;
-let drag = false, px = 0, py = 0;
-let calmSaved = false;
-let stageVisible = true;
-let audio: AudioContext | null = null;
+/* ---------- Narration : 3 micro-choix, profil localStorage (m2046_story) & épilogue ---------- */
+const ECHO_COPY: Record<'c26' | 'c34' | 'c36', Record<ChoiceVal, string>> = {
+  c26: {
+    ai: 'Enregistré — les décisions médicales et éditoriales basculent vers l’automatisation intégrale.',
+    sober: 'Enregistré — l’algorithme éclaire, mais l’humain conserve la responsabilité finale.',
+  },
+  c34: {
+    ai: 'Enregistré — un nouveau datacenter s’allume. La température du cœur grimpe.',
+    sober: 'Enregistré — la surcouche cloud est coupée. Le système commence à refroidir.',
+  },
+  c36: {
+    ai: 'Enregistré — toutes les mesures remontent vers une plateforme unique.',
+    sober: 'Enregistré — les archives circulent désormais directement d’un pair à l’autre.',
+  },
+};
 
-function playTone(freq: number, dur = 0.45, vol = 0.035) {
+const story: { c26?: ChoiceVal; c34?: ChoiceVal; c36?: ChoiceVal } = {};
+const existing = readStory();
+if (existing) {
+  story.c26 = existing.c26;
+  story.c34 = existing.c34;
+  story.c36 = existing.c36;
+}
+
+function buildStoryState(): StoryState {
+  const vals = [story.c26, story.c34, story.c36].filter(Boolean) as ChoiceVal[];
+  const soberCount = vals.filter(v => v === 'sober').length;
+  const aiCount = vals.filter(v => v === 'ai').length;
+  if (vals.length === 0) {
+    return {
+      ...story,
+      profile: 'Archiviste en chemin',
+      epilogue: 'Répondez aux jalons 2026, 2034 ou 2036 — ou ouvrez directement Corail-Pulse pour tester la coupure cloud.',
+    };
+  }
+  if (aiCount === 0 && soberCount >= 2) {
+    return {
+      ...story,
+      profile: 'Archiviste Sobre',
+      epilogue: 'Vous avez gardé le dernier mot humain, coupé la surcouche cloud et choisi le lien direct. En 2046, la mémoire tient dans la main.',
+    };
+  }
+  if (aiCount >= 2) {
+    return {
+      ...story,
+      profile: 'Technophile 2034',
+      epilogue: 'Vous avez misé sur la puissance des modèles jusqu’au point de rupture. Corail-Pulse vous attend en Salle 02 pour mesurer le coût du cloud.',
+    };
+  }
+  return {
+    ...story,
+    profile: 'Réformateur Pragmatique',
+    epilogue: 'Vous avez dosé l’IA sans lui céder le centre. Reste à inspecter Corail-Pulse pour voir ce qui survit quand le cloud s’éteint.',
+  };
+}
+
+function syncStoryUI(persist = false) {
+  pickBtns.forEach(btn => {
+    const q = btn.dataset.q as 'c26' | 'c34' | 'c36';
+    const val = btn.dataset.val as ChoiceVal;
+    btn.setAttribute('aria-pressed', String(story[q] === val));
+  });
+  (['c26', 'c34', 'c36'] as const).forEach(q => {
+    const v = story[q];
+    $(`echo-${q}`).textContent = v ? ECHO_COPY[q][v] : '';
+  });
+  const st = buildStoryState();
+  epilogueEl.innerHTML = `<strong>Profil · ${st.profile}</strong><p>${st.epilogue}</p>`;
+  if (persist) {
+    saveStory(st);
+    setCalm(story.c34 === 'sober' || (story.c34 !== 'ai' && st.profile === 'Archiviste Sobre'));
+  }
+}
+
+/* ---------- Son synthétique Web Audio (opt-in) ---------- */
+let audio: AudioContext | null = null;
+function playTone(freq: number, dur = 0.45, vol = 0.032) {
   if (!audio) return;
   const o = audio.createOscillator(), g = audio.createGain(), now = audio.currentTime;
   o.type = 'sine';
@@ -350,65 +501,91 @@ function playTone(freq: number, dur = 0.45, vol = 0.035) {
   o.start(now);
   o.stop(now + dur + 0.04);
 }
-
 sndBtn.onclick = () => {
-  if (audio) {
-    void audio.close();
-    audio = null;
-  } else {
+  if (audio) { void audio.close(); audio = null; }
+  else {
     audio = new AudioContext();
-    [220, 330, 440].forEach((f, i) => setTimeout(() => playTone(f, 0.7, 0.03), i * 85));
+    [220, 330, 440].forEach((f, i) => setTimeout(() => playTone(f, 0.65, 0.028), i * 80));
   }
   sndBtn.setAttribute('aria-pressed', String(!!audio));
   sndBtn.textContent = audio ? 'Son : actif' : 'Son : coupé';
 };
 
-function scrollHeat(s: number): number {
-  return smoothstep(0.18, 0.34, s) * (1 - smoothstep(0.46, 0.84, s));
+/* ---------- Réaction 3D + sonore aux micro-choix ---------- */
+let pulseI = 0, pulsePol = 1;
+pickBtns.forEach(btn => {
+  btn.onclick = () => {
+    const q = btn.dataset.q as 'c26' | 'c34' | 'c36';
+    const val = btn.dataset.val as ChoiceVal;
+    story[q] = val;
+    pulseI = 1;
+    pulsePol = val === 'sober' ? 1 : -1;
+    syncStoryUI(true);
+    if (val === 'sober') {
+      [330, 495].forEach((f, i) => setTimeout(() => playTone(f, 0.5, 0.03), i * 75));
+    } else {
+      playTone(138, 0.55, 0.04);
+    }
+  };
+});
+
+/* ---------- Horloge temporelle fluide 2006 → 2046 + Scrollytelling ---------- */
+const KNOTS: [number, number][] = [[0, 2006], [0.22, 2026], [0.45, 2034], [0.68, 2036], [0.92, 2046], [1, 2046]];
+function scrollToYear(s: number): number {
+  for (let i = 1; i < KNOTS.length; i++) {
+    if (s <= KNOTS[i][0]) {
+      const [s0, y0] = KNOTS[i - 1], [s1, y1] = KNOTS[i];
+      const u = clamp((s - s0) / Math.max(0.001, s1 - s0), 0, 1);
+      return Math.round(y0 + (y1 - y0) * u);
+    }
+  }
+  return 2046;
 }
+
+let targetScroll = 0, curScroll = 0, lastYear = 2006;
+let rotX = 0.16, rotY = 0, velX = 0, velY = 0, parX = 0, parY = 0;
+let drag = false, px = 0, py = 0;
+let stageVisible = true, reachedEnd = false;
 
 function measureScroll() {
   const rect = scrolly.getBoundingClientRect();
   const span = Math.max(1, scrolly.offsetHeight - window.innerHeight);
   targetScroll = clamp(-rect.top / span, 0, 1);
-  if (targetScroll < 0.76) manualHeat = null;
 }
 
 function updateActs(s: number) {
   cue.style.opacity = String(clamp(1 - s * 10, 0, 1));
-  const railIdx = s < 0.21 ? 0 : s < 0.48 ? 1 : s < 0.80 ? 2 : 3;
+
+  const yr = scrollToYear(s);
+  if (yr !== lastYear) {
+    lastYear = yr;
+    wmYear.textContent = String(yr);
+  }
+  wmYear.classList.toggle('hot', s >= 0.40 && s <= 0.64);
+
+  const railIdx = s < 0.20 ? 0 : s < 0.42 ? 1 : s < 0.64 ? 2 : s < 0.84 ? 3 : 4;
   railBtns.forEach((b, i) => b.setAttribute('aria-current', String(i === railIdx)));
 
   for (const act of acts) {
-    const fadeIn = act.a === 0 ? 1 : smoothstep(act.a + 0.004, act.a + 0.03, s);
-    const fadeOut = act.stay ? 1 : 1 - smoothstep(act.b - 0.03, act.b - 0.004, s);
+    const fadeIn = act.a === 0 ? 1 : smoothstep(act.a + 0.005, act.a + 0.032, s);
+    const fadeOut = act.stay ? 1 : 1 - smoothstep(act.b - 0.032, act.b - 0.005, s);
     const op = clamp(fadeIn * fadeOut, 0, 1);
-    const shift = reduced ? 0 : (1 - fadeIn) * 26 - (1 - fadeOut) * 18;
+    const shift = reduced ? 0 : (1 - fadeIn) * 24 - (1 - fadeOut) * 16;
     act.el.style.opacity = op.toFixed(3);
     act.el.style.transform = `translate3d(0,${shift.toFixed(1)}px,0)`;
-    act.el.classList.toggle('live', act.stay && op > 0.5);
+    act.el.classList.toggle('live', act.interactive && op > 0.55);
   }
 
-  if (s > 0.80 && !calmSaved && (manualHeat === null || manualHeat < 0.15)) {
-    calmSaved = true;
-    setCalm(true);
+  if (s > 0.84 && !reachedEnd) {
+    reachedEnd = true;
     markStep('hall');
+    if (story.c34 !== 'ai') setCalm(true);
   }
 }
 
-dial.addEventListener('input', () => {
-  const v = +dial.value;
-  manualHeat = v / 100;
-  dialOut.textContent = v < 12 ? `Calme · ${v} %` : v > 70 ? `Surcharge · ${v} %` : `Transition · ${v} %`;
-  setCalm(v < 15);
-  if (v < 15) markStep('hall');
-  playTone(170 + manualHeat * 460, 0.14, 0.02);
-});
-
 function jumpTo(p: number) {
   const span = Math.max(1, scrolly.offsetHeight - window.innerHeight);
-  const top = scrolly.offsetTop + p * span;
-  window.scrollTo({ top, behavior: reduced ? 'auto' : 'smooth' });
+  window.scrollTo({ top: scrolly.offsetTop + p * span, behavior: reduced ? 'auto' : 'smooth' });
 }
 railBtns.forEach(b => { b.onclick = () => jumpTo(+(b.dataset.p ?? 0)); });
 document.querySelectorAll<HTMLElement>('[data-jump]').forEach(b => {
@@ -422,8 +599,8 @@ activeCanvas.addEventListener('pointerdown', e => {
 });
 activeCanvas.addEventListener('pointermove', e => {
   const r = activeCanvas.getBoundingClientRect();
-  parY = ((e.clientX - r.left) / r.width - 0.5) * 0.45;
-  parX = ((e.clientY - r.top) / r.height - 0.5) * 0.35;
+  parY = ((e.clientX - r.left) / r.width - 0.5) * 0.42;
+  parX = ((e.clientY - r.top) / r.height - 0.5) * 0.32;
   if (!drag) return;
   const dx = e.clientX - px, dy = e.clientY - py;
   px = e.clientX; py = e.clientY;
@@ -442,13 +619,13 @@ new IntersectionObserver(([e]) => { stageVisible = e.isIntersecting; }).observe(
 window.addEventListener('scroll', measureScroll, { passive: true });
 
 /* ---------- Premier rendu immédiat à t = 0 + boucle 60 FPS ---------- */
-initEroomMeter(16 * 1024);
+initEroomMeter(18 * 1024);
+syncStoryUI(false);
 syncSize();
 measureScroll();
 curScroll = targetScroll;
-curHeat = scrollHeat(curScroll);
 updateActs(curScroll);
-renderer.draw(0, curScroll, curHeat, rotX, rotY);
+renderer.draw(0, curScroll, rotX, rotY, 0, 1);
 
 let last = performance.now();
 let tSec = 0;
@@ -457,19 +634,18 @@ function loop(now: number) {
   last = now;
 
   if (stageVisible && !document.hidden) {
-    const k = reduced ? 0.35 : 0.095;
-    curScroll += (targetScroll - curScroll) * k;
-    const goalHeat = manualHeat !== null ? manualHeat : scrollHeat(curScroll);
-    curHeat += (goalHeat - curHeat) * 0.08;
+    curScroll += (targetScroll - curScroll) * (reduced ? 0.35 : 0.095);
+    if (pulseI > 0.001) pulseI = Math.max(0, pulseI - dt * 0.95);
 
     if (!drag) {
-      rotY += velY + (reduced ? 0.06 : 0.18 + curHeat * 0.45) * dt;
-      rotX += velX + (0.18 - rotX) * 0.02;
+      const spin = curScroll > 0.40 && curScroll < 0.64 ? 0.48 : 0.16;
+      rotY += velY + (reduced ? 0.05 : spin) * dt;
+      rotX += velX + (0.16 - rotX) * 0.02;
       velX *= 0.93; velY *= 0.93;
     }
     tSec += dt * (reduced ? 0.25 : 1);
     updateActs(curScroll);
-    renderer.draw(tSec, curScroll, curHeat, rotX + parX, rotY + parY + curScroll * 2.4);
+    renderer.draw(tSec, curScroll, rotX + parX, rotY + parY + curScroll * 2.1, pulseI, pulsePol);
   }
   requestAnimationFrame(loop);
 }
