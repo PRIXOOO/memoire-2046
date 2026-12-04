@@ -764,7 +764,11 @@ async function sendBlobP2P(blob: Blob, name: string, mime: string, duration?: nu
     if (i % 16 === 15) { syncProof(); await new Promise(r => setTimeout(r, 0)); }
   }
 
-  await peer.sendSafe({ type: 'file-end', id });
+  if (!await peer.sendSafe({ type: 'file-end', id })) {
+    if (ref.progLbl) ref.progLbl.textContent = 'Envoi interrompu';
+    syncProof();
+    return;
+  }
   ref.progWrap?.remove();
   if (ref.stEl && !ref.stEl.classList.contains('lu')) ref.stEl.textContent = 'Envoyé';
   syncProof();
@@ -838,6 +842,7 @@ document.addEventListener('click', e => {
 
 /* ---------- Notes vocales P2P (MediaRecorder + Web Audio AnalyserNode) ---------- */
 let recorder: MediaRecorder | null = null;
+let pendingMic: object | null = null;
 let recStream: MediaStream | null = null;
 let recChunks: BlobPart[] = [];
 let recStart = 0;
@@ -860,17 +865,29 @@ function cleanupRecorder() {
 
 async function startVoiceNote() {
   fileErr.textContent = '';
-  if (curStatus !== 'connected-p2p' || recorder) return;
+  if (curStatus !== 'connected-p2p' || recorder || pendingMic) return;
   if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
     fileErr.textContent = 'Enregistrement vocal indisponible sur ce navigateur.';
     return;
   }
+  const request = {};
+  pendingMic = request;
+  let stream: MediaStream;
   try {
-    recStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
   } catch {
-    fileErr.textContent = 'Accès au micro refusé ou aucun microphone détecté.';
+    if (pendingMic === request) {
+      pendingMic = null;
+      fileErr.textContent = 'Accès au micro refusé ou aucun microphone détecté.';
+    }
     return;
   }
+  if (pendingMic !== request) {
+    stream.getTracks().forEach(track => track.stop());
+    return;
+  }
+  pendingMic = null;
+  recStream = stream;
 
   const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'].find(t => MediaRecorder.isTypeSupported(t)) || '';
   recChunks = [];
@@ -1021,7 +1038,7 @@ function drawWaves(now: number) {
   }
 
   for (let i = waves.length; i--;) {
-    const v = waves[i], k = (now - v.t) / v.dur;
+    const v = waves[i], k = Math.max(0, (now - v.t) / v.dur);
     if (k >= 1) { waves.splice(i, 1); continue; }
     const a = (1 - k) * (1 - k);
     const cx = v.x * w, cy = v.y * h;
@@ -1159,6 +1176,7 @@ const peer = new PeerLink((status, detail) => {
     }
   } else {
     stopTyping();
+    pendingMic = null;
     if (recorder) { recSendOnStop = false; recorder.stop(); }
     typingEl.hidden = true;
     pingBtn.textContent = 'Ping';
@@ -1270,12 +1288,13 @@ const peer = new PeerLink((status, detail) => {
     pingBtn.classList.add('ok');
     pendingPing = undefined;
   }
-});
+}, syncProof);
 peer.closeAll();
 
 function resetExchange() {
   stopTyping();
   closeGifPop();
+  pendingMic = null;
   if (recorder) { recSendOnStop = false; recorder.stop(); }
   typingEl.hidden = true;
   fileErr.textContent = '';

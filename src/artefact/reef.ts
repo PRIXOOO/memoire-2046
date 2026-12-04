@@ -21,7 +21,7 @@ export interface ReefController {
 export function mountReefTelemetry(reduced: boolean): ReefController {
   if (!document.getElementById('reef-css')) {
     document.head.insertAdjacentHTML('beforeend', `<style id="reef-css">
-.tele-status{display:inline-flex;align-items:center;gap:9px;margin:0;padding:7px 14px;border-radius:999px;background:rgba(48,209,88,.08);border:1px solid rgba(48,209,88,.28);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font-size:13px;color:var(--fg);transition:background-color .35s,border-color .35s,color .35s}
+.tele-status{display:inline-flex;align-items:center;gap:5px;margin:0;padding:5px 9px;border-radius:999px;background:rgba(48,209,88,.08);border:1px solid rgba(48,209,88,.28);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font-size:12px;white-space:nowrap;color:var(--fg);transition:background-color .35s,border-color .35s,color .35s}
 .tele-status strong{font-weight:600;font-variant-numeric:tabular-nums}
 .tele-status span{color:#c4c4cc}
 .tele-status .st-dot{position:relative;flex:none;width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px rgba(48,209,88,.7)}
@@ -47,6 +47,7 @@ export function mountReefTelemetry(reduced: boolean): ReefController {
 .coral-sway{transform-origin:24px 42px;animation:coralSway 4.2s ease-in-out infinite}
 .coral-badge{display:inline-block;margin-top:4px;font-size:11.5px;font-weight:500;color:var(--ok);transition:color .35s}
 .coral-badge.bleach{color:#d6d6dc}
+.m-sub,.coral-badge{white-space:nowrap}
 .health-bar{height:4px;margin-top:10px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
 .health-bar i{display:block;height:100%;width:93.6%;border-radius:99px;background:var(--ok)}
 .chart-box{position:relative;touch-action:pan-y;user-select:none;transition:opacity .35s}
@@ -119,7 +120,7 @@ export function mountReefTelemetry(reduced: boolean): ReefController {
     healthFill.style.width = `${displayRecovery.toFixed(1)}%`;
     healthFill.style.background = mixRgb([48, 209, 88], [214, 214, 220], bleach);
     const bleaching = bleach > 0.35;
-    coralState.textContent = bleaching ? 'Blanchissement en cours' : 'Corail sain';
+    coralState.textContent = hot ? 'Blanchissement' : 'Corail sain';
     coralState.classList.toggle('bleach', bleaching);
 
     reefChart?.update(series, timestamps, alertMix);

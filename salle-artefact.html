@@ -46,11 +46,11 @@
 .kpi-val{display:block;margin-top:8px;font-size:clamp(2.1rem,4.8vw,3.6rem);font-weight:700;line-height:1;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
 .kpi-val.hot{color:var(--co)}
 .kpi-sub{margin-top:8px;min-height:1.4em}
-.tele-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 20px;margin-bottom:14px}
-.tele-top .eyebrow{margin-bottom:4px}
+.tele-meta,.tele-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.tele-meta{margin-bottom:6px}
+.tele-meta .eyebrow{margin:0}
+.tele-top{flex-wrap:wrap;margin-bottom:14px}
 .tele-top h2{margin:0;font-size:clamp(1.3rem,2.6vw,1.8rem);letter-spacing:-.03em}
-.iot-spec{margin:0 0 18px;font-size:12.5px;line-height:1.45;color:var(--mt)}
-.iot-spec strong{color:var(--ti);font-weight:600}
 .tele-nums{gap:12px;margin-bottom:16px}
 .tele .actions{margin-top:18px}
 .cta-row{margin-top:clamp(48px,7vw,80px);text-align:center}
@@ -92,6 +92,7 @@
 <div class="bento kpi"><span class="kpi-label">Contrôle local</span><strong class="kpi-val" id="k-sov">60 %</strong><span class="kpi-sub" id="k-sov-sub">Données envoyées dans le cloud</span></div>
 </section>
 <section class="bento tele" id="tele-card" aria-labelledby="tele-title">
+<div class="tele-meta"><span class="eyebrow">LAGON DE NOUMÉA · #CP-2036-NC</span><time class="tele-ts" id="tele-ts" aria-label="Heure du dernier relevé">--:--:--</time></div>
 <div class="tele-top">
 <div><span class="eyebrow">Bouée autonome #CP-2036-NC · Lagon de Nouméa<span class="tele-ts" id="tele-ts"></span></span><h2 id="tele-title">Santé du récif en direct</h2></div>
 <p class="tele-status" id="alert-banner" role="status" aria-live="polite" data-state="nominal"><i class="st-dot" aria-hidden="true"></i><strong id="alert-title">Récif stable</strong><span>·</span><span id="alert-desc">mesure locale sans cloud</span></p>

@@ -90,23 +90,45 @@ Le parcours propose des transitions natives sur les navigateurs compatibles et l
 
 1. Survoler la vue éclatée de **Corail-Pulse 2036** pour incliner ses trois couches **IA Cloud distante**, **Capteur local sobre** et **Carnet humain**.
 2. Avec le capteur allumé, couper **IA Cloud distante**. Le modèle passe de **420,4 à 0,4 Wh/j**.
-3. Descendre à **Santé du récif en direct** et cliquer sur **Tester une vague de chaleur**. Au-dessus de **29,5 °C**, la courbe passe au cuivre, la pilule affiche **Alerte chaleur** et le micro-corail indique **Blanchissement en cours**. **Revenir à la normale** réinitialise l’expérience. [Ouvrir Corail-Pulse](https://nightfishsoup.tech/salle-artefact.html)
+3. Descendre à **Santé du récif en direct** et cliquer sur **Simuler un dépassement**. Au-dessus de **29,5 °C**, la courbe passe au cuivre, la pilule affiche **Alerte · XX.XX °C · Relevé zone Sud** et la tuile corail indique **Blanchissement**. **Revenir à la normale** réinitialise l’expérience. [Ouvrir Corail-Pulse](https://nightfishsoup.tech/salle-artefact.html)
 
 > [!TIP]
 > La télémétrie est une simulation locale. La fiche décrit le boîtier imprimé en 3D, le capteur thermique, la sonde pH, le microcontrôleur basse consommation et l’alimentation solaire. Survolez la courbe pour lire un point.
 
 ### AXOPEN · Débranchez le serveur
 
-1. Ouvrir Transmission dans deux onglets puis **Ouvrir la connexion directe (P2P)**. Saisir le même code, par exemple `2046`, et cliquer sur **Se connecter au salon** des deux côtés.
-2. Attendre **Serveur débranché — 100% P2P**. Dans **Preuve directe AXOPEN · 0 Serveur**, vérifier la fermeture de la WebSocket et l’activité P2P.
-3. Effacer le journal **F12 → Réseau** dans les deux onglets. Envoyer du texte, une note vocale (autoriser le micro), un dessin ou une image/vidéo depuis un fichier local, puis cliquer sur **Ping**. Ces échanges passent sur `RTCDataChannel` avec **0 nouvelle requête serveur** de part et d’autre. [Ouvrir Transmission](https://nightfishsoup.tech/transmission.html)
+**Démo jury en quatre étapes**
+
+1. Lancer `npm run dev` et `npm run signal` dans deux terminaux. Ouvrir `http://localhost:5173/transmission.html` dans deux onglets, avec **F12 → Réseau** ouvert dans chacun.
+2. Déplier **Ouvrir la connexion directe (P2P)**, entrer le même code (par exemple `2046`) et cliquer sur **Se connecter au salon**. Attendre **Serveur débranché — 100% P2P** et **FERMÉE (code 1000)** dans la preuve AXOPEN des deux côtés.
+3. Arrêter réellement le relais avec **Ctrl+C** dans le terminal de `npm run signal`, ou `pm2 stop signal` si la démo utilise PM2. Laisser les onglets ouverts et vider leurs journaux réseau.
+4. Envoyer du texte, tracer un dessin et enregistrer une note vocale après avoir autorisé le micro. Vérifier la réception des trois contenus, **0 nouvelle requête HTTP** pendant ces échanges et **aucune réouverture de la WebSocket**. [Ouvrir Transmission en production](https://nightfishsoup.tech/transmission.html)
 
 > [!IMPORTANT]
-> Pour observer la coupure, ouvrez **Réseau → WS** avant l’appairage. La connexion à `/signal` se ferme dès l’ouverture du canal de données. Le code de fermeture est donné par `ws.close(1000, 'P2P direct')`. L’ouverture du sélecteur **GIF** charge les vignettes à la demande. Le choix d’un GIF lit son fichier dans `/gifs/` côté expéditeur, puis l’envoie par le canal P2P. Le destinataire l’affiche depuis un objet local, avec **0 requête HTTP pour ce GIF**.
+> L’ouverture du canal déclenche `ws.close(1000, 'P2P direct')`. La preuve affiche le code observé après l’événement de fermeture. Les textes, réactions, accusés **Lu ✓**, dessins, fichiers locaux, vocaux et pings passent sur `RTCDataChannel`. Le sélecteur **GIF** charge les vignettes au premier clic côté expéditeur, puis lit le fichier choisi dans `/gifs/` avant son transfert direct. Le destinataire l’affiche via un objet local, avec **0 requête HTTP pour ce GIF**.
 
 **Invitation QR.** Le bouton **QR Code** charge à la demande l’encodeur maison `src/p2p/qr.ts`. Il construit un SVG local, sans service tiers, pour l’URL d’invitation `transmission.html?room=…`. Cette URL ouvre le panneau P2P avec le code prérempli.
 
 **Mode 0-serveur, relais arrêté.** Ouvrir **Mode secours 100 % hors-serveur (si le relais est éteint)**. A clique sur **1. Créer mon code** et transmet le Base64 à B. B colle le bloc dans **Code reçu de l’autre écran**, clique sur **2. Répondre au code reçu** et renvoie le sien. A colle la réponse et clique sur **3. Valider la réponse**. Le voyant passe au vert avec **0 tentative WebSocket**. Le mode manuel échange le SDP par copier-coller et utilise toujours les serveurs STUN configurés pour ICE.
+
+| Axe | P2P de Mémoire 2046 | Client-serveur classique |
+| --- | --- | --- |
+| Développement | Signalisation ou SDP manuel, ICE, canal de données et gestion des transferts côté navigateur | Connexion client, API ou relais temps réel, logique de distribution côté serveur |
+| Infrastructure | Hébergement web, STUN public et relais de signalisation optionnel | Serveur accessible pendant les échanges, capacité de relais à dimensionner |
+| Bande passante | Charge utile échangée directement entre les deux pairs | Le serveur reçoit et retransmet la charge utile s’il sert de relais |
+| Stockage | Messages et médias conservés en mémoire pendant la session | Un stockage serveur peut assurer l’historique et la livraison différée |
+| Maintenance | Compatibilité navigateur, permissions et connectivité ICE à tester | Exploitation du relais, supervision et gestion des données selon le service |
+
+**Mesure réelle.** Le compteur additionne localement les octets UTF-8 des trames applicatives acceptées à l’envoi ou validées à la réception sur le canal, enveloppe JSON et Base64 compris. Ce total est distinct d’une mesure comparative de bande passante serveur. Il exclut la signalisation et les en-têtes de transport. Les deux compteurs couvrent le même échange, et une trame mise en file à l’envoi peut rester non livrée si la liaison se coupe.
+
+<details>
+<summary>Dépendances et limites</summary>
+
+- La page doit être accessible et ICE utilise des serveurs STUN publics. Le relais éphémère ne sert qu’à l’appairage du salon. Le copier-coller SDP permet de s’en passer.
+- Sans relais TURN, une combinaison de NAT symétriques ou de filtres réseau peut empêcher la liaison directe, y compris en SDP manuel.
+- Les messages et les médias restent en mémoire, sans historique hors ligne ni livraison différée. Le code salon sert à se retrouver et ne vérifie pas l’identité du pair. L’application repose sur la confiance entre les participants et ne fournit pas de modération centralisée.
+
+</details>
 
 ### EROOM
 
@@ -153,4 +175,16 @@ npm run preview      # prévisualise dist/
 npm run check:prod   # contrôle HTTPS, compression et ouverture WebSocket
 ```
 
+Validation locale dans Chromium à 375 et 1 440 px : parcours dans les deux sens, cache HTTP et retour par l’historique, télémétrie myDiL en mouvement réduit, salon avec fermeture WebSocket 1000 et échanges après arrêt du relais, puis SDP manuel sans tentative WebSocket.
+
 Le contrôle de production a relevé `HTTP 200` en zstd sur les quatre pages et `HTTP 101` pour l’ouverture de `/signal`.
+
+## Équipe · NightFish Soup
+
+| Participant | GitHub |
+| --- | --- |
+| WALID KEBBACHE | @PRIXOOO |
+| SARAH YAHOU | @sarahyahou |
+| ANIS BOUDJADJA | @Anis017 |
+| MOUSTAPHA MAKANERA | @pseudo4 |
+| GABRIEL FONTAINE | @pseudo5 |
