@@ -4,7 +4,10 @@ import { acceptManualOffer, applyManualAnswer, createManualOffer } from './manua
 export type State = 'idle' | 'signaling' | 'connecting' | 'connected-p2p' | 'disconnected' | 'error';
 export type PeerMessage =
   | (P2PMessage & { type: 'fragment' })
-  | { type: 'ping' | 'pong'; id: number };
+  | { type: 'ping' | 'pong'; id: number }
+  | { type: 'pulse'; x: number; y: number };
+
+const unit = (v: unknown) => typeof v === 'number' && v >= 0 && v <= 1;
 
 type Signal =
   | { type: 'join'; room: string }
@@ -89,6 +92,8 @@ export class PeerLink {
       }
       if (!message) return;
       if ((message.type === 'ping' || message.type === 'pong') && Number.isFinite(message.id)) {
+        this.onMessage(message);
+      } else if (message.type === 'pulse' && unit(message.x) && unit(message.y)) {
         this.onMessage(message);
       } else if (message.type === 'fragment' && typeof message.sender === 'string' &&
         typeof message.payload === 'string' && Number.isFinite(message.sentAt)) {

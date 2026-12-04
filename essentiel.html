@@ -1,60 +1,59 @@
 <!doctype html>
 <html lang="fr">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>L’Essentiel — Mémoire 2046</title>
-  <link rel="icon" href="data:,">
-  <style>
-    body{margin:1rem auto;padding:0 1rem;max-width:42rem;font:1rem/1.6 system-ui,sans-serif;background:#f7f5eb;color:#14332c}
-    a{color:#185849}a:focus-visible{outline:3px solid #963f1a;outline-offset:3px}
-    nav ul{display:flex;flex-wrap:wrap;gap:.25rem 1rem;list-style:none;padding:0}[aria-current]{font-weight:bold}
-    table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:.3rem;border-bottom:1px solid #72948a}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fbfbfd">
+<title>L’Essentiel — Mémoire 2046</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+html{background:#fbfbfd;color:#1d1d1f;font:400 17px/1.6 -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{margin:0}
+header{position:sticky;top:0;height:48px;background:rgba(251,251,253,.82);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid #d2d2d7}
+nav{max-width:740px;height:100%;margin:auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between;gap:14px;font-size:12.5px}
+nav a{color:#6e6e73;text-decoration:none}
+nav a:hover,nav [aria-current]{color:#1d1d1f;font-weight:500}
+main{max-width:680px;margin:auto;padding:clamp(72px,13vw,136px) 24px 96px}
+.k{margin:0;color:#6e6e73;font-size:13px;font-weight:600;letter-spacing:.03em;text-transform:uppercase}
+h1{margin:12px 0 24px;font-size:clamp(3rem,9vw,5.6rem);font-weight:700;line-height:1.02;letter-spacing:-.045em}
+.lead{margin:0 0 56px;font-size:clamp(1.2rem,2.6vw,1.5rem);line-height:1.4;letter-spacing:-.02em;color:#424245}
+ol{margin:0;padding:0;list-style:none;border-top:1px solid #d2d2d7}
+li{padding:26px 0;border-bottom:1px solid #d2d2d7}
+li b{display:block;margin-bottom:4px;font-size:1.1rem;font-weight:600;letter-spacing:-.02em}
+li span{color:#6e6e73}
+table{width:100%;margin-top:64px;border-collapse:collapse;font-size:14px}
+caption{margin-bottom:14px;text-align:left;color:#6e6e73;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+th,td{padding:12px 0;border-bottom:1px solid #e5e5ea;text-align:left;font-weight:400}
+td{text-align:right;font-variant-numeric:tabular-nums;color:#6e6e73}
+footer{margin-top:64px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;font-size:13px;color:#6e6e73}
+footer a{color:#1d1d1f;text-decoration:none;font-weight:500}
+footer a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid #1d1d1f;outline-offset:3px}
+</style>
 </head>
 <body>
-  <header>
-    <nav aria-label="Parcours du musée">
-      <ul>
-        <li><a href="./index.html">1. Hall</a></li>
-        <li><a href="./salle-artefact.html">2. Artefact</a></li>
-        <li><a href="./transmission.html">3. Transmission</a></li>
-        <li><a href="./essentiel.html" aria-current="page">4. L’Essentiel</a></li>
-      </ul>
-    </nav>
-  </header>
-  <main>
-    <p>Salle 2046</p>
-    <h1>L’Essentiel</h1>
-    <p>Préserver une mémoire, c’est choisir ce qui mérite de circuler. Documentons les faits, signalons les futurs possibles et rendons ces récits lisibles sur les connexions les plus modestes.</p>
-    <h2>Poids des étapes visitées</h2>
-    <p>Mesures de cet onglet en octets. Un tiret indique une mesure indisponible.</p>
-    <table aria-label="Relevés de poids EROOM">
-      <thead><tr><th scope="col">Étape</th><th scope="col">Transféré</th><th scope="col">Décodé</th></tr></thead>
-      <tbody>
-        <tr data-page="index.html"><th scope="row">Hall</th><td>—</td><td>—</td></tr>
-        <tr data-page="salle-artefact.html"><th scope="row">Artefact</th><td>—</td><td>—</td></tr>
-        <tr data-page="transmission.html"><th scope="row">Transmission</th><td>—</td><td>—</td></tr>
-        <tr data-page="essentiel.html"><th scope="row">L’Essentiel</th><td>—</td><td>—</td></tr>
-      </tbody>
-    </table>
-  </main>
-  <footer><p><a href="./index.html">Revenir au hall</a></p></footer>
-  <script>
-    addEventListener('load', () => {
-      for (const row of document.querySelectorAll('tr[data-page]')) {
-        try {
-          const page = row.dataset.page;
-          const nav = performance.getEntriesByType('navigation')[0];
-          const measure = page === 'essentiel.html'
-            ? { transferBytes: nav?.transferSize, decodedBytes: nav?.decodedBodySize }
-            : JSON.parse(sessionStorage.getItem('eroom:' + page));
-          if (!Number.isFinite(measure?.transferBytes) || !Number.isFinite(measure?.decodedBytes)) continue;
-          row.cells[1].textContent = measure.transferBytes.toLocaleString('fr-FR');
-          row.cells[2].textContent = measure.decodedBytes.toLocaleString('fr-FR');
-        } catch { /* Le tableau reste lisible sans stockage. */ }
-      }
-    });
-  </script>
+<header><nav aria-label="Navigation principale"><a href="./index.html">Hall</a><a href="./salle-artefact.html">Artefact</a><a href="./transmission.html">Transmission</a><a href="./essentiel.html" aria-current="page">Essentiel</a></nav></header>
+<main>
+<p class="k">Salle 04 · Mémoire 2046</p>
+<h1>L’Essentiel.</h1>
+<p class="lead">Après le bruit des modèles, le silence du papier blanc. Tout ce qui mérite de traverser quarante ans tient ici.</p>
+<ol>
+<li><b>Mesurer avant d’automatiser.</b><span>Une intelligence se juge à l’énergie qu’elle évite autant qu’aux réponses qu’elle produit.</span></li>
+<li><b>Éteindre la surcouche, garder l’outil.</b><span>Corail-Pulse écoute le récif avec 0,4 Wh par jour. Le cloud en exigeait mille fois plus.</span></li>
+<li><b>Relier sans retenir.</b><span>Le serveur s’efface dès la connexion établie. La mémoire circule d’humain à humain.</span></li>
+<li><b>Tenir en une requête.</b><span>Aucun script externe, aucune police, aucune image. La sobriété est une esthétique.</span></li>
+</ol>
+<table><caption>Poids transféré dans cet onglet (octets)</caption><tbody>
+<tr data-p="index.html"><th>01 · Hall</th><td>—</td></tr>
+<tr data-p="salle-artefact.html"><th>02 · Artefact</th><td>—</td></tr>
+<tr data-p="transmission.html"><th>03 · Transmission</th><td>—</td></tr>
+<tr data-p="essentiel.html"><th>04 · Essentiel</th><td>—</td></tr>
+</tbody></table>
+<footer><a href="./index.html">← Revenir au Hall</a><span>1 requête HTTP · 0 dépendance · 2046</span></footer>
+</main>
+<script>
+addEventListener('load',()=>{for(const r of document.querySelectorAll('tr[data-p]'))try{const p=r.dataset.p,n=performance.getEntriesByType('navigation')[0],m=p=='essentiel.html'?{transferBytes:n.transferSize}:JSON.parse(sessionStorage.getItem('eroom:'+p));if(m&&m.transferBytes>0)r.cells[1].textContent=m.transferBytes.toLocaleString('fr-FR')}catch{}})
+</script>
 </body>
 </html>

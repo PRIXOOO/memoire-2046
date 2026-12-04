@@ -1,125 +1,241 @@
 <!doctype html>
 <html lang="fr">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Mémoire 2046 — Salle 2036 : Corail-Pulse</title>
-    <link rel="stylesheet" href="/src/shared/base.css" />
-    <style>
-      .card, .metric, .alert-banner {
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: 8px;
-        padding: 1rem 1.25rem;
-      }
-      .meta-list {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-        gap: 0.75rem 1.25rem;
-        margin: 0.75rem 0 0;
-      }
-      .meta-list dt { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-      .meta-list dd { margin: 0.15rem 0 0; font-weight: 600; }
-      .alert-banner {
-        margin: 1.25rem 0;
-        border-left: 4px solid var(--accent);
-      }
-      .alert-banner[data-state="alerte"] {
-        border-color: #ef4444;
-        background: color-mix(in srgb, #ef4444 12%, var(--surface));
-      }
-      .alert-banner strong { display: block; margin-bottom: 0.25rem; }
-      .alert-banner[data-state="alerte"] strong { color: #fca5a5; }
-      @media (prefers-color-scheme: light) {
-        .alert-banner[data-state="alerte"] strong { color: #b91c1c; }
-      }
-      .metrics {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
-        gap: 1rem;
-        margin: 1.25rem 0;
-      }
-      .metric-label { font-size: 0.85rem; color: var(--muted); display: block; }
-      .metric-value { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-      .chart-wrap svg { width: 100%; height: auto; display: block; margin-top: 0.5rem; }
-      .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.25rem; }
-      button {
-        font: inherit;
-        font-weight: 600;
-        padding: 0.6rem 1rem;
-        border-radius: 6px;
-        border: 1px solid var(--border);
-        background: var(--surface);
-        color: var(--fg);
-        cursor: pointer;
-      }
-      button.primary { border-color: var(--accent); color: var(--accent); }
-      button.danger { border-color: #ef4444; color: #f87171; }
-      @media (prefers-color-scheme: light) { button.danger { color: #b91c1c; } }
-    </style>
-  </head>
-  <body>
-    <header>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Corail-Pulse 2036 — L’anatomie d’une IA qu’on a choisie d’éteindre.">
+  <meta name="theme-color" content="#000000">
+  <title>Corail-Pulse 2036 — Mémoire 2046</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./src/shared/base.css">
+  <style>
+    .head { padding: clamp(56px, 9vw, 112px) 0 clamp(36px, 5vw, 64px); text-align: center; }
+    .head .lead { margin-inline: auto; }
+    .inherited {
+      display: inline-block; margin-top: 20px; padding: 6px 14px; border-radius: 980px;
+      background: rgba(255, 255, 255, .06); color: var(--ti); font-size: 13px;
+      opacity: 0; transition: opacity .5s ease;
+    }
+    .inherited.show { opacity: 1; }
+
+    /* Cutaway 3D Hardware Apple Silicon */
+    .cutaway { display: grid; gap: 20px; align-items: stretch; }
+    .viewport {
+      position: relative; min-height: clamp(340px, 52vw, 520px);
+      display: grid; place-items: center; overflow: hidden;
+      border-radius: var(--r); background: radial-gradient(circle at 50% 52%, rgba(223, 231, 238, .08), #070709 68%);
+      perspective: 1200px;
+    }
+    .stack {
+      --rx: 0deg; --ry: 0deg; --sep: 1;
+      --g: calc(clamp(46px, 7.5vw, 76px) * var(--sep));
+      position: relative; width: min(56%, 270px); aspect-ratio: 1;
+      transform-style: preserve-3d;
+      transform: translateY(14%) rotateX(calc(58deg + var(--rx))) rotateZ(calc(-38deg + var(--ry)));
+      transition: transform .22s ease-out;
+    }
+    .strate {
+      --z: 0px; --c: var(--ti);
+      position: absolute; inset: 0; border-radius: 24px;
+      border: 1px solid color-mix(in srgb, var(--c) 45%, transparent);
+      background: linear-gradient(145deg, rgba(255, 255, 255, .07), rgba(10, 10, 14, .88) 65%);
+      box-shadow: 0 28px 60px -24px rgba(0, 0, 0, .95), inset 0 1px 0 rgba(255, 255, 255, .14);
+      transform: translateZ(var(--z));
+      transition: transform .65s cubic-bezier(.22, 1, .36, 1), opacity .5s ease, filter .5s ease;
+    }
+    .strate svg {
+      position: absolute; inset: 14%; width: 72%; height: 72%;
+      fill: none; stroke: var(--c); stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round;
+    }
+    .strate span {
+      position: absolute; left: 14px; bottom: 12px; color: var(--c);
+      font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+    }
+    .s1 { --c: var(--co); --z: calc(var(--g) * 2); box-shadow: 0 24px 60px -20px rgba(232, 131, 74, .28), inset 0 1px 0 rgba(232, 131, 74, .35); }
+    .s2 { --c: var(--ti); --z: var(--g); }
+    .s3 { --c: var(--fg); --z: 0px; }
+    .strate.off { opacity: .07; filter: grayscale(1); transform: translateZ(calc(var(--z) + 56px)) scale(.86); }
+    .vp-hint { position: absolute; bottom: 16px; left: 0; right: 0; text-align: center; color: var(--mt); font-size: 12px; pointer-events: none; }
+
+    /* Interrupteurs iOS épurés */
+    .controls { display: flex; flex-direction: column; justify-content: space-between; gap: 16px; }
+    .sw-list { display: grid; gap: 12px; }
+    .sw {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      padding: 18px 20px; border-radius: 20px; background: var(--sf2); cursor: pointer;
+      transition: background-color .2s ease;
+    }
+    .sw:hover { background: #1d1d23; }
+    .sw strong { display: block; font-size: 16px; font-weight: 600; letter-spacing: -.015em; }
+    .sw small { display: block; margin-top: 2px; color: var(--mt); font-size: 13px; }
+    .sw input { position: absolute; opacity: 0; pointer-events: none; }
+    .sw i {
+      position: relative; flex: none; width: 48px; height: 28px; border-radius: 99px;
+      background: rgba(255, 255, 255, .16); transition: background-color .28s ease;
+    }
+    .sw i::after {
+      content: ''; position: absolute; top: 2px; left: 2px; width: 24px; height: 24px;
+      border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .4);
+      transition: transform .28s cubic-bezier(.22, 1, .36, 1);
+    }
+    .sw :checked + i { background: var(--sw-on, var(--ok)); }
+    .sw :checked + i::after { transform: translateX(20px); }
+    .sw :focus-visible + i { outline: 2px solid var(--ti); outline-offset: 3px; }
+    .verdict { margin: 8px 0 0; font-size: 15px; line-height: 1.48; color: var(--mt); }
+    .verdict strong { color: var(--fg); font-weight: 500; }
+
+    /* 3 Métriques géantes animées */
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 20px; }
+    .kpi { padding: clamp(22px, 3vw, 34px); }
+    .kpi-label { display: block; color: var(--mt); font-size: 13px; font-weight: 500; }
+    .kpi-val {
+      display: block; margin-top: 8px;
+      font-size: clamp(2.1rem, 4.8vw, 3.6rem); font-weight: 700;
+      line-height: 1; letter-spacing: -.045em; font-variant-numeric: tabular-nums;
+    }
+    .kpi-val.hot { color: var(--co); }
+    .kpi-sub { display: block; margin-top: 8px; color: var(--mt); font-size: 13px; min-height: 1.4em; }
+
+    /* Télémétrie locale */
+    .tele { margin-top: 20px; }
+    .tele-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px 24px; margin-bottom: 20px; }
+    .tele-status { font-size: 14px; color: var(--ti); }
+    .tele-status[data-state="alerte"] { color: var(--co); }
+    .tele-status[data-state="off"] { color: var(--mt); }
+    .tele-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 18px; }
+    .tele-nums span { display: block; color: var(--mt); font-size: 12px; }
+    .tele-nums strong { display: block; margin-top: 4px; font-size: clamp(1.3rem, 3vw, 1.9rem); font-weight: 600; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+    #temp-chart { display: block; width: 100%; height: auto; color: var(--mt); }
+    .cta-row { margin-top: clamp(48px, 7vw, 80px); text-align: center; }
+
+    @media (min-width: 860px) { .cutaway { grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); } }
+    @media (max-width: 700px) { .kpi-grid, .tele-nums { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Aller au contenu</a>
+  <header class="site-nav">
+    <div class="nav-in">
+      <a class="brand" href="./index.html">Mémoire 2046</a>
       <nav aria-label="Navigation principale">
-        <a href="/index.html">Hall d'accueil</a>
-        <a href="/salle-artefact.html" aria-current="page">Salle Artefact (2036)</a>
-        <a href="/transmission.html">Transmission</a>
-        <a href="/essentiel.html">L'Essentiel</a>
+        <ul class="steps">
+          <li><a href="./index.html">Hall</a></li>
+          <li><a href="./salle-artefact.html" aria-current="page">Artefact</a></li>
+          <li><a href="./transmission.html">Transmission</a></li>
+          <li><a href="./essentiel.html">Essentiel</a></li>
+        </ul>
       </nav>
+      <div id="eroom-meter"></div>
+    </div>
+  </header>
+
+  <main id="main" class="wrap" tabindex="-1">
+    <header class="head">
+      <span class="eyebrow">Salle 02 · Hardware Cutaway</span>
+      <h1 class="hero-title">Corail-Pulse 2036.</h1>
+      <p class="lead">L’anatomie d’une IA qu’on a choisie d’éteindre. <strong>Débranchez chaque strate</strong> et mesurez ce qui reste.</p>
+      <p class="inherited" id="inherited" aria-live="polite"></p>
     </header>
-    <main>
-      <h1>Salle 2036 — Corail-Pulse 2036</h1>
 
-      <section class="card" aria-labelledby="fiche-titre">
-        <h2 id="fiche-titre">Fiche d'identité de l'artefact</h2>
-        <p>
-          Balise sous-marine autonome de surveillance physico-chimique et de régénération récifale
-          par bio-accrétion minérale basse consommation (défi Ctrl+Alt+Lab).
+    <section class="cutaway" id="cutaway" aria-label="Vue éclatée 3D de Corail-Pulse 2036">
+      <div class="viewport" id="viewport">
+        <div class="stack" id="stack">
+          <div class="strate s3">
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <rect x="22" y="18" width="56" height="64" rx="4"/>
+              <path d="M50 18v64M30 30h12M30 38h12M30 46h9M58 30h12M58 38h12M58 46h10"/>
+            </svg>
+            <span>03 · Carnet humain</span>
+          </div>
+          <div class="strate s2">
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <circle cx="50" cy="50" r="12"/>
+              <circle cx="50" cy="50" r="24" stroke-dasharray="2 5"/>
+              <circle cx="50" cy="50" r="36" opacity=".4"/>
+              <path d="M38 50h5l3-7 4 14 3-7h9M50 14V8M50 92v-6"/>
+            </svg>
+            <span>02 · Capteur bio-frugal</span>
+          </div>
+          <div class="strate s1">
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <rect x="20" y="20" width="60" height="60" rx="8"/>
+              <path d="M32 34h36M32 45h36M32 56h36M32 67h22M36 12v8M50 12v8M64 12v8M36 80v8M50 80v8M64 80v8"/>
+            </svg>
+            <span>01 · Surcouche IA cloud</span>
+          </div>
+        </div>
+        <span class="vp-hint" aria-hidden="true">Déplacez la souris ou scrollez pour séparer les strates</span>
+      </div>
+
+      <div class="bento controls">
+        <div class="sw-list">
+          <label class="sw" style="--sw-on:var(--co)">
+            <span><strong>Surcouche IA Cloud</strong><small>420 Wh / jour · calcul distant, datacenters</small></span>
+            <input type="checkbox" id="sw-cloud" checked><i></i>
+          </label>
+          <label class="sw">
+            <span><strong>Capteur Bio-Frugal</strong><small>0,4 Wh / jour · détection acoustique locale</small></span>
+            <input type="checkbox" id="sw-core" checked><i></i>
+          </label>
+          <label class="sw">
+            <span><strong>Carnet Humain</strong><small>0 Wh · transmission directe entre biologistes</small></span>
+            <input type="checkbox" id="sw-book" checked><i></i>
+          </label>
+        </div>
+        <p class="verdict" id="verdict" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="kpi-grid" aria-label="Métriques d’impact">
+      <div class="bento kpi">
+        <span class="kpi-label">Énergie quotidienne</span>
+        <strong class="kpi-val" id="k-energy">420,4 Wh</strong>
+        <span class="kpi-sub" id="k-energy-sub">Cloud actif</span>
+      </div>
+      <div class="bento kpi">
+        <span class="kpi-label">Autonomie matérielle</span>
+        <strong class="kpi-val" id="k-life">4 ans</strong>
+        <span class="kpi-sub" id="k-life-sub">Dépendante d’une API distante</span>
+      </div>
+      <div class="bento kpi">
+        <span class="kpi-label">Souveraineté locale</span>
+        <strong class="kpi-val" id="k-sov">60 %</strong>
+        <span class="kpi-sub" id="k-sov-sub">Données captées hors site</span>
+      </div>
+    </section>
+
+    <section class="bento tele" aria-labelledby="tele-title">
+      <div class="tele-top">
+        <div>
+          <span class="eyebrow" style="margin-bottom:4px">Télémétrie acoustique embarquée</span>
+          <h2 id="tele-title" style="margin:0;font-size:clamp(1.3rem,2.6vw,1.8rem);letter-spacing:-.03em">Récif en temps réel</h2>
+        </div>
+        <p class="tele-status" id="alert-banner" role="status" data-state="nominal" style="margin:0">
+          <strong id="alert-title">État nominal</strong> · <span id="alert-desc">Calcul 100 % local</span>
         </p>
-        <dl class="meta-list">
-          <div><dt>Rôle</dt><dd>Sentinelle &amp; régénération corallienne</dd></div>
-          <div><dt>Année</dt><dd>2036 (ère future)</dd></div>
-          <div><dt>Salle</dt><dd>Océans · Récif tropical</dd></div>
-          <div><dt>Budget cible</dt><dd>Télémétrie sobre, zéro dépendance</dd></div>
-        </dl>
-      </section>
-
-      <div id="alert-banner" class="alert-banner" role="alert" aria-live="polite" data-state="nominal">
-        <strong id="alert-title">État nominal — Équilibre récifal stable</strong>
-        <span id="alert-desc">Initialisation des capteurs de la balise…</span>
       </div>
-
-      <section class="metrics" aria-label="Mesures en temps réel">
-        <div class="metric">
-          <span class="metric-label">Température de l'eau</span>
-          <span id="metric-temp" class="metric-value">-- °C</span>
-        </div>
-        <div class="metric">
-          <span class="metric-label">Acidité (pH)</span>
-          <span id="metric-ph" class="metric-value">--</span>
-        </div>
-        <div class="metric">
-          <span class="metric-label">Régénération du récif</span>
-          <span id="metric-recovery" class="metric-value">-- %</span>
-        </div>
-      </section>
-
-      <section class="card chart-wrap" aria-labelledby="chart-titre">
-        <h2 id="chart-titre">Évolution thermique (30 dernières mesures)</h2>
-        <svg id="temp-chart" role="img" aria-label="Courbe des 30 dernières températures et seuil critique à 29,5 °C"></svg>
-      </section>
-
-      <div class="actions">
-        <button id="btn-heatwave" type="button" class="danger" aria-pressed="false">
-          Simuler canicule marine
-        </button>
-        <button id="btn-reset" type="button" class="primary" aria-pressed="true">
-          Stabiliser le récif
-        </button>
+      <div class="tele-nums">
+        <div><span>Température</span><strong id="metric-temp">-- °C</strong></div>
+        <div><span>Acidité (pH)</span><strong id="metric-ph">--</strong></div>
+        <div><span>Régénération</span><strong id="metric-recovery">-- %</strong></div>
       </div>
-      <p style="margin-top:1.5rem"><a href="/transmission.html">Continuer vers la Salle 2042 (Transmission P2P) →</a></p>
-    </main>
-    <script type="module" src="/src/shared/eroom-meter.ts"></script>
-    <script type="module" src="/src/artefact/main.ts"></script>
-  </body>
+      <svg id="temp-chart" role="img" aria-label="Courbe des 30 dernières températures et seuil critique à 29,5 °C"></svg>
+      <div class="actions" style="margin-top:20px">
+        <button id="btn-heatwave" type="button" class="btn danger" aria-pressed="false">Simuler une canicule</button>
+        <button id="btn-reset" type="button" class="btn" aria-pressed="true">Stabiliser le récif</button>
+      </div>
+    </section>
+
+    <div class="cta-row">
+      <a class="btn btn-primary" href="./transmission.html">Passer en transmission directe →</a>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <span>Salle 02 · Corail-Pulse 2036</span>
+    <span>Simulation 100 % locale · aucune requête externe</span>
+  </footer>
+
+  <script type="module" src="./src/artefact/main.ts"></script>
+</body>
 </html>

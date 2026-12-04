@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build && node scripts/check-eroom.mjs",
+    "check:prod": "node scripts/check-prod.mjs",
     "preview": "vite preview",
     "signal": "node server/signal.mjs"
   },

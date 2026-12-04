@@ -1,8 +1,9 @@
-{$MEMOIRE_DOMAIN:localhost} {
+{$MEMOIRE_DOMAIN:nightfishsoup.tech} {
 	encode zstd gzip
 
 	handle /signal* {
-		reverse_proxy 127.0.0.1:3001
+		# Si Caddy tourne directement sur l’hôte, utiliser 127.0.0.1:3001.
+		reverse_proxy 172.17.0.1:3001
 	}
 
 	handle {
