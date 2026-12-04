@@ -1,11 +1,19 @@
 <div align="center">
   <img src="docs/assets/banner.svg" width="100%" alt="Mémoire 2046 — Musée des réussites de l’Humanité, La Nuit de l’Info 2026">
 
+  <h2><a href="https://nightfishsoup.tech/">Visiter le site Mémoire 2046 ↗</a></h2>
   <p>
-    <a href="https://nightfishsoup.tech"><img alt="Démo live sur nightfishsoup.tech" src="https://img.shields.io/badge/D%C3%A9mo_Live-nightfishsoup.tech-248a3d?style=for-the-badge"></a>
-    <a href="#sujet-national"><img alt="Nuit de l’Info 2026" src="https://img.shields.io/badge/Nuit_de_l%E2%80%99Info-2026-111114?style=for-the-badge"></a>
-    <a href="#mydil--ctrlaltlab"><img alt="myDiL · Jumeau IoT" src="https://img.shields.io/badge/myDiL-Jumeau_IoT-c96a35?style=for-the-badge"></a>
-    <a href="#axopen--débranchez-le-serveur"><img alt="AXOPEN · 100 % P2P" src="https://img.shields.io/badge/AXOPEN-100%25_P2P-248a3d?style=for-the-badge&amp;logo=webrtc&amp;logoColor=white"></a>
+    <strong>Accès direct aux salles du site</strong><br>
+    <a href="https://nightfishsoup.tech/">Hall</a> ·
+    <a href="https://nightfishsoup.tech/salle-artefact.html">Artefact</a> ·
+    <a href="https://nightfishsoup.tech/transmission.html">Transmission</a> ·
+    <a href="https://nightfishsoup.tech/essentiel.html">L’Essentiel</a>
+  </p>
+
+  <p>
+    <a href="#sujet-national"><img alt="Nuit de l’Info 2026" src="https://img.shields.io/badge/Nuit_de_l%E2%80%99Info-2026-111114?style=for-the-badge&amp;labelColor=111114"></a>
+    <a href="#mydil--ctrlaltlab"><img alt="myDiL · Jumeau IoT" src="https://img.shields.io/badge/myDiL-Jumeau_IoT-c96a35?style=for-the-badge&amp;labelColor=111114"></a>
+    <a href="#axopen--débranchez-le-serveur"><img alt="AXOPEN · 100 % P2P" src="https://img.shields.io/badge/AXOPEN-100%25_P2P-248a3d?style=for-the-badge&amp;labelColor=111114&amp;logo=webrtc&amp;logoColor=white"></a>
     <a href="#eroom"><img alt="EROOM sur main · moins de 2,20 Ko avant arrondi" src="https://img.shields.io/badge/EROOM_%C2%B7_main-%3C_2.20_Ko-248a3d?style=for-the-badge"></a>
   </p>
   <p>
@@ -17,9 +25,9 @@
     <img alt="Node.js" src="https://img.shields.io/badge/Node.js-111114?style=for-the-badge&amp;logo=nodedotjs&amp;logoColor=30d158">
   </p>
 
-  <p><a href="https://nightfishsoup.tech/">Hall</a> · <a href="https://nightfishsoup.tech/salle-artefact.html">Artefact</a> · <a href="https://nightfishsoup.tech/transmission.html">Transmission</a> · <a href="https://nightfishsoup.tech/essentiel.html">L’Essentiel</a></p>
-  <p><a href="#aperçu">Aperçu</a> · <a href="#parcours">Parcours</a> · <a href="#guides-jury">Guides jury</a> · <a href="#eroom">EROOM</a> · <a href="#installation">Installation</a></p>
 </div>
+
+**Sommaire du README** · [Aperçu](#aperçu) · [Parcours](#parcours) · [Guides jury](#guides-jury) · [EROOM](#eroom) · [Installation](#installation)
 
 ## Aperçu
 
