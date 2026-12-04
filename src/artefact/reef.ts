@@ -21,7 +21,7 @@ export interface ReefController {
 export function mountReefTelemetry(reduced: boolean): ReefController {
   if (!document.getElementById('reef-css')) {
     document.head.insertAdjacentHTML('beforeend', `<style id="reef-css">
-.tele-status{display:inline-flex;align-items:center;gap:9px;margin:0;padding:7px 14px;border-radius:999px;background:rgba(48,209,88,.08);border:1px solid rgba(48,209,88,.28);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font-size:13px;color:var(--fg);transition:background-color .35s,border-color .35s,color .35s}
+.tele-status{display:inline-flex;align-items:center;gap:5px;margin:0;padding:5px 9px;border-radius:999px;background:rgba(48,209,88,.08);border:1px solid rgba(48,209,88,.28);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font-size:12px;white-space:nowrap;color:var(--fg);transition:background-color .35s,border-color .35s,color .35s}
 .tele-status strong{font-weight:600;font-variant-numeric:tabular-nums}
 .tele-status span{color:#c4c4cc}
 .tele-status .st-dot{position:relative;flex:none;width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px rgba(48,209,88,.7)}
@@ -33,7 +33,7 @@ export function mountReefTelemetry(reduced: boolean): ReefController {
 .tele-status[data-state="off"]{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.12);color:var(--mt)}
 .tele-status[data-state="off"] .st-dot{background:var(--mt);box-shadow:none}
 .tele-status[data-state="off"] .st-dot::after{animation:none;opacity:0}
-.tele-ts{font:500 11.5px/1 var(--mono);color:var(--mt);font-variant-numeric:tabular-nums;margin-left:8px}
+.tele-ts{font:500 11.5px/1 var(--mono);color:var(--mt);font-variant-numeric:tabular-nums;white-space:nowrap}
 .tele-note{margin:12px 0 0;font-size:11.5px;line-height:1.45;color:var(--mt);opacity:.78}
 .m-tile{display:flex;flex-direction:column;justify-content:space-between;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:14px 16px;transition:border-color .35s}
 .m-tile.hot{border-color:rgba(232,131,74,.34)}
@@ -47,6 +47,7 @@ export function mountReefTelemetry(reduced: boolean): ReefController {
 .coral-sway{transform-origin:24px 42px;animation:coralSway 4.2s ease-in-out infinite}
 .coral-badge{display:inline-block;margin-top:4px;font-size:11.5px;font-weight:500;color:var(--ok);transition:color .35s}
 .coral-badge.bleach{color:#d6d6dc}
+.m-sub,.coral-badge{white-space:nowrap}
 .health-bar{height:4px;margin-top:10px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
 .health-bar i{display:block;height:100%;width:93.6%;border-radius:99px;background:var(--ok)}
 .chart-box{position:relative;touch-action:pan-y;user-select:none;transition:opacity .35s}
@@ -86,12 +87,16 @@ export function mountReefTelemetry(reduced: boolean): ReefController {
     const r = sim.getHistory().at(-1);
     if (!r) return;
     const hot = r.status === 'alerte';
-    if (teleTs) teleTs.textContent = `· Mesure ${fmtClock(r.timestamp)}`;
+    if (teleTs) {
+      const time = fmtClock(r.timestamp);
+      teleTs.textContent = time;
+      teleTs.setAttribute('datetime', time);
+    }
     alertEl.dataset.state = hot ? 'alerte' : 'nominal';
-    alertEl.setAttribute('role', hot ? 'alert' : 'status');
+    alertEl.setAttribute('role', 'alert');
     alertEl.setAttribute('aria-live', hot ? 'assertive' : 'polite');
-    alertTitle.textContent = hot ? `Alerte thermique · ${r.tempC.toFixed(2)} °C` : 'Récif stable';
-    alertDesc.textContent = hot ? 'relevé plongeur zone Sud (sans cloud)' : 'mesure locale sans cloud';
+    alertTitle.textContent = hot ? `Alerte · ${r.tempC.toFixed(2)} °C` : 'Récif stable';
+    alertDesc.textContent = hot ? 'Relevé zone Sud' : 'sans cloud';
   }
 
   function renderFrame(f: RenderSnapshot) {
@@ -105,9 +110,9 @@ export function mountReefTelemetry(reduced: boolean): ReefController {
 
     tileTemp.classList.toggle('hot', hot);
     subTemp.textContent = hot
-      ? `+${Math.max(0, latest.tempC - CRITICAL_TEMP_C).toFixed(2)} °C au-dessus du seuil (29,5 °C)`
-      : 'Seuil 29,5 °C (+1 °C vs moyenne estivale)';
-    subPh.textContent = displayPh < 8.03 ? 'Acidification sous stress thermique' : 'Équilibre marin · 8.05–8.20';
+      ? `+${Math.max(0, latest.tempC - CRITICAL_TEMP_C).toFixed(2)} °C / seuil`
+      : 'Sous le seuil';
+    subPh.textContent = hot ? 'Stress acide' : 'pH stable';
 
     // Inertie biologique progressive du micro-corail + barre de santé
     const bleach = clamp((92 - displayRecovery) / 26, 0, 1);
@@ -119,7 +124,7 @@ export function mountReefTelemetry(reduced: boolean): ReefController {
     healthFill.style.width = `${displayRecovery.toFixed(1)}%`;
     healthFill.style.background = mixRgb([48, 209, 88], [214, 214, 220], bleach);
     const bleaching = bleach > 0.35;
-    coralState.textContent = bleaching ? 'Blanchissement en cours' : 'Corail sain';
+    coralState.textContent = hot ? 'Blanchissement' : 'Corail sain';
     coralState.classList.toggle('bleach', bleaching);
 
     reefChart?.update(series, timestamps, alertMix);
