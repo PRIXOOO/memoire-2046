@@ -64,9 +64,9 @@ Le Hall raconte cinq moments de 2006 à 2046. Corail-Pulse met en scène un arbi
 
 ```mermaid
 flowchart LR
-    H["Hall · 17.25 Ko"] -->|"−36.66 %"| A["Artefact · 10.92 Ko"]
-    A -->|"−36.70 %"| T["Transmission · 6.91 Ko"]
-    T -->|"−68.21 %"| E["L’Essentiel · 2.20 Ko"]
+    H["Hall · 18.01 Ko"] -->|"−37.86 %"| A["Artefact · 11.19 Ko"]
+    A -->|"−37.52 %"| T["Transmission · 6.99 Ko"]
+    T -->|"−68.54 %"| E["L’Essentiel · 2.20 Ko"]
     T -.-> S["WebSocket /signal · négociation"]
     S --> O["Ouverture du RTCDataChannel"]
     O --> C["ws.close(1000)"]
