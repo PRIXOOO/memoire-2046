@@ -3,21 +3,33 @@ import { acceptManualOffer, applyManualAnswer, createManualOffer } from './manua
 
 export type State = 'idle' | 'signaling' | 'connecting' | 'connected-p2p' | 'disconnected' | 'error';
 export type PeerMessage =
-  | (P2PMessage & { type: 'fragment'; id?: string })
+  | (P2PMessage & { type: 'fragment'; id?: string; ephemeral?: number })
   | { type: 'ping' | 'pong'; id: number }
   | { type: 'pulse'; x: number; y: number }
+  | { type: 'draw'; x0: number; y0: number; x1: number; y1: number }
+  | { type: 'draw-clear' }
   | { type: 'typing'; active: boolean }
   | { type: 'read'; id: string }
   | { type: 'react'; id: string; emoji: string }
-  | { type: 'file-start'; id: string; sender: string; name: string; mime: string; size: number; total: number }
+  | { type: 'file-start'; id: string; sender: string; name: string; mime: string; size: number; total: number; ephemeral?: number; duration?: number }
   | { type: 'file-chunk'; id: string; i: number; data: string }
   | { type: 'file-end'; id: string };
+
+export interface ProofStats {
+  wsLabel: string;
+  wsClosed: boolean;
+  p2pBytes: number;
+  p2pPackets: number;
+}
 
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
 const MAX_CHUNKS = Math.ceil(MAX_FILE_BYTES / 16384) + 1;
 const EMOJIS = new Set(['❤️', '👍', '🔥', '✨']);
-const unit = (v: unknown) => typeof v === 'number' && v >= 0 && v <= 1;
+const unit = (v: unknown): v is number => typeof v === 'number' && v >= 0 && v <= 1;
 const isId = (v: unknown): v is string => typeof v === 'string' && v.length > 0 && v.length <= 40;
+const isEph = (v: unknown) => v === undefined || (Number.isInteger(v) && (v as number) > 0 && (v as number) <= 60);
+const isMediaMime = (m: unknown): m is string =>
+  typeof m === 'string' && (m.startsWith('image/') || m.startsWith('video/') || m.startsWith('audio/'));
 
 type Signal =
   | { type: 'join'; room: string }
@@ -32,16 +44,31 @@ export class PeerLink {
   private dc: RTCDataChannel | null = null;
   private pc: RTCPeerConnection | null = null;
   private pendingIceCandidates: RTCIceCandidateInit[] = [];
+  private wsLabel = 'Inactive';
+  private wsClosed = false;
+  private p2pBytes = 0;
+  private p2pPackets = 0;
 
   constructor(
     private readonly onState: (state: State, detail?: string) => void,
     private readonly onMessage: (message: PeerMessage) => void,
   ) {}
 
+  getProof(): ProofStats {
+    return { wsLabel: this.wsLabel, wsClosed: this.wsClosed, p2pBytes: this.p2pBytes, p2pPackets: this.p2pPackets };
+  }
+
+  resetProof(): void {
+    this.p2pBytes = 0;
+    this.p2pPackets = 0;
+  }
+
   closeAll(state: State = 'idle', detail?: string): void {
     const { ws, dc, pc } = this;
     this.ws = this.dc = this.pc = null;
     this.pendingIceCandidates.length = 0;
+    this.wsClosed = false;
+    this.wsLabel = state === 'signaling' ? 'Ouverture /signal…' : state === 'connecting' ? 'Mode 0-serveur (SDP)' : 'Inactive';
     ws?.close();
     if (dc?.readyState === 'open' && pc) {
       // Laisse SCTP terminer la fermeture du canal avant de couper le transport.
@@ -83,8 +110,11 @@ export class PeerLink {
     dc.bufferedAmountLowThreshold = 32 * 1024;
     dc.onopen = () => {
       if (this.dc !== dc) return;
+      const hadWs = !!this.ws;
       this.ws?.close(1000, 'P2P direct');
       this.ws = null;
+      this.wsClosed = true;
+      this.wsLabel = hadWs ? 'FERMÉE (code 1000)' : 'Aucune (0-serveur)';
       this.onState('connected-p2p');
     };
     dc.onclose = () => {
@@ -102,37 +132,39 @@ export class PeerLink {
         return;
       }
       if (!m || typeof m !== 'object') return;
-      if ((m.type === 'ping' || m.type === 'pong') && Number.isFinite(m.id)) {
-        this.onMessage(m);
-      } else if (m.type === 'pulse' && unit(m.x) && unit(m.y)) {
-        this.onMessage(m);
-      } else if (m.type === 'typing' && typeof m.active === 'boolean') {
-        this.onMessage(m);
-      } else if (m.type === 'read' && isId(m.id)) {
-        this.onMessage(m);
-      } else if (m.type === 'react' && isId(m.id) && EMOJIS.has(m.emoji)) {
-        this.onMessage(m);
-      } else if (m.type === 'fragment' && typeof m.sender === 'string' &&
-        typeof m.payload === 'string' && Number.isFinite(m.sentAt) && (m.id === undefined || isId(m.id))) {
-        this.onMessage(m);
-      } else if (m.type === 'file-start' && isId(m.id) && typeof m.sender === 'string' &&
-        typeof m.name === 'string' && m.name.length <= 255 && typeof m.mime === 'string' &&
-        (m.mime.startsWith('image/') || m.mime.startsWith('video/')) &&
+      let valid = false;
+      if ((m.type === 'ping' || m.type === 'pong') && Number.isFinite(m.id)) valid = true;
+      else if (m.type === 'pulse' && unit(m.x) && unit(m.y)) valid = true;
+      else if (m.type === 'draw' && unit(m.x0) && unit(m.y0) && unit(m.x1) && unit(m.y1)) valid = true;
+      else if (m.type === 'draw-clear') valid = true;
+      else if (m.type === 'typing' && typeof m.active === 'boolean') valid = true;
+      else if (m.type === 'read' && isId(m.id)) valid = true;
+      else if (m.type === 'react' && isId(m.id) && EMOJIS.has(m.emoji)) valid = true;
+      else if (m.type === 'fragment' && typeof m.sender === 'string' &&
+        typeof m.payload === 'string' && Number.isFinite(m.sentAt) &&
+        (m.id === undefined || isId(m.id)) && isEph(m.ephemeral)) valid = true;
+      else if (m.type === 'file-start' && isId(m.id) && typeof m.sender === 'string' &&
+        typeof m.name === 'string' && m.name.length <= 255 && isMediaMime(m.mime) &&
         Number.isInteger(m.size) && m.size > 0 && m.size <= MAX_FILE_BYTES &&
-        Number.isInteger(m.total) && m.total > 0 && m.total <= MAX_CHUNKS) {
-        this.onMessage(m);
-      } else if (m.type === 'file-chunk' && isId(m.id) && Number.isInteger(m.i) &&
-        m.i >= 0 && m.i < MAX_CHUNKS && typeof m.data === 'string' && m.data.length <= 24000) {
-        this.onMessage(m);
-      } else if (m.type === 'file-end' && isId(m.id)) {
-        this.onMessage(m);
-      }
+        Number.isInteger(m.total) && m.total > 0 && m.total <= MAX_CHUNKS &&
+        isEph(m.ephemeral) && (m.duration === undefined || (Number.isFinite(m.duration) && m.duration >= 0 && m.duration <= 65))) valid = true;
+      else if (m.type === 'file-chunk' && isId(m.id) && Number.isInteger(m.i) &&
+        m.i >= 0 && m.i < MAX_CHUNKS && typeof m.data === 'string' && m.data.length <= 24000) valid = true;
+      else if (m.type === 'file-end' && isId(m.id)) valid = true;
+
+      if (!valid) return;
+      this.p2pBytes += data.length;
+      this.p2pPackets++;
+      this.onMessage(m);
     };
   }
 
   send(message: PeerMessage): boolean {
     if (this.dc?.readyState !== 'open' || this.dc.bufferedAmount > 64 * 1024) return false;
-    this.dc.send(JSON.stringify(message));
+    const raw = JSON.stringify(message);
+    this.dc.send(raw);
+    this.p2pBytes += raw.length;
+    this.p2pPackets++;
     return true;
   }
 
@@ -148,7 +180,10 @@ export class PeerLink {
       });
     }
     if (this.dc !== dc || dc.readyState !== 'open') return false;
-    dc.send(JSON.stringify(message));
+    const raw = JSON.stringify(message);
+    dc.send(raw);
+    this.p2pBytes += raw.length;
+    this.p2pPackets++;
     return true;
   }
 
@@ -164,7 +199,10 @@ export class PeerLink {
     const send = (message: Signal) => {
       if (this.ws === ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(message));
     };
-    ws.onopen = () => send({ type: 'join', room });
+    ws.onopen = () => {
+      this.wsLabel = 'Connectée (/signal)';
+      send({ type: 'join', room });
+    };
     ws.onerror = ws.onclose = () => {
       if (this.ws === ws) this.closeAll('error', 'Signalisation indisponible. Essayez le mode 0-serveur.');
     };

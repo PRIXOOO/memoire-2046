@@ -18,6 +18,7 @@ export interface StoryState {
 const DEFAULT_BUDGET = 16 * 1024;
 const STEP_HREF = { hall: 'index.html', artefact: 'salle-artefact.html', p2p: 'transmission.html' } as const;
 const PREV_PAGE: Record<string, string> = { 'salle-artefact.html': 'index.html', 'transmission.html': 'salle-artefact.html' };
+const LAZY_RE = /\/(main-[\w-]+|index\.mjs|uqr|src\/p2p\/)/i;
 export type StepId = keyof typeof STEP_HREF;
 
 export function measureEroom(budgetBytes = DEFAULT_BUDGET): EroomStats {
@@ -32,7 +33,7 @@ export function measureEroom(budgetBytes = DEFAULT_BUDGET): EroomStats {
 
     const cutoff = nav && nav.loadEventEnd > 0 ? nav.loadEventEnd + 80 : Infinity;
     for (const r of performance.getEntriesByType('resource') as PerformanceResourceTiming[]) {
-      if (r.startTime > cutoff) continue;
+      if (r.startTime > cutoff || LAZY_RE.test(r.name)) continue;
       total += r.encodedBodySize || r.transferSize || 0;
       decoded += r.decodedBodySize || 0;
     }
@@ -84,6 +85,15 @@ export function readStory(): StoryState | null {
   } catch { return null; }
 }
 
+let meterEl: HTMLElement | null = null;
+let frozenKo = '';
+
+export function markLazyModule(tag = '+P2P'): void {
+  if (!meterEl || !frozenKo) return;
+  const sp = meterEl.querySelector('span');
+  if (sp && !sp.textContent?.includes(tag)) sp.textContent = `${frozenKo} ${tag}`;
+}
+
 export function initEroomMeter(
   targetOrBudget?: HTMLElement | string | number,
   budgetBytes = DEFAULT_BUDGET,
@@ -100,12 +110,15 @@ export function initEroomMeter(
     el.id = 'eroom-meter';
     document.body.appendChild(el);
   }
+  meterEl = el;
   el.classList.add('eroom');
   el.setAttribute('role', 'status');
   el.setAttribute('aria-label', 'Poids EROOM de la page');
 
   const page = location.pathname.split('/').pop() || 'index.html';
-  const render = () => {
+  let frozen = false;
+  const render = (freeze = false) => {
+    if (frozen) return;
     const stats = measureEroom(budget);
     let lvl = stats.level;
     try {
@@ -116,15 +129,18 @@ export function initEroomMeter(
       }
       sessionStorage.setItem(`eroom:${page}`, JSON.stringify({ page, transferBytes: stats.totalBytes, decodedBytes: stats.decodedBytes }));
     } catch {}
+    frozenKo = `${(stats.totalBytes / 1024).toFixed(2)} Ko`;
     el!.dataset.lvl = lvl;
-    el!.innerHTML = `<i aria-hidden="true"></i><span>${(stats.totalBytes / 1024).toFixed(2)} Ko</span>`;
+    el!.innerHTML = `<i aria-hidden="true"></i><span>${frozenKo}</span>`;
+    if (freeze) frozen = true;
   };
 
-  render();
+  render(false);
   syncSteps();
-  const timer = setInterval(render, 2000);
-  addEventListener('load', render, { once: true });
-  return () => clearInterval(timer);
+  const snap = () => setTimeout(() => render(true), 60);
+  if (document.readyState === 'complete') snap();
+  else addEventListener('load', snap, { once: true });
+  return () => { frozen = true; };
 }
 
 export default initEroomMeter;
