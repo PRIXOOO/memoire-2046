@@ -70,9 +70,10 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .chat-feed{margin-top:16px;min-height:260px;max-height:46vh;overflow-y:auto;padding:16px 14px;border-radius:20px;background:#050507;border:1px solid var(--line);display:flex;flex-direction:column;gap:8px;scroll-behavior:smooth}
 .empty-feed{margin:auto;max-width:34ch;text-align:center;color:var(--mt);font-size:13.5px;line-height:1.5}
 #messages{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
-.msg-item{position:relative;display:flex;flex-direction:column;align-items:flex-start;max-width:84%;gap:4px;animation:pop .24s ease;transition:opacity .45s ease,transform .45s ease}
+.msg-item{position:relative;display:flex;flex-direction:column;align-items:flex-start;max-width:74%;gap:2px;animation:pop .24s ease;transition:opacity .45s ease,transform .45s ease}
 .msg-item.me{align-self:flex-end;align-items:flex-end}
 .msg-item.vanish{opacity:0;transform:scale(.96)}
+.bub-wrap{position:relative;display:flex;align-items:center}
 .bub{padding:10px 14px;border-radius:18px 18px 18px 6px;background:var(--sf2);border:1px solid var(--line);color:var(--fg);font-size:14px;line-height:1.42;overflow-wrap:anywhere;cursor:pointer}
 .msg-item.me .bub{border-radius:18px 18px 6px 18px;background:var(--fg);border-color:transparent;color:#000}
 .bub-who{display:block;font-size:11px;opacity:.6;margin-bottom:2px}
@@ -87,20 +88,25 @@ img.bub-media{cursor:zoom-in}
 .prog-bar{height:4px;border-radius:99px;background:rgba(128,128,138,.28);overflow:hidden;margin-top:4px}
 .prog-bar i{display:block;height:100%;width:0%;border-radius:99px;background:var(--ok);transition:width .12s linear}
 .prog-lbl{font:500 11px var(--mono);opacity:.78}
-.bub-foot{display:flex;align-items:center;gap:8px;min-height:16px;padding:0 4px}
-.rx-row{display:flex;flex-wrap:wrap;gap:4px}
-.rx{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:99px;background:var(--sf2);border:1px solid var(--line);font-size:11.5px;color:var(--fg);cursor:pointer;transition:background .15s,border-color .15s}
-.rx.mine{border-color:rgba(48,209,88,.5);background:rgba(48,209,88,.14)}
+.rx-row{position:relative;z-index:2;display:flex;flex-wrap:wrap;gap:4px;margin-top:-10px;padding:0 8px}
+.rx-row:empty{display:none}
+.bub-meta{display:flex;align-items:center;gap:8px;padding:2px 4px 0}
+.bub-meta:empty{display:none}
+.rx{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:99px;background:#18181e;border:1px solid var(--line2);box-shadow:0 3px 10px rgba(0,0,0,.55);font-size:12px;color:var(--fg);cursor:pointer;transition:background .15s,border-color .15s,transform .12s}
+.rx:hover{transform:scale(1.06)}
+.rx.mine{border-color:rgba(48,209,88,.55);background:#102918}
 .st{font-size:11px;color:var(--mt)}
 .st.lu{color:var(--ok);font-weight:600}
 .eph-tag{font:600 11px var(--mono);color:var(--co);font-variant-numeric:tabular-nums}
 .eph-trace{align-self:center;padding:4px 12px;border-radius:99px;background:rgba(255,255,255,.04);color:var(--mt);font-size:11.5px;transition:opacity 1.8s ease}
-.react-bar{position:absolute;top:-34px;left:0;z-index:5;display:flex;gap:2px;padding:3px 6px;border-radius:99px;background:rgba(22,22,27,.95);border:1px solid var(--line2);box-shadow:0 8px 24px rgba(0,0,0,.6);opacity:0;pointer-events:none;transform:translateY(4px);transition:opacity .16s,transform .16s}
-.msg-item.me .react-bar{left:auto;right:0}
-.msg-item:hover .react-bar,.msg-item:focus-within .react-bar,.msg-item.pick-open .react-bar{opacity:1;pointer-events:auto;transform:none}
-.react-bar button{padding:3px 6px;border:0;background:transparent;border-radius:99px;font-size:14px;line-height:1;cursor:pointer;transition:transform .12s,background .12s}
+.react-slot{position:absolute;top:50%;left:100%;transform:translateY(-50%);padding-left:8px;z-index:6;opacity:0;pointer-events:none;transition:opacity .15s ease}
+.msg-item.me .react-slot{left:auto;right:100%;padding-left:0;padding-right:8px}
+.bub-wrap:hover .react-slot,.msg-item:focus-within .react-slot,.msg-item.pick-open .react-slot{opacity:1;pointer-events:auto}
+.react-bar{display:flex;gap:2px;padding:4px 6px;border-radius:99px;background:rgba(22,22,27,.96);border:1px solid var(--line2);box-shadow:0 8px 24px rgba(0,0,0,.65)}
+.react-bar button{padding:4px 6px;border:0;background:transparent;border-radius:99px;font-size:14px;line-height:1;cursor:pointer;transition:transform .12s,background .12s}
 .react-bar button:hover{transform:scale(1.22);background:rgba(255,255,255,.1)}
 .react-bar button[aria-pressed="true"]{background:rgba(48,209,88,.24)}
+@media(max-width:560px){.msg-item{max-width:86%}.react-slot,.msg-item.me .react-slot{top:auto;bottom:6px;left:6px;right:auto;transform:none;padding:0}.msg-item.me .react-slot{left:auto;right:6px}}
 .typing{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;padding:8px 13px;border-radius:16px 16px 16px 5px;background:var(--sf2);border:1px solid var(--line);color:var(--mt);font-size:12.5px}
 .typing[hidden]{display:none}
 .dots{display:inline-flex;gap:3px}
@@ -545,18 +551,26 @@ function createBubble(id: string, sender: string, mine: boolean, text?: string, 
     bub.append(body);
   }
 
-  const foot = document.createElement('div');
-  foot.className = 'bub-foot';
+  const slot = document.createElement('div');
+  slot.className = 'react-slot';
+  slot.append(bar);
+
+  const wrap = document.createElement('div');
+  wrap.className = 'bub-wrap';
+  wrap.append(bub, slot);
+
   const rxEl = document.createElement('div');
   rxEl.className = 'rx-row';
-  foot.append(rxEl);
+
+  const meta = document.createElement('div');
+  meta.className = 'bub-meta';
 
   let ephEl: HTMLSpanElement | null = null;
   if (ephemeral) {
     ephEl = document.createElement('span');
     ephEl.className = 'eph-tag';
     ephEl.textContent = `⏳ ${ephemeral} s`;
-    foot.append(ephEl);
+    meta.append(ephEl);
   }
 
   let stEl: HTMLSpanElement | null = null;
@@ -564,10 +578,10 @@ function createBubble(id: string, sender: string, mine: boolean, text?: string, 
     stEl = document.createElement('span');
     stEl.className = 'st';
     stEl.textContent = 'Envoyé';
-    foot.append(stEl);
+    meta.append(stEl);
   }
 
-  li.append(bar, bub, foot);
+  li.append(wrap, rxEl, meta);
   log.append(li);
   scrollFeed();
 
