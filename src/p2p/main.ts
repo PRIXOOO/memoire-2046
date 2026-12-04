@@ -4,8 +4,17 @@ import { markStep, readStory } from '../shared/eroom-meter';
 const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const urlRoom = (new URLSearchParams(location.search).get('room') || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64);
 const EMOJIS = ['❤️', '👍', '🔥', '✨'] as const;
+const GIFS = [
+  'rickroll-roll.gif',
+  'rick-roll-deal-with-it.gif',
+  'rickroll-rick-roll-gif-rbrpm5f8b7w3vwid.gif',
+  'b7fb80122cf46d0e584f3a0768aef282.gif',
+  'rick-rolled-rick-astley-dancing-javjb6p0qvmd0xbq.gif',
+  'roblox-inspired-rick-roll-vfwdpdq3lh4t8xu2.gif',
+] as const;
 const CHUNK_SIZE = 16384;
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
+const MAX_GIF_SIZE = 20 * 1024 * 1024;
 const MAX_AUDIO_SEC = 60;
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const fmtBytes = (b: number) => b >= 1048576 ? `${(b / 1048576).toFixed(2)} Mo` : b >= 1024 ? `${(b / 1024).toFixed(1)} Ko` : `${b} o`;
@@ -68,6 +77,10 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .msg-item.me .bub{border-radius:18px 18px 6px 18px;background:var(--fg);border-color:transparent;color:#000}
 .bub-who{display:block;font-size:11px;opacity:.6;margin-bottom:2px}
 .bub-media{display:block;max-width:min(100%,270px);max-height:250px;margin-top:6px;border-radius:12px;object-fit:cover;background:#000}
+.bub.gif-bub{padding:6px;background:transparent;border:0}
+.msg-item.me .bub.gif-bub{background:transparent;color:var(--mt)}
+.bub.gif-bub .bub-who{padding:0 4px 2px}
+.bub-gif{display:block;max-width:min(100%,220px);border-radius:14px;background:#000;cursor:zoom-in}
 img.bub-media{cursor:zoom-in}
 .bub-audio{display:block;width:min(240px,64vw);height:36px;margin-top:6px}
 .prog{margin-top:8px;min-width:165px}
@@ -95,8 +108,19 @@ img.bub-media{cursor:zoom-in}
 @keyframes typingBounce{0%,80%,100%{transform:translateY(0);opacity:.35}40%{transform:translateY(-4px);opacity:1}}
 .eph-banner{margin:10px 0 0;padding:6px 12px;border-radius:12px;background:rgba(232,131,74,.12);border:1px solid rgba(232,131,74,.35);color:#ffd8bd;font-size:12px;text-align:center}
 .eph-banner[hidden]{display:none}
+.composer-wrap{position:relative}
 .composer-fs{margin:10px 0 0;padding:0;border:0}
 .composer-fs:disabled{opacity:.42}
+.ico.gif-btn{width:auto;height:28px;padding:0 9px;border-radius:99px;border:1px solid var(--line2);font:700 10.5px/1 var(--sans);letter-spacing:.04em;color:var(--ti)}
+.ico.gif-btn[aria-expanded="true"]{background:var(--fg);border-color:var(--fg);color:#000}
+.gif-pop{position:absolute;left:0;bottom:calc(100% + 10px);z-index:30;width:min(100%,340px);padding:12px;border-radius:18px;background:rgba(18,18,22,.92);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.12);box-shadow:0 20px 60px rgba(0,0,0,.78);animation:pop .18s ease}
+.gif-pop[hidden]{display:none}
+.gif-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:12px;font-weight:600;color:var(--ti)}
+.gif-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.gif-tile{padding:0;border:0;border-radius:12px;overflow:hidden;aspect-ratio:1/1;background:#000;cursor:pointer}
+.gif-tile img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .2s ease}
+.gif-tile:hover img{transform:scale(1.04)}
+@media(max-width:520px){.gif-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .composer{display:flex;align-items:center;gap:6px;padding:6px 6px 6px 8px;border-radius:999px;background:#000;border:1px solid var(--line2);transition:border-color .2s,box-shadow .2s}
 .composer:focus-within{border-color:rgba(223,231,238,.45);box-shadow:0 0 0 3px rgba(223,231,238,.08)}
 .composer[hidden]{display:none}
@@ -192,11 +216,19 @@ byId('p2p').insertAdjacentHTML('beforeend', `
     </div>
   </div>
   <p id="eph-banner" class="eph-banner" hidden>⏳ Mode éphémère actif : le prochain message disparaîtra 10 s après lecture</p>
-  <form id="fragment">
+  <form id="fragment" class="composer-wrap">
+    <div id="gif-pop" class="gif-pop" hidden role="dialog" aria-label="Sélecteur GIF">
+      <div class="gif-head">
+        <span>GIFs · Sélection 2046</span>
+        <button type="button" class="ico" id="gif-close" style="width:26px;height:26px;font-size:12px" aria-label="Fermer le sélecteur GIF">✕</button>
+      </div>
+      <div id="gif-grid" class="gif-grid"></div>
+    </div>
     <fieldset id="actions" class="composer-fs" disabled>
       <div class="composer" id="composer">
         <button type="button" class="ico" id="pick-media" title="Envoyer image ou vidéo (max 10 Mo)" aria-label="Envoyer image ou vidéo">📎</button>
         <input id="media-input" type="file" accept="image/*,video/*" hidden>
+        <button type="button" class="ico gif-btn" id="btn-gif" title="Envoyer un GIF en P2P direct" aria-label="Choisir un GIF" aria-expanded="false">GIF</button>
         <button type="button" class="ico" id="btn-eph" title="Mode éphémère 10 s après lecture" aria-label="Mode éphémère 10 secondes" aria-pressed="false">⏳</button>
         <button type="button" class="ico" id="share-story" title="Envoyer mon bilan Mémoire 2046" aria-label="Envoyer mon bilan 2046">✦</button>
         <input id="texte" maxlength="1000" placeholder="Tapez un message…" autocomplete="off" aria-label="Message">
@@ -267,6 +299,9 @@ const ephBtn = byId<HTMLButtonElement>('btn-eph');
 const ephBanner = byId('eph-banner');
 const mediaBtn = byId<HTMLButtonElement>('pick-media');
 const mediaInput = byId<HTMLInputElement>('media-input');
+const gifBtn = byId<HTMLButtonElement>('btn-gif');
+const gifPop = byId('gif-pop');
+const gifGrid = byId('gif-grid');
 const recBar = byId('rec-bar');
 const recTime = byId('rec-time');
 const vuBars = Array.from(byId('vu').querySelectorAll('i'));
@@ -548,8 +583,10 @@ function attachMedia(ref: BubbleRef, blob: Blob, mime: string, name: string) {
   objectUrls.add(url);
   ref.mediaUrl = url;
   if (mime.startsWith('image/')) {
+    const isGif = mime === 'image/gif';
+    if (isGif) ref.bub.classList.add('gif-bub');
     const img = document.createElement('img');
-    img.className = 'bub-media';
+    img.className = isGif ? 'bub-gif' : 'bub-media';
     img.src = url;
     img.alt = name;
     img.onclick = e => { e.stopPropagation(); window.open(url, '_blank', 'noopener'); };
@@ -637,10 +674,10 @@ function fromBase64(b64: string): Uint8Array<ArrayBuffer> {
   return out;
 }
 
-async function sendBlobP2P(blob: Blob, name: string, mime: string, duration?: number) {
+async function sendBlobP2P(blob: Blob, name: string, mime: string, duration?: number, maxSize = MAX_FILE_SIZE) {
   fileErr.textContent = '';
-  if (blob.size === 0 || blob.size > MAX_FILE_SIZE) {
-    fileErr.textContent = 'Fichier trop lourd : limite de 10 Mo en transfert direct P2P.';
+  if (blob.size === 0 || blob.size > maxSize) {
+    fileErr.textContent = `Fichier trop lourd : limite de ${Math.round(maxSize / 1048576)} Mo en transfert direct P2P.`;
     return;
   }
   if (curStatus !== 'connected-p2p') return;
@@ -650,9 +687,11 @@ async function sendBlobP2P(blob: Blob, name: string, mime: string, duration?: nu
   if (eph) setEphemeral(false);
   const bytes = new Uint8Array(await blob.arrayBuffer());
   const total = Math.max(1, Math.ceil(bytes.byteLength / CHUNK_SIZE));
-  const label = mime.startsWith('audio/')
-    ? `🎙️ Note vocale · ${fmtTime(duration ?? 0)}`
-    : name;
+  const label = mime === 'image/gif'
+    ? undefined
+    : mime.startsWith('audio/')
+      ? `🎙️ Note vocale · ${fmtTime(duration ?? 0)}`
+      : name;
 
   const ref = createBubble(id, nickname, true, label, eph);
   attachMedia(ref, blob, mime, name);
@@ -698,6 +737,60 @@ mediaInput.onchange = () => {
   }
   void sendBlobP2P(file, file.name, file.type);
 };
+
+/* ---------- Sélecteur GIF 100 % paresseux (chargé au 1er clic, envoyé en P2P direct) ---------- */
+let gifsLoaded = false;
+function closeGifPop() {
+  if (gifPop.hidden) return;
+  gifPop.hidden = true;
+  gifBtn.setAttribute('aria-expanded', 'false');
+}
+
+async function sendLocalGif(filename: string) {
+  closeGifPop();
+  fileErr.textContent = '';
+  if (curStatus !== 'connected-p2p') {
+    fileErr.textContent = 'Reliez d’abord un 2e écran pour envoyer un GIF en P2P.';
+    return;
+  }
+  try {
+    const res = await fetch(`/gifs/${encodeURIComponent(filename)}`);
+    if (!res.ok) throw new Error('HTTP');
+    const blob = await res.blob();
+    await sendBlobP2P(blob, filename, 'image/gif', undefined, MAX_GIF_SIZE);
+  } catch {
+    fileErr.textContent = 'Impossible de charger ce GIF local.';
+  }
+}
+
+gifBtn.onclick = e => {
+  e.stopPropagation();
+  const opening = gifPop.hidden;
+  if (!opening) { closeGifPop(); return; }
+  if (!gifsLoaded) {
+    gifsLoaded = true;
+    for (const file of GIFS) {
+      const tile = document.createElement('button');
+      tile.type = 'button';
+      tile.className = 'gif-tile';
+      tile.setAttribute('aria-label', `Envoyer le GIF ${file.replace(/\.gif$/i, '')}`);
+      const img = document.createElement('img');
+      img.src = `/gifs/${encodeURIComponent(file)}`;
+      img.alt = '';
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      tile.append(img);
+      tile.onclick = () => void sendLocalGif(file);
+      gifGrid.append(tile);
+    }
+  }
+  gifPop.hidden = false;
+  gifBtn.setAttribute('aria-expanded', 'true');
+};
+byId('gif-close').onclick = closeGifPop;
+document.addEventListener('click', e => {
+  if (!gifPop.hidden && !gifPop.contains(e.target as Node) && e.target !== gifBtn) closeGifPop();
+});
 
 /* ---------- Notes vocales P2P (MediaRecorder + Web Audio AnalyserNode) ---------- */
 let recorder: MediaRecorder | null = null;
@@ -983,7 +1076,11 @@ byId('btn-qr').onclick = async () => {
 const closeQr = () => { qrModal.hidden = true; };
 byId('qr-close').onclick = closeQr;
 qrModal.onclick = e => { if (e.target === qrModal) closeQr(); };
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !qrModal.hidden) closeQr(); });
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (!qrModal.hidden) closeQr();
+  if (!gifPop.hidden) closeGifPop();
+});
 qrCopy.onclick = async () => {
   try {
     await navigator.clipboard.writeText(getRoomUrl());
@@ -1067,10 +1164,13 @@ const peer = new PeerLink((status, detail) => {
   }
   if (message.type === 'file-start') {
     if (incoming.has(message.id) || incoming.size >= 8) return;
-    const label = message.mime.startsWith('audio/')
-      ? `🎙️ Note vocale · ${fmtTime(message.duration ?? 0)}`
-      : message.name;
+    const label = message.mime === 'image/gif'
+      ? undefined
+      : message.mime.startsWith('audio/')
+        ? `🎙️ Note vocale · ${fmtTime(message.duration ?? 0)}`
+        : message.name;
     const ref = createBubble(message.id, message.sender, false, label, message.ephemeral);
+    if (message.mime === 'image/gif') ref.bub.classList.add('gif-bub');
     attachProgress(ref, 'Réception 0 %');
     incoming.set(message.id, {
       sender: message.sender,
@@ -1131,6 +1231,7 @@ peer.closeAll();
 
 function resetExchange() {
   stopTyping();
+  closeGifPop();
   if (recorder) { recSendOnStop = false; recorder.stop(); }
   typingEl.hidden = true;
   fileErr.textContent = '';

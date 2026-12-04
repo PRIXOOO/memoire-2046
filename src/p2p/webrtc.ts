@@ -22,7 +22,7 @@ export interface ProofStats {
   p2pPackets: number;
 }
 
-const MAX_FILE_BYTES = 10 * 1024 * 1024;
+const MAX_FILE_BYTES = 20 * 1024 * 1024;
 const MAX_CHUNKS = Math.ceil(MAX_FILE_BYTES / 16384) + 1;
 const EMOJIS = new Set(['❤️', '👍', '🔥', '✨']);
 const unit = (v: unknown): v is number => typeof v === 'number' && v >= 0 && v <= 1;
