@@ -99,12 +99,16 @@ let meterEl: HTMLElement | null = null;
 let pageBytes = 0;
 let sessionBytes = 0;
 
+function storedSessionBytes(): number {
+  try { return Math.max(0, Number(sessionStorage.getItem(SESSION_KEY)) || 0); }
+  catch { return 0; }
+}
+
 function paintMeter(lvl?: 'ok' | 'warn' | 'over'): void {
   if (!meterEl || !pageBytes) return;
   if (lvl) meterEl.dataset.lvl = lvl;
   const sp = meterEl.querySelector('span') || meterEl.appendChild(document.createElement('span'));
-  const totalSess = Math.max(sessionBytes, pageBytes);
-  sp.textContent = `${fmtKo(pageBytes)} · ${fmtKo(totalSess)} session`;
+  sp.textContent = `${fmtKo(pageBytes)} · ${fmtKo(sessionBytes)} session`;
 }
 
 export function markLazyModule(_tag = '+P2P'): void {
@@ -143,8 +147,13 @@ export function initEroomMeter(
   let obs: PerformanceObserver | null = null;
   let frozen = false;
 
-  try { sessionBytes = Math.max(0, Number(sessionStorage.getItem(SESSION_KEY) || '0') || 0); }
-  catch { sessionBytes = 0; }
+  sessionBytes = storedSessionBytes();
+  const restoreSession = (event: PageTransitionEvent) => {
+    if (!event.persisted) return;
+    sessionBytes = Math.max(sessionBytes, storedSessionBytes());
+    paintMeter();
+  };
+  addEventListener('pageshow', restoreSession);
 
   const trackNet = (entry: PerformanceNavigationTiming | PerformanceResourceTiming | undefined) => {
     if (!entry || entry.responseEnd <= 0) return;
@@ -153,7 +162,7 @@ export function initEroomMeter(
     seen.add(key);
     const net = entry.transferSize || 0;
     if (net > 0) {
-      sessionBytes += net;
+      sessionBytes = Math.max(sessionBytes, storedSessionBytes()) + net;
       try { sessionStorage.setItem(SESSION_KEY, String(sessionBytes)); } catch {}
       paintMeter();
     }
@@ -216,7 +225,11 @@ export function initEroomMeter(
   if (document.readyState === 'complete') snap();
   else addEventListener('load', snap, { once: true });
 
-  return () => { frozen = true; obs?.disconnect(); };
+  return () => {
+    frozen = true;
+    obs?.disconnect();
+    removeEventListener('pageshow', restoreSession);
+  };
 }
 
 export default initEroomMeter;

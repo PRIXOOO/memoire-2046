@@ -122,6 +122,8 @@ a { color: var(--fg); text-underline-offset: .2em; }
   .nav-in { justify-content: space-between; gap: 10px; }
   .steps { gap: 14px; }
   .steps a { font-size: 12px; }
+  .nav-in .eroom { min-width: 0; white-space: normal; line-height: 1.15; text-align: right; }
+  .nav-in .eroom i { flex: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

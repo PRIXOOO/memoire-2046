@@ -14,7 +14,7 @@
     <a href="#sujet-national"><img alt="Nuit de l’Info 2026" src="https://img.shields.io/badge/Nuit_de_l%E2%80%99Info-2026-111114?style=for-the-badge&amp;labelColor=111114"></a>
     <a href="#mydil--ctrlaltlab"><img alt="myDiL · Jumeau IoT" src="https://img.shields.io/badge/myDiL-Jumeau_IoT-c96a35?style=for-the-badge&amp;labelColor=111114"></a>
     <a href="#axopen--débranchez-le-serveur"><img alt="AXOPEN · 100 % P2P" src="https://img.shields.io/badge/AXOPEN-100%25_P2P-248a3d?style=for-the-badge&amp;labelColor=111114&amp;logo=webrtc&amp;logoColor=white"></a>
-    <a href="#eroom"><img alt="EROOM sur main · moins de 2,20 Ko avant arrondi" src="https://img.shields.io/badge/EROOM_%C2%B7_main-%3C_2.20_Ko-248a3d?style=for-the-badge"></a>
+    <a href="#eroom"><img alt="EROOM · L’Essentiel à 2,20 Ko gzip maximum" src="https://img.shields.io/badge/EROOM_%C2%B7_audit-%E2%89%A4_2.20_Ko-248a3d?style=for-the-badge"></a>
   </p>
   <p>
     <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-111114?style=for-the-badge&amp;logo=typescript&amp;logoColor=30d158">
@@ -37,21 +37,21 @@ De retour d’un voyage en 2046 déclenché par le prompt d’une obscure IA, re
   <tr>
     <td width="50%" valign="top">
       <a href="https://nightfishsoup.tech/"><img src="docs/screenshots/hall.png" width="720" alt="Hall du musée avec son anneau 3D et sa frise 2006–2046"></a><br>
-      <strong>01 · Hall</strong> · 17.24 Ko gzip · <a href="https://nightfishsoup.tech/">Visiter</a>
+      <strong>01 · Hall</strong> · 17.33 Ko gzip · <a href="https://nightfishsoup.tech/">Visiter</a>
     </td>
     <td width="50%" valign="top">
       <a href="https://nightfishsoup.tech/salle-artefact.html"><img src="docs/screenshots/artefact.png" width="720" alt="Télémétrie de Corail-Pulse pendant une vague de chaleur et blanchissement du récif"></a><br>
-      <strong>02 · Corail-Pulse</strong> · 10.93 Ko gzip · <a href="https://nightfishsoup.tech/salle-artefact.html">Tester la bouée</a>
+      <strong>02 · Corail-Pulse</strong> · 11.19 Ko gzip · <a href="https://nightfishsoup.tech/salle-artefact.html">Tester la bouée</a>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
       <a href="https://nightfishsoup.tech/transmission.html"><img src="docs/screenshots/transmission.png" width="720" alt="Console AXOPEN connectée en mode SDP, volet de preuve et dessin partagé"></a><br>
-      <strong>03 · Transmission</strong> · 6.92 Ko gzip · <a href="https://nightfishsoup.tech/transmission.html">Ouvrir le salon</a>
+      <strong>03 · Transmission</strong> · 6.99 Ko gzip · <a href="https://nightfishsoup.tech/transmission.html">Ouvrir le salon</a>
     </td>
     <td width="50%" valign="top">
       <a href="https://nightfishsoup.tech/essentiel.html"><img src="docs/screenshots/essentiel.png" width="720" alt="L’Essentiel avec son en-tête et la courbe EROOM des quatre étapes"></a><br>
-      <strong>04 · L’Essentiel</strong> · 2.35 Ko gzip · <a href="https://nightfishsoup.tech/essentiel.html">Lire la synthèse</a>
+      <strong>04 · L’Essentiel</strong> · 2.20 Ko gzip · <a href="https://nightfishsoup.tech/essentiel.html">Lire la synthèse</a>
     </td>
   </tr>
 </table>
@@ -64,9 +64,9 @@ Le Hall raconte cinq moments de 2006 à 2046. Corail-Pulse met en scène un arbi
 
 ```mermaid
 flowchart LR
-    H["Hall · 17.24 Ko"] -->|"−36.62 %"| A["Artefact · 10.93 Ko"]
-    A -->|"−36.71 %"| T["Transmission · 6.92 Ko"]
-    T -->|"−65.96 %"| E["L’Essentiel · 2.35 Ko"]
+    H["Hall · 17.33 Ko"] -->|"−35.41 %"| A["Artefact · 11.19 Ko"]
+    A -->|"−37.50 %"| T["Transmission · 6.99 Ko"]
+    T -->|"−68.61 %"| E["L’Essentiel · 2.20 Ko"]
     T -.-> S["WebSocket /signal · négociation"]
     S --> O["Ouverture du RTCDataChannel"]
     O --> C["ws.close(1000)"]
@@ -90,7 +90,7 @@ Le parcours propose des transitions natives sur les navigateurs compatibles et l
 
 1. Survoler la vue éclatée de **Corail-Pulse 2036** pour incliner ses trois couches **IA Cloud distante**, **Capteur local sobre** et **Carnet humain**.
 2. Avec le capteur allumé, couper **IA Cloud distante**. Le modèle passe de **420,4 à 0,4 Wh/j**.
-3. Descendre à **Santé du récif en direct** et cliquer sur **Tester une vague de chaleur**. Au-dessus de **29,5 °C**, la courbe passe au cuivre, la pilule affiche **Alerte chaleur** et le micro-corail indique **Blanchissement en cours**. **Revenir à la normale** réinitialise l’expérience. [Ouvrir Corail-Pulse](https://nightfishsoup.tech/salle-artefact.html)
+3. Descendre à **Santé du récif en direct** et cliquer sur **Simuler un dépassement**. Au-dessus de **29,5 °C**, la courbe passe au cuivre, la pilule affiche **Alerte · XX.XX °C · Relevé zone Sud** et la tuile corail indique **Blanchissement**. **Revenir à la normale** réinitialise l’expérience. [Ouvrir Corail-Pulse](https://nightfishsoup.tech/salle-artefact.html)
 
 > [!TIP]
 > La télémétrie est une simulation locale. La fiche décrit le boîtier imprimé en 3D, le capteur thermique, la sonde pH, le microcontrôleur basse consommation et l’alimentation solaire. Survolez la courbe pour lire un point.
@@ -136,29 +136,22 @@ Ouvrir L’Essentiel en gardant **Réseau** ouvert pour compter la requête du d
 
 | Étape / Page | Requêtes | Brut (Ko) | Gzip (Ko) | Réduction |
 | --- | ---: | ---: | ---: | ---: |
-| 1 · `index.html` | 4 | 46.33 | **17.24** | — |
-| 2 · `salle-artefact.html` | 5 | 25.82 | **10.93** | -36.62 % |
-| 3 · `transmission.html` | 5 | 15.43 | **6.92** | -36.71 % |
-| 4 · `essentiel.html` | 1 | 4.89 | **2.35** | -65.96 % |
+| 1 · `index.html` | 4 | 46.56 | **17.33** | — |
+| 2 · `salle-artefact.html` | 5 | 26.40 | **11.19** | -35.41 % |
+| 3 · `transmission.html` | 5 | 15.67 | **6.99** | -37.50 % |
+| 4 · `essentiel.html` | 1 | 4.56 | **2.20** | -68.61 % |
 
 > [!IMPORTANT]
-> Cette table est celle du build local avec les modifications applicatives en cours. Les trois baisses dépassent un tiers, mais l’audit sort avec le code **1** parce que L’Essentiel pèse **2 411 octets gzip**. Dans la copie propre de `main` au commit `1b08aae`, le même audit passe avec **2 250 octets** pour L’Essentiel, affichés **2.20 Ko** après arrondi, et une seule requête.
+> L’audit du build local sort avec le code **0**. Chaque étape réduit le poids d’au moins un tiers. L’Essentiel pèse **2 248 octets gzip**, affichés **2.20 Ko** après arrondi, et ne nécessite qu’une seule requête.
 
 <details>
-<summary>Table de référence · build propre de main (1b08aae)</summary>
-
-| Page | Requêtes | Brut (Ko) | Gzip (Ko) | Réduction |
-| --- | ---: | ---: | ---: | ---: |
-| `index.html` | 4 | 45.26 | 16.86 | — |
-| `salle-artefact.html` | 5 | 24.82 | 10.56 | -37.39 % |
-| `transmission.html` | 5 | 14.39 | 6.54 | -38.02 % |
-| `essentiel.html` | 1 | 4.63 | 2.20 | -66.42 % |
-
-</details>
+<summary>Méthode de mesure et cache</summary>
 
 [`scripts/check-eroom.mjs`](scripts/check-eroom.mjs) chiffre le HTML et les ressources référencées dans le HTML généré, en gzip niveau 9, avec 1 Ko = 1 024 octets. Les modules différés du récif, du salon P2P et du QR se chargent à l’interaction.
 
-Dans la version locale photographiée, `#eroom-meter` affiche le poids encodé du chargement initial et un cumul de session fondé sur les octets réellement transférés (`transferSize`). Une ressource servie depuis le cache avec `transferSize = 0` n’augmente pas le cumul. Les ressources chargées à l’interaction peuvent l’augmenter. L’Essentiel affiche le cumul dans son en-tête et reprend les mesures de parcours de l’onglet lorsqu’elles sont disponibles, via `sessionStorage`.
+`#eroom-meter` affiche le poids encodé du chargement initial et le cumul réseau mesuré par `transferSize`. Une ressource en cache avec `transferSize = 0` n’augmente pas le cumul. Un chargement différé transféré sur le réseau l’augmente. En revenant via l’historique, le cumul est relu dans `sessionStorage` sans recompter les ressources du document restauré.
+
+</details>
 
 ## Architecture
 
@@ -186,5 +179,7 @@ npm run build        # génère dist/ et lance le contrôle EROOM
 npm run preview      # prévisualise dist/
 npm run check:prod   # contrôle HTTPS, compression et ouverture WebSocket
 ```
+
+Validation locale dans Chromium à 375 et 1 440 px : parcours dans les deux sens, cache HTTP et retour par l’historique, télémétrie myDiL en mouvement réduit, salon avec fermeture WebSocket 1000 et échanges après arrêt du relais, puis SDP manuel sans tentative WebSocket.
 
 Le contrôle de production a relevé `HTTP 200` en zstd sur les quatre pages et `HTTP 101` pour l’ouverture de `/signal`.
