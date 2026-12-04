@@ -1,14 +1,27 @@
-import type { SensorReading } from '../shared/types';
 import { initEroomMeter, isCalm, markStep, readStory } from '../shared/eroom-meter';
-import { renderTempChart } from './chart-svg';
-import { CoralPulseSimulator, CRITICAL_TEMP_C } from './simulator';
+import { createReefChart } from './chart-svg';
+import { CoralPulseSimulator, CRITICAL_TEMP_C, type LiveTelemetryFrame } from './simulator';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+const smooth = (a: number, b: number, x: number) => {
+  const t = clamp((x - a) / (b - a), 0, 1);
+  return t * t * (3 - 2 * t);
+};
+const mixRgb = (a: [number, number, number], b: [number, number, number], t: number) => {
+  const u = clamp(t, 0, 1);
+  return `rgb(${Math.round(a[0] + (b[0] - a[0]) * u)},${Math.round(a[1] + (b[1] - a[1]) * u)},${Math.round(a[2] + (b[2] - a[2]) * u)})`;
+};
+
 const sw = ['sw-cloud', 'sw-core', 'sw-book'].map(id => $<HTMLInputElement>(id));
 const strates = ['.s1', '.s2', '.s3'].map(s => document.querySelector<HTMLElement>(s)!);
 const [kE, kES, kL, kLS, kS, kSS, verdict, alertEl, alertTitle, alertDesc] =
   ['k-energy', 'k-energy-sub', 'k-life', 'k-life-sub', 'k-sov', 'k-sov-sub', 'verdict', 'alert-banner', 'alert-title', 'alert-desc'].map(id => $(id));
-const chart = document.getElementById('temp-chart') as SVGSVGElement | null;
+const [teleCard, mTemp, mPh, mRec, subTemp, subPh, tileTemp, coralState, healthFill] =
+  ['tele-card', 'metric-temp', 'metric-ph', 'metric-recovery', 'sub-temp', 'sub-ph', 'tile-temp', 'coral-state', 'health-fill'].map(id => $(id));
+const coralSvg = document.getElementById('coral-svg') as SVGSVGElement | null;
+const chartSvg = document.getElementById('temp-chart') as SVGSVGElement | null;
+const reefChart = chartSvg ? createReefChart(chartSvg, $('chart-box'), $('chart-tip'), CRITICAL_TEMP_C) : null;
 const btnHeat = $<HTMLButtonElement>('btn-heatwave');
 const btnReset = $<HTMLButtonElement>('btn-reset');
 const sim = new CoralPulseSimulator();
@@ -16,7 +29,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const cur = [420.4, 4, 60];
 const tgt = [420.4, 4, 60];
-let raf = 0;
+let kpiRaf = 0;
 
 function drawMetrics() {
   const k = reduced ? 1 : 0.14;
@@ -30,23 +43,91 @@ function drawMetrics() {
   kE.classList.toggle('hot', tgt[0] > 1);
   kL.textContent = `${Math.round(cur[1])} ans`;
   kS.textContent = `${Math.round(cur[2])} %`;
-  raf = done ? 0 : requestAnimationFrame(drawMetrics);
+  kpiRaf = done ? 0 : requestAnimationFrame(drawMetrics);
 }
 
-function updateTelemetry(r: SensorReading) {
-  $('metric-temp').textContent = `${r.tempC.toFixed(2)} °C`;
-  $('metric-ph').textContent = r.ph.toFixed(2);
-  $('metric-recovery').textContent = `${r.reefRecoveryPct.toFixed(1)} %`;
-  const a = r.tempC > CRITICAL_TEMP_C;
-  alertEl.dataset.state = a ? 'alerte' : 'nominal';
-  alertTitle.textContent = a ? `Alerte chaleur · ${r.tempC.toFixed(2)} °C` : 'Eau stable';
-  alertDesc.textContent = a ? 'Seuil dépassé · alerte envoyée sans cloud' : 'Analyse locale dans la bouée';
-  btnHeat.setAttribute('aria-pressed', String(a));
-  btnReset.setAttribute('aria-pressed', String(!a));
-  if (chart) renderTempChart(chart, sim.getHistory().map(i => i.tempC), CRITICAL_TEMP_C);
+/* ---------- Télémétrie 60 FPS fluide + corail qui blanchit en direct ---------- */
+let teleRunning = false;
+let teleVisible = true;
+let teleRaf = 0;
+let teleLast = 0;
+
+function renderTelemetry(f: LiveTelemetryFrame) {
+  const { reading: r, series } = f;
+  const hot = r.tempC >= CRITICAL_TEMP_C;
+  const alertMix = smooth(CRITICAL_TEMP_C - 0.35, CRITICAL_TEMP_C + 0.35, r.tempC);
+
+  mTemp.textContent = `${r.tempC.toFixed(2)} °C`;
+  mPh.textContent = r.ph.toFixed(2);
+  mRec.textContent = `${r.reefRecoveryPct.toFixed(1)} %`;
+
+  tileTemp.classList.toggle('hot', hot);
+  subTemp.textContent = hot ? `+${(r.tempC - CRITICAL_TEMP_C).toFixed(2)} °C au-dessus du seuil` : 'Seuil critique 29.5 °C';
+  subPh.textContent = r.ph < 8.03 ? 'Acidification sous stress thermique' : 'Équilibre marin · 8.05–8.20';
+
+  alertEl.dataset.state = hot ? 'alerte' : 'nominal';
+  alertTitle.textContent = hot ? `Alerte chaleur · ${r.tempC.toFixed(2)} °C` : 'Récif stable';
+  alertDesc.textContent = hot ? 'alerte envoyée sans cloud' : 'mesure locale sans cloud';
+
+  // Blanchissement progressif du micro-corail + barre de santé fluide
+  const bleach = clamp((92 - r.reefRecoveryPct) / 26, 0, 1);
+  if (coralSvg) {
+    coralSvg.style.setProperty('--c1', mixRgb([255, 110, 90], [214, 214, 220], bleach));
+    coralSvg.style.setProperty('--c2', mixRgb([48, 209, 88], [198, 198, 206], bleach));
+    coralSvg.style.setProperty('--cglow', `rgba(${Math.round(255 - 41 * bleach)},${Math.round(110 + 104 * bleach)},${Math.round(90 + 130 * bleach)},${(0.36 - 0.28 * bleach).toFixed(2)})`);
+  }
+  healthFill.style.width = `${r.reefRecoveryPct.toFixed(1)}%`;
+  healthFill.style.background = mixRgb([48, 209, 88], [214, 214, 220], bleach);
+  const bleaching = bleach > 0.35;
+  coralState.textContent = bleaching ? 'Blanchissement en cours' : 'Corail sain';
+  coralState.classList.toggle('bleach', bleaching);
+
+  reefChart?.update(series, alertMix);
 }
-btnHeat.onclick = () => { if (sw[1].checked) sim.triggerHeatwave(); };
-btnReset.onclick = () => { if (sw[1].checked) sim.resetNormal(); };
+
+function stopTeleLoop() {
+  if (teleRaf) { cancelAnimationFrame(teleRaf); teleRaf = 0; }
+}
+
+function tickTele(now: number) {
+  if (!teleRunning || !teleVisible || document.hidden || reduced) { teleRaf = 0; return; }
+  const dt = teleLast ? (now - teleLast) / 1000 : 1 / 60;
+  teleLast = now;
+  renderTelemetry(sim.step(dt, false));
+  teleRaf = requestAnimationFrame(tickTele);
+}
+
+function ensureTeleLoop() {
+  if (!teleRunning || !teleVisible || document.hidden || reduced) { stopTeleLoop(); return; }
+  if (!teleRaf) { teleLast = performance.now(); teleRaf = requestAnimationFrame(tickTele); }
+}
+
+function syncButtons() {
+  btnHeat.setAttribute('aria-pressed', String(sim.isHeatwave));
+  btnReset.setAttribute('aria-pressed', String(!sim.isHeatwave));
+}
+
+btnHeat.onclick = () => {
+  if (!sw[1].checked) return;
+  sim.triggerHeatwave();
+  syncButtons();
+  if (reduced) renderTelemetry(sim.step(0, true));
+  else ensureTeleLoop();
+};
+
+btnReset.onclick = () => {
+  if (!sw[1].checked) return;
+  sim.resetNormal();
+  syncButtons();
+  if (reduced) renderTelemetry(sim.step(0, true));
+  else ensureTeleLoop();
+};
+
+new IntersectionObserver(([e]) => {
+  teleVisible = e.isIntersecting;
+  ensureTeleLoop();
+}, { threshold: 0.05 }).observe(teleCard);
+document.addEventListener('visibilitychange', ensureTeleLoop);
 
 function syncState() {
   const [cloud, core, book] = sw.map(x => x.checked);
@@ -72,15 +153,20 @@ function syncState() {
           ? '<strong>Il manque le carnet humain</strong> pour partager les relevés entre chercheurs.'
           : '<strong>Il manque le capteur local</strong> pour mesurer l’eau en continu.';
 
-  if (core) sim.start(updateTelemetry);
-  else {
-    sim.stop();
+  teleRunning = core;
+  teleCard.dataset.off = core ? '0' : '1';
+  if (core) {
+    renderTelemetry(sim.step(0, reduced));
+    syncButtons();
+    ensureTeleLoop();
+  } else {
+    stopTeleLoop();
     alertEl.dataset.state = 'off';
     alertTitle.textContent = 'Capteur éteint';
-    alertDesc.textContent = 'Rallumez « Capteur local sobre » pour relancer les mesures.';
+    alertDesc.textContent = 'rallumez le capteur local';
   }
   btnHeat.disabled = btnReset.disabled = !core;
-  raf ||= requestAnimationFrame(drawMetrics);
+  kpiRaf ||= requestAnimationFrame(drawMetrics);
 }
 
 sw.forEach(el => el.addEventListener('change', syncState));
@@ -98,7 +184,7 @@ if (!reduced) {
   onScroll();
 }
 
-initEroomMeter(12 * 1024);
+initEroomMeter(15 * 1024);
 syncState();
 
 const story = readStory(), note = $('inherited');

@@ -1,63 +1,116 @@
 import type { SensorReading } from '../shared/types';
 
 export const CRITICAL_TEMP_C = 29.5;
+const SAMPLES = 30;
+const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const round2 = (v: number) => Math.round(v * 100) / 100;
-const jitter = (c: number, s: number) => c + (Math.random() * 2 - 1) * s;
+const smoothstep = (a: number, b: number, x: number) => {
+  const t = clamp((x - a) / (b - a), 0, 1);
+  return t * t * (3 - 2 * t);
+};
+
+export interface LiveTelemetryFrame {
+  reading: SensorReading;
+  series: readonly number[];
+  heatBlend: number;
+  heatwave: boolean;
+}
 
 export class CoralPulseSimulator {
   private heatwave = false;
-  private recovery = 64;
-  private temp = 27.2;
+  private heatBlend = 0;
+  private temp = 27.24;
+  private ph = 8.12;
+  private recovery = 93.6;
+  private base: number[];
+  private cur: number[];
+  private tgt: number[];
+  private phase = 0;
+  private driftAcc = 0;
   private history: SensorReading[] = [];
-  private timer: number | null = null;
-  private cb: ((r: SensorReading) => void) | null = null;
 
-  start(onReading: (r: SensorReading) => void): void {
-    this.cb = onReading;
-    if (this.history.length) onReading(this.history.at(-1)!);
-    else this.tick();
-    this.timer ??= setInterval(() => this.tick(), 1000);
+  constructor() {
+    this.base = Array.from({ length: SAMPLES }, (_, i) =>
+      27.24 + Math.sin(i * 0.42) * 0.16 + Math.cos(i * 0.91) * 0.07,
+    );
+    this.cur = [...this.base];
+    this.tgt = [...this.base];
+    this.syncTargets();
   }
 
-  stop(): void {
-    if (this.timer !== null) { clearInterval(this.timer); this.timer = null; }
+  get isHeatwave(): boolean {
+    return this.heatwave;
   }
 
-  triggerHeatwave(): SensorReading {
+  triggerHeatwave(): void {
     this.heatwave = true;
-    this.temp = Math.max(this.temp, 29.75);
-    return this.tick();
+    this.syncTargets();
   }
 
-  resetNormal(): SensorReading {
+  resetNormal(): void {
     this.heatwave = false;
-    this.temp = 27.2;
-    return this.tick();
+    this.syncTargets();
+  }
+
+  private syncTargets(): void {
+    for (let i = 0; i < SAMPLES; i++) {
+      const ramp = smoothstep(0.42, 0.96, i / (SAMPLES - 1));
+      const crest = this.heatwave ? 3.0 * ramp : 0;
+      this.tgt[i] = this.base[i] + crest;
+    }
+  }
+
+  step(dtSec: number, instant = false): LiveTelemetryFrame {
+    const dt = clamp(dtSec, 0, 0.08);
+    if (!instant) {
+      this.phase += dt;
+      this.driftAcc += dt;
+      if (this.driftAcc >= 3.2) {
+        this.driftAcc = 0;
+        const next = 27.24 + Math.sin(this.phase * 0.27) * 0.17 + Math.cos(this.phase * 0.63) * 0.08;
+        this.base.shift();
+        this.base.push(next);
+        this.syncTargets();
+      }
+    }
+
+    // Interpolation organique (~0,9 s pour atteindre >96 % de la cible)
+    const k = instant ? 1 : 1 - Math.exp(-dt * 4.2);
+    this.heatBlend += ((this.heatwave ? 1 : 0) - this.heatBlend) * k;
+
+    const series = new Array<number>(SAMPLES);
+    for (let i = 0; i < SAMPLES; i++) {
+      this.cur[i] += (this.tgt[i] - this.cur[i]) * k;
+      const sway = instant
+        ? 0
+        : Math.sin(this.phase * 1.15 - (SAMPLES - 1 - i) * 0.38) * 0.024
+          + Math.cos(this.phase * 2.25 + i * 0.65) * 0.01;
+      series[i] = this.cur[i] + sway;
+    }
+
+    const liveTemp = series[SAMPLES - 1];
+    const tgtPh = this.heatwave ? 7.96 : 8.12;
+    const tgtRec = this.heatwave ? 64.0 : 93.6;
+    this.temp = liveTemp;
+    this.ph += (tgtPh - this.ph) * k;
+    this.recovery += (tgtRec - this.recovery) * k;
+
+    const phWave = instant ? 0 : Math.sin(this.phase * 0.9) * 0.008;
+    const recWave = instant ? 0 : Math.cos(this.phase * 0.7) * 0.15;
+    const tempC = round2(this.temp);
+    const reading: SensorReading = {
+      timestamp: Date.now(),
+      tempC,
+      ph: round2(this.ph + phWave),
+      reefRecoveryPct: round2(clamp(this.recovery + recWave, 0, 100)),
+      status: tempC >= CRITICAL_TEMP_C ? 'alerte' : 'nominal',
+    };
+
+    this.history = [reading];
+    return { reading, series, heatBlend: this.heatBlend, heatwave: this.heatwave };
   }
 
   getHistory(): readonly SensorReading[] {
     return this.history;
-  }
-
-  private tick(): SensorReading {
-    if (this.heatwave) {
-      this.temp = Math.max(29.65, this.temp + (jitter(30.3, 0.35) - this.temp) * 0.55);
-      this.recovery = Math.max(0, this.recovery - 0.03);
-    } else {
-      this.temp = jitter(27.2, 0.4);
-      this.recovery = Math.min(100, this.recovery + 0.06);
-    }
-    const tempC = round2(this.temp);
-    const r: SensorReading = {
-      timestamp: Date.now(),
-      tempC,
-      ph: round2(jitter(this.heatwave ? 8.03 : 8.1, 0.03)),
-      reefRecoveryPct: round2(this.recovery),
-      status: tempC > CRITICAL_TEMP_C ? 'alerte' : 'nominal',
-    };
-    this.history.push(r);
-    if (this.history.length > 30) this.history.shift();
-    this.cb?.(r);
-    return r;
   }
 }
