@@ -5,58 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Mémoire 2046 — Salle 2036 : Corail-Pulse</title>
     <link rel="stylesheet" href="/src/shared/base.css" />
-    <style>
-      .card, .metric, .alert-banner {
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: 8px;
-        padding: 1rem 1.25rem;
-      }
-      .meta-list {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-        gap: 0.75rem 1.25rem;
-        margin: 0.75rem 0 0;
-      }
-      .meta-list dt { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-      .meta-list dd { margin: 0.15rem 0 0; font-weight: 600; }
-      .alert-banner {
-        margin: 1.25rem 0;
-        border-left: 4px solid var(--accent);
-      }
-      .alert-banner[data-state="alerte"] {
-        border-color: #ef4444;
-        background: color-mix(in srgb, #ef4444 12%, var(--surface));
-      }
-      .alert-banner strong { display: block; margin-bottom: 0.25rem; }
-      .alert-banner[data-state="alerte"] strong { color: #fca5a5; }
-      @media (prefers-color-scheme: light) {
-        .alert-banner[data-state="alerte"] strong { color: #b91c1c; }
-      }
-      .metrics {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
-        gap: 1rem;
-        margin: 1.25rem 0;
-      }
-      .metric-label { font-size: 0.85rem; color: var(--muted); display: block; }
-      .metric-value { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-      .chart-wrap svg { width: 100%; height: auto; display: block; margin-top: 0.5rem; }
-      .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.25rem; }
-      button {
-        font: inherit;
-        font-weight: 600;
-        padding: 0.6rem 1rem;
-        border-radius: 6px;
-        border: 1px solid var(--border);
-        background: var(--surface);
-        color: var(--fg);
-        cursor: pointer;
-      }
-      button.primary { border-color: var(--accent); color: var(--accent); }
-      button.danger { border-color: #ef4444; color: #f87171; }
-      @media (prefers-color-scheme: light) { button.danger { color: #b91c1c; } }
-    </style>
+    <style>.card,.metric,.alert-banner{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:1rem 1.25rem;}.meta-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:0.75rem 1.25rem;margin:0.75rem 0 0;}.meta-list dt{font-size:0.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;}.meta-list dd{margin:0.15rem 0 0;font-weight:600;}.alert-banner{margin:1.25rem 0;border-left:4px solid var(--accent);}.alert-banner[data-state="alerte"]{border-color:#ef4444;background:color-mix(in srgb,#ef4444 12%,var(--surface));}.alert-banner strong{display:block;margin-bottom:0.25rem;}.alert-banner[data-state="alerte"] strong{color:#fca5a5;}@media (prefers-color-scheme:light){.alert-banner[data-state="alerte"] strong{color:#b91c1c;}}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:1rem;margin:1.25rem 0;}.metric-label{font-size:0.85rem;color:var(--muted);display:block;}.metric-value{font-size:1.6rem;font-weight:700;font-variant-numeric:tabular-nums;}.chart-wrap svg{width:100%;height:auto;display:block;margin-top:0.5rem;}.actions{display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1.25rem;}button{font:inherit;font-weight:600;padding:0.6rem 1rem;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--fg);cursor:pointer;}button.primary{border-color:var(--accent);color:var(--accent);}button.danger{border-color:#ef4444;color:#f87171;}@media (prefers-color-scheme:light){button.danger{color:#b91c1c;}}</style>
   </head>
   <body>
     <header>
