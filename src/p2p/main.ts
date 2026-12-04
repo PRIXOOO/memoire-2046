@@ -22,6 +22,20 @@ const fmtTime = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60
 
 // Styles messagerie chargés paresseusement (0 octet au chargement initial EROOM de transmission.html).
 document.head.insertAdjacentHTML('beforeend', `<style>
+#etat-p2p[data-state="signaling"],#etat-p2p[data-state="connecting"]{color:#ffd9bf;border-color:rgba(232,131,74,.45);background:rgba(232,131,74,.1)}
+#etat-p2p[data-state="signaling"]::before,#etat-p2p[data-state="connecting"]::before{background:var(--co);opacity:1;animation:pulse 1.5s ease-out infinite}
+#etat-p2p[data-state="connected-p2p"]{color:#e3ffeb;border-color:rgba(48,209,88,.65);background:rgba(48,209,88,.16);box-shadow:0 0 36px -8px rgba(48,209,88,.7)}
+#etat-p2p[data-state="connected-p2p"]::before{background:var(--ok);opacity:1;box-shadow:0 0 12px var(--ok)}
+#etat-p2p[data-state="error"]{color:var(--co);border-color:rgba(232,131,74,.5)}
+#etat-p2p[data-state="error"]::before{background:var(--co);opacity:1}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(232,131,74,.7)}70%,100%{box-shadow:0 0 0 9px transparent}}
+@keyframes breathe{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.studio[data-state="searching"]{border-color:rgba(232,131,74,.32)}
+.studio[data-state="searching"]::before{background:radial-gradient(ellipse at 50% 30%,rgba(232,131,74,.32),transparent 72%);animation:breathe 2.6s ease-in-out infinite}
+.studio[data-state="connected"]{border-color:rgba(48,209,88,.48);box-shadow:0 0 54px -22px rgba(48,209,88,.45)}
+.studio[data-state="connected"]::before{background:radial-gradient(ellipse at 50% 30%,rgba(48,209,88,.34),transparent 72%)}
+#p2p[open]>:not(summary){animation:pop .32s cubic-bezier(.22,1,.36,1)}
 .chat-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--line)}
 .chat-id{display:flex;align-items:center;gap:10px;min-width:0}
 .room-pill{padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid var(--line);font:700 13px var(--mono);letter-spacing:.12em;color:var(--fg)}

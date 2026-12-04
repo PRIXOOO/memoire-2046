@@ -20,7 +20,7 @@ export interface StoryState {
 const DEFAULT_BUDGET = 16 * 1024;
 const STEP_HREF = { hall: 'index.html', artefact: 'salle-artefact.html', p2p: 'transmission.html' } as const;
 const PREV_PAGE: Record<string, string> = { 'salle-artefact.html': 'index.html', 'transmission.html': 'salle-artefact.html' };
-const LAZY_RE = /\/(main-[\w-]+|index\.mjs|uqr|src\/p2p\/)/i;
+const LAZY_RE = /\/(main-[\w-]+|reef-[\w-]+|index\.mjs|uqr|src\/p2p\/|src\/artefact\/reef)/i;
 export type StepId = keyof typeof STEP_HREF;
 
 export function measureEroom(budgetBytes = DEFAULT_BUDGET): EroomStats {

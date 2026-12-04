@@ -4,6 +4,7 @@ import { gzipSync } from 'node:zlib';
 const dist = new URL('../dist/', import.meta.url);
 const origin = 'https://memoire.invalid';
 const pages = ['index.html', 'salle-artefact.html', 'transmission.html', 'essentiel.html'];
+const MAX_ESSENTIAL_BYTES = Math.round(2.2 * 1024); // Seuil minimal fixé : <= 2.2 Ko gzip
 const ko = (bytes) => (bytes / 1024).toFixed(2);
 
 async function measure(page) {
@@ -52,27 +53,34 @@ async function measure(page) {
 
 try {
   const results = await Promise.all(pages.map(measure));
-  console.table(results.map(({ page, requests, raw, gzip }) => ({
-    Page: page,
-    Requêtes: requests,
-    'Brut (Ko)': ko(raw),
-    'Gzip (Ko)': ko(gzip),
+  console.table(results.map((cur, i) => ({
+    Page: cur.page,
+    Requêtes: cur.requests,
+    'Brut (Ko)': ko(cur.raw),
+    'Gzip (Ko)': ko(cur.gzip),
+    Réduction: i === 0 ? '—' : `-${((1 - cur.gzip / results[i - 1].gzip) * 100).toFixed(2)} %`,
   })));
 
   for (let i = 1; i < results.length; i++) {
     const current = results[i];
     const previous = results[i - 1];
-    if (current.gzip >= previous.gzip) {
-      throw new Error(`${current.page} (${current.gzip} o) doit être plus légère que ${previous.page} (${previous.gzip} o).`);
+    const maxAllowed = previous.gzip * (2 / 3);
+    const reductionPct = (1 - current.gzip / previous.gzip) * 100;
+    if (current.gzip > maxAllowed) {
+      throw new Error(
+        `${current.page} (${ko(current.gzip)} Ko) ne réduit que de ${reductionPct.toFixed(2)} % vs ${previous.page} (${ko(previous.gzip)} Ko) — minimum exigé : 33,33 % (<= ${ko(maxAllowed)} Ko).`,
+      );
     }
   }
 
   const essential = results.at(-1);
-  if (essential.externalCode || essential.requests !== 1 || essential.gzip >= 3 * 1024) {
-    throw new Error('essentiel.html doit tenir sous 3 Ko gzip, avec le document HTML comme unique requête.');
+  if (essential.externalCode || essential.requests !== 1 || essential.gzip > MAX_ESSENTIAL_BYTES) {
+    throw new Error(
+      `essentiel.html (${ko(essential.gzip)} Ko, ${essential.requests} req) doit tenir à <= 2,20 Ko gzip avec 1 seule requête HTTP.`,
+    );
   }
 
-  console.log('EROOM validé · décroissance gzip stricte sur les quatre étapes.');
+  console.log('EROOM validé · réduction >= 1/3 (-33,33 %) à chaque étape · seuil minimal <= 2,2 Ko (1 req).');
 } catch (error) {
   console.error('Échec EROOM ·', error.message);
   process.exit(1);
