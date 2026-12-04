@@ -29,7 +29,7 @@ Un musée en ligne en **4 étapes**, pensé pour peser le moins possible à chaq
 flowchart LR
     A["🏛️ <b>Hall</b><br/>index.html"] --> B["🪸 <b>Artefact</b><br/>Corail-Pulse 2036"]
     B --> C["📡 <b>Transmission</b><br/>P2P WebRTC"]
-    C --> D["⚡ <b>L'Essentiel</b><br/>1 requête · 1,4 Ko"]
+    C --> D["⚡ <b>L'Essentiel</b><br/>1 requête · 2,1 Ko"]
     style A fill:#1f6feb,color:#fff,stroke:none
     style B fill:#2ea44f,color:#fff,stroke:none
     style C fill:#bf8700,color:#fff,stroke:none
@@ -51,10 +51,10 @@ flowchart LR
 Chaque `npm run build` mesure le HTML et ses ressources locales en **gzip niveau 9**. Le poids baisse à chaque étape.
 
 ```text
-P1  index.html          ███████████████  7.60 Ko   (4 requêtes)
-P2  salle-artefact.html ██████████░░░░░  5.24 Ko   (4 requêtes)
-P3  transmission.html   ███████░░░░░░░░  3.69 Ko   (4 requêtes)
-P4  essentiel.html      ███░░░░░░░░░░░░  1.36 Ko   (1 requête)
+P1  index.html          ███████████████  14.94 Ko  (4 requêtes)
+P2  salle-artefact.html ██████████░░░░░  9.63 Ko   (4 requêtes)
+P3  transmission.html   ██████░░░░░░░░░  6.17 Ko   (4 requêtes)
+P4  essentiel.html      ██░░░░░░░░░░░░░  2.08 Ko   (1 requête)
 ```
 
 <details>
@@ -62,12 +62,12 @@ P4  essentiel.html      ███░░░░░░░░░░░░  1.36 Ko  
 
 | Étape | Page | Requêtes | Brut (Ko) | Gzip (Ko) |
 |:-:|---|:-:|--:|--:|
-| P1 | `index.html` | 4 | 18.80 | 7.60 |
-| P2 | `salle-artefact.html` | 4 | 12.44 | 5.24 |
-| P3 | `transmission.html` | 4 | 7.56 | 3.69 |
-| P4 | `essentiel.html` | 1 | 2.94 | 1.36 |
+| P1 | `index.html` | 4 | 39.75 | 14.94 |
+| P2 | `salle-artefact.html` | 4 | 22.98 | 9.63 |
+| P3 | `transmission.html` | 4 | 14.25 | 6.17 |
+| P4 | `essentiel.html` | 1 | 4.65 | 2.08 |
 
-- ✅ Décroissance gzip **stricte** : `index` > `artefact` > `transmission` > `essentiel`.
+- ✅ Décroissance gzip **stricte** : `index` > `artefact` > `transmission` > `essentiel` (environ -35 % à -65 % par étape).
 - ✅ L'Essentiel est **autonome** : CSS et JS intégrés, une seule requête, moins de 3 Ko.
 - ℹ️ Transmission est mesurée au chargement initial ; le module P2P ne charge qu'à l'ouverture du salon.
 - 🗜️ Caddy sert en `zstd` ou `gzip` selon `Accept-Encoding`.
@@ -90,7 +90,7 @@ Une bouée **fictive** qui surveille la santé d'un récif corallien.
 - 📈 Données simulées avec tendance, variations modérées et pics plausibles
 - 🔄 Relevés actualisés automatiquement, dernière mesure toujours affichée
 - 🚨 Alerte **textuelle** dès le franchissement du seuil (lisible sans couleur)
-- 🧪 Bouton **Simuler un dépassement** pour déclencher l'alerte à la demande
+- 🧪 Bouton **Tester une vague de chaleur** pour déclencher l'alerte à la demande
 - 📊 Graphiques en **SVG natif**, aucune bibliothèque de visualisation
 
 ---
@@ -233,12 +233,12 @@ interface MuseumExhibit {
 
 ## ♿ Accessibilité
 
-Lien d'évitement · titres hiérarchisés · navigation clavier complète · focus visible · contraste WCAG AA · alertes sans dépendance à la couleur · `prefers-reduced-motion` respecté · polices système.
+Lien d'évitement · titres hiérarchisés · navigation clavier · focus visible · contrastes soignés · alertes sans dépendance à la couleur · `prefers-reduced-motion` respecté · polices système.
 
 ## 🛣️ Feuille de route
 
 - [x] Socle : 4 entrées Vite, contrôle EROOM, relais WebSocket
-- [ ] Jumeau numérique complet
+- [x] Jumeau numérique : simulation continue, seuil 29,5 °C et alerte
 - [ ] Cumul de poids de session pour le jury
 - [ ] Enrichissement des salles
 - [ ] Tests croisés du P2P sur deux navigateurs
