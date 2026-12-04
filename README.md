@@ -188,8 +188,8 @@ Le contrôle de production a relevé `HTTP 200` en zstd sur les quatre pages et 
 
 | Participant | GitHub |
 | --- | --- |
-| WALID KEBBACHE | @pseudo1 |
-| SARAH YAHOU | @pseudo2 |
-| ANIS BOUDJADJA | @pseudo3 |
+| WALID KEBBACHE | @PRIXOOO |
+| SARAH YAHOU | @sarahyahou |
+| ANIS BOUDJADJA | @Anis017 |
 | MOUSTAPHA MAKANERA | @pseudo4 |
 | GABRIEL FONTAINE | @pseudo5 |
